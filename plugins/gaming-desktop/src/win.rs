@@ -2,8 +2,8 @@
 //! a call that sends us another message (showing a window, a file dialog) never finds the state in use.
 //!
 //! Nothing runs while nothing can be seen: hidden, or behind a fullscreen game, the loop waits for a message for ever.
-use crate::{art::Loader, gfx::*, library, model::{Game, Launch, now}, pad::{Button, Home, Pad}, settings::{self, HOTKEYS, Manual, Settings}, shot::{apps, scale}, system, ui::{AppRow, Effect, Page, Ui, guide_size, nav::Dir}};
-use std::{cell::RefCell, collections::VecDeque, sync::{OnceLock, mpsc}, time::{Duration, Instant}};
+use crate::{art::Loader, gfx::*, library, model::{Game, Launch, now}, pad::{Button, Home, Pad}, settings::{self, HOTKEYS, Manual, Settings}, shot::{apps, scale}, system, updates, ui::{AppRow, Effect, Page, Ui, guide_size, nav::Dir}};
+use std::{cell::RefCell, collections::VecDeque, sync::{Arc, OnceLock, atomic::{AtomicBool, Ordering::Relaxed}, mpsc}, time::{Duration, Instant}};
 use windows::{
     Win32::{
         Foundation::*,
@@ -70,12 +70,12 @@ unsafe extern "system" fn proc(h: HWND, m: u32, wp: WPARAM, lp: LPARAM) -> LRESU
 unsafe extern "system" fn front(_: HWINEVENTHOOK, _: u32, _: HWND, _: i32, _: i32, _: u32, _: u32) { push(Event::Front) }
 
 struct Found { games: Vec<Game>, apps: Vec<AppRow> }
-enum Result_ { Found(Found), Started { name: String, ok: bool } }
+enum Result_ { Found(Found), Started { name: String, ok: bool }, Update(updates::Msg) }
 
 struct Host {
     main: HWND, guide: HWND, gfx: Gfx, surface: Option<Surface>, guide_surface: Option<Surface>, ui: Ui, pad: Pad, home: Option<Home>,
     gaming: bool, guide_open: bool, front: bool, asleep: bool, dirty: bool, before: isize, ticked: Instant, looked: Instant, down: Option<(f32, f32, bool)>,
-    send: mpsc::Sender<Result_>, results: mpsc::Receiver<Result_>, quit: bool,
+    send: mpsc::Sender<Result_>, results: mpsc::Receiver<Result_>, cancel: Arc<AtomicBool>, quit: bool,
 }
 
 pub fn run(command: usize) -> i32 {
@@ -124,7 +124,7 @@ impl Host {
             let (send, results) = mpsc::channel();
             let mut h = Host {
                 main, guide, gfx: Gfx::new()?, surface: None, guide_surface: None, ui: Ui::new(s, loader), pad: Pad::default(), home: None, gaming: false, guide_open: false, front: false, asleep: false,
-                dirty: true, before: 0, ticked: Instant::now(), looked: Instant::now(), down: None, send, results, quit: false,
+                dirty: true, before: 0, ticked: Instant::now(), looked: Instant::now(), down: None, send, results, cancel: Default::default(), quit: false,
             };
             SetWinEventHook(EVENT_SYSTEM_FOREGROUND, EVENT_SYSTEM_FOREGROUND, None, Some(front), 0, 0, WINEVENT_OUTOFCONTEXT | WINEVENT_SKIPOWNPROCESS);
             h.watch_home();
@@ -393,9 +393,19 @@ impl Host {
                 Effect::Hotkey => self.hotkey(),
                 Effect::Window(h) => system::show_window(h),
                 Effect::Volume(by) => self.ui.volume = system::change_volume(by),
+                Effect::LookForUpdates => self.update(|_, tell| tell(updates::look())),
+                Effect::InstallUpdates(ids) => { self.cancel.store(false, Relaxed); self.update(move |cancel, tell| updates::install(&ids, cancel, tell)) }
+                Effect::CancelUpdates => self.cancel.store(true, Relaxed),
+                Effect::Restart => { self.save(); if !updates::restart() { self.ui.say("Windows could not restart.") } }
                 Effect::HomeButton => self.watch_home(),
             }
         }
+    }
+
+    /// Runs a part of Windows Update beside the window; what it tells comes back through `finished`.
+    fn update(&mut self, job: impl FnOnce(&AtomicBool, &dyn Fn(updates::Msg)) + Send + 'static) {
+        let (send, cancel) = (self.send.clone(), self.cancel.clone());
+        std::thread::spawn(move || job(&cancel, &|m| { let _ = send.send(Result_::Update(m)); wake(); }));
     }
 
     fn launch(&mut self, id: Option<String>, name: String, what: Launch) {
@@ -434,6 +444,7 @@ impl Host {
         match r {
             Result_::Started { ok: true, .. } => {}
             Result_::Started { name, ok: false } => self.ui.say(format!("{name} did not start. Is its launcher still installed?")),
+            Result_::Update(m) => { let e = self.ui.updates.heard(m); self.carry_out(e) }
             Result_::Found(f) => {
                 if self.ui.scanned { let n = f.games.iter().filter(|g| g.installed).count(); self.ui.say(format!("{n} installed game{} found", if n == 1 { "" } else { "s" })) }
                 (self.ui.games, self.ui.apps, self.ui.scanning, self.ui.scanned) = (f.games, f.apps, false, true);

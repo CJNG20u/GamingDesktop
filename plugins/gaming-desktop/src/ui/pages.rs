@@ -1,7 +1,7 @@
 //! The pages: Discover, Library, Tools & Apps, Search, Settings and one game.
 use super::*;
 
-const PAD: f32 = 36.0;
+pub(super) const PAD: f32 = 36.0;
 const CARD: (f32, f32) = (188.0, 338.0);
 const GAP: f32 = 20.0;
 
@@ -20,6 +20,7 @@ impl Ui {
             Page::Library => self.library(c, r, top),
             Page::Apps => self.apps_page(c, r, top),
             Page::Search => self.search(c, r, top),
+            Page::Updates => self.updates_page(c, r, top),
             Page::Settings => self.settings(c, r, top),
             Page::Game(id) => self.details(c, r, top, id),
         };
@@ -29,7 +30,7 @@ impl Ui {
         if self.enter < 1.0 { c.fill(r, 0.0, BG.a(1.0 - self.enter)) }
     }
 
-    fn head(&mut self, c: &Canvas, r: R, y: f32, title: &str) {
+    pub(super) fn head(&mut self, c: &Canvas, r: R, y: f32, title: &str) {
         if !title.is_empty() { c.text(title, R::new(r.x + PAD, y + 26.0, 500.0, 48.0), bold(30), TEXT, Align::Left) }
         let w = 420.0;
         let b = R::new(r.right() - PAD - w, y + 28.0, w, 46.0);

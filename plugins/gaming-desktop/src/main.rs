@@ -18,6 +18,7 @@ mod settings;
 mod shot;
 mod system;
 mod ui;
+mod updates;
 mod win;
 
 pub const COMMANDS: [&str; 5] = ["--show", "--desktop", "--toggle", "--guide", "--quit"];
@@ -28,6 +29,7 @@ fn main() {
     let args: Vec<String> = winrust_common::launch::args().skip(1).collect();
     let code = match args.first().map(String::as_str) {
         Some("--scan") => shot::scan(),
+        Some(updates::HELPER) => updates::helper(&args[1..]),
         Some("--shot") => shot::shot(&args[1..]),
         first => match COMMANDS.iter().position(|c| *c == first.unwrap_or("--show")) {
             Some(c) => win::run(c),

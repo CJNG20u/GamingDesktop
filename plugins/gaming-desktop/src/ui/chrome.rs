@@ -33,6 +33,9 @@ impl Ui {
         b -= 50.0;
         let scan = if self.scanning { "Scanning…" } else { "Scan PC games" };
         self.row(c, R::new(x, b, w, 46.0), Act::Scan, '\u{e895}', scan, false);
+        b -= 50.0;
+        let update = self.updates.label();
+        self.row(c, R::new(x, b, w, 46.0), Act::Update(UpdateAct::Start), '\u{e777}', &update, self.page == Page::Updates);
         b -= 14.0;
         let shown = self.drives.len().min(3);
         for d in self.drives[..shown].iter().rev() {

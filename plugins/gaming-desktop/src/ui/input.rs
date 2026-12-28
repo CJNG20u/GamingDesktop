@@ -45,7 +45,7 @@ impl Ui {
         self.scroll.to = 0.0;
     }
 
-    fn go(&mut self, p: Page) {
+    pub(super) fn go(&mut self, p: Page) {
         if p == self.page { self.scroll.to = 0.0; return }
         let from = std::mem::replace(&mut self.page, p);
         if self.before.len() > 20 { self.before.remove(0); }
@@ -135,6 +135,7 @@ impl Ui {
 
     pub fn act(&mut self, a: Act) -> Vec<Effect> {
         self.busy.set(true);
+        if !matches!(a, Act::Update(_)) { self.updates.calm() }
         let launch = |g: &Game| Effect::Launch { id: g.installed.then(|| g.id.clone()), name: g.name.clone(), what: g.launch.clone() };
         match a {
             Act::Go(p) => { let guide = self.guide_open; self.go(p); if guide { vec![Effect::Gaming] } else { vec![] } }
@@ -176,6 +177,7 @@ impl Ui {
             Act::Volume(by) => vec![Effect::Volume(by)],
             Act::Gaming => vec![Effect::Gaming],
             Act::CloseGuide => vec![Effect::CloseGuide],
+            Act::Update(a) => self.updates_act(a),
             Act::GameBar => vec![Effect::Launch { id: None, name: "Windows Settings".into(), what: Launch::Open("ms-settings:gaming-gamebar".into()) }],
         }
     }

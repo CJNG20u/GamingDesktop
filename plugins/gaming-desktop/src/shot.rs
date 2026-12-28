@@ -43,6 +43,7 @@ pub fn shot(args: &[String]) -> i32 {
         "library" => Page::Library,
         "apps" => Page::Apps,
         "settings" => Page::Settings,
+        "updates" => { ui.updates.heard(crate::updates::look()); Page::Updates }
         "search" => { ui.query = value.into(); Page::Search }
         "game" => Page::Game(value.into()),
         _ => return 2,

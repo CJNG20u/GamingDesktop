@@ -37,3 +37,6 @@ replaces nothing, so switching between the two modes only shows or hides that wi
 - D-pad or left stick moves, A selects, B goes back, X favorite, Y search, Menu plays, View opens Settings, LB/RB change page.
 - Settings and artwork: `%LOCALAPPDATA%\GamingDesktop\gaming`. Missing covers come from the game's own store, over https.
 - `--shot file.png 3840 2160 library` draws any page without a window.
+- Update Windows (sidebar) looks through the Windows Update Agent and installs what Windows recommends; drivers and other
+  optional updates are installed only when ticked. Installing runs in a second, administrator copy (`--install-updates`) after
+  Windows' permission prompt. The PC restarts only after "Restart now" is pressed twice.

@@ -30,7 +30,7 @@ impl Bench {
 
 #[test]
 fn the_controller_reaches_every_item_of_every_page() {
-    for page in [Page::Discover, Page::Library, Page::Apps, Page::Settings, Page::Search, Page::Game("t:0".into())] {
+    for page in [Page::Discover, Page::Library, Page::Apps, Page::Settings, Page::Updates, Page::Search, Page::Game("t:0".into())] {
         let mut b = Bench::new(1920, 1080, 14);
         b.ui.controller = true;
         b.ui.page = page.clone();
@@ -102,6 +102,37 @@ fn down_and_enter_open_the_first_search_result() {
     assert_eq!(b.ui.view.focus, Some((31, Act::RunApp("C:\\none\\12.exe".into()))));
 }
 
+fn update(id: &str, optional: bool) -> crate::updates::Found { crate::updates::Found { id: id.into(), title: id.into(), optional, ..Default::default() } }
+
+#[test]
+fn one_press_looks_and_installs_what_is_recommended() {
+    use crate::updates::Msg;
+    let mut b = Bench::new(1920, 1080, 6);
+    assert_eq!(b.ui.act(Act::Update(UpdateAct::Start)), [Effect::LookForUpdates]);
+    assert!(b.ui.act(Act::Update(UpdateAct::Start)).is_empty(), "only one at a time");
+    assert_eq!(b.ui.updates.heard(Msg::Found(vec![update("a", false), update("driver", true)], false)), [Effect::InstallUpdates(vec!["a".into()])]);
+    b.ui.updates.heard(Msg::Install { n: 1, of: 1, percent: 50 });
+    assert!(b.ui.act(Act::Update(UpdateAct::Cancel)).is_empty(), "an installation is left to finish");
+    b.ui.updates.heard(Msg::Done { installed: vec!["a".into()], failed: 0, restart: false });
+    assert_eq!(b.ui.updates.found.as_ref().unwrap().len(), 1);
+    // only a driver is left: it waits to be chosen
+    assert_eq!(b.ui.act(Act::Update(UpdateAct::Start)), [Effect::LookForUpdates]);
+    assert!(b.ui.updates.heard(Msg::Found(vec![update("driver", true)], false)).is_empty());
+    b.ui.act(Act::Update(UpdateAct::Pick("driver".into())));
+    assert_eq!(b.ui.act(Act::Update(UpdateAct::Install)), [Effect::InstallUpdates(vec!["driver".into()])]);
+}
+
+#[test]
+fn the_pc_restarts_only_after_a_second_press() {
+    let mut b = Bench::new(1920, 1080, 6);
+    b.ui.updates.heard(crate::updates::Msg::Found(vec![], true));
+    let press = || Act::Update(UpdateAct::Restart);
+    assert!(b.ui.act(press()).is_empty());
+    b.ui.act(Act::Go(Page::Library));
+    assert!(b.ui.act(press()).is_empty(), "something else was pressed in between");
+    assert_eq!(b.ui.act(press()), [Effect::Restart]);
+}
+
 #[test]
 fn filters_sort_and_search() {
     let mut b = Bench::new(1920, 1080, 10);
@@ -144,7 +175,7 @@ fn a_click_hits_what_is_seen_and_nothing_scrolled_away() {
 #[test]
 fn the_layout_holds_at_every_size() {
     for (w, h) in [(1280, 720), (1366, 768), (1920, 1080), (2560, 1440), (3440, 1440), (3840, 2160), (1280, 1024)] {
-        for page in [Page::Discover, Page::Library, Page::Apps, Page::Settings, Page::Game("t:0".into())] {
+        for page in [Page::Discover, Page::Library, Page::Apps, Page::Settings, Page::Updates, Page::Game("t:0".into())] {
             let mut b = Bench::new(w, h, 14);
             b.ui.page = page.clone();
             b.draw();

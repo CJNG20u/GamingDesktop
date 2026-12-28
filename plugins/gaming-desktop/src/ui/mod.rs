@@ -6,6 +6,7 @@ mod guide;
 pub use guide::guide_size;
 mod input;
 mod pages;
+mod updates_page;
 #[cfg(test)]
 mod tests;
 
@@ -28,18 +29,21 @@ pub const SIDEBAR: f32 = 268.0;
 pub const BAR: f32 = 84.0;
 
 #[derive(Clone, Debug, PartialEq, Eq, Hash)]
-pub enum Page { Discover, Library, Apps, Settings, Search, Game(String) }
+pub enum Page { Discover, Library, Apps, Settings, Search, Updates, Game(String) }
 
 #[derive(Clone, Debug, PartialEq, Eq, Hash)]
 pub enum Act {
     Go(Page), Back, Play(String), Favorite(String), Folder(String), Manage(String), Remove(String),
     RunApp(String), RemoveApp(String), Add { game: bool }, Scan, Desktop, Search, ClearSearch, Key(char), Platform(Option<Platform>), Favorites, Installed, Sort,
-    Set(usize), Window(isize), Slide(u32, bool), Hero(usize), Volume(i32), Gaming, CloseGuide, GameBar,
+    Set(usize), Window(isize), Slide(u32, bool), Hero(usize), Volume(i32), Gaming, CloseGuide, GameBar, Update(UpdateAct),
 }
+
+#[derive(Clone, Debug, PartialEq, Eq, Hash)]
+pub enum UpdateAct { Start, Look, Pick(String), Install, Cancel, Restart, Windows }
 
 /// What the window has to do for a press.
 #[derive(Clone, Debug, PartialEq)]
-pub enum Effect { Launch { id: Option<String>, name: String, what: Launch }, Desktop, Gaming, CloseGuide, Folder(std::path::PathBuf), Pick { game: bool }, Scan, Save, Hotkey, Window(isize), Volume(i32), HomeButton }
+pub enum Effect { Launch { id: Option<String>, name: String, what: Launch }, Desktop, Gaming, CloseGuide, Folder(std::path::PathBuf), Pick { game: bool }, Scan, Save, Hotkey, Window(isize), Volume(i32), HomeButton, LookForUpdates, InstallUpdates(Vec<String>), CancelUpdates, Restart }
 
 #[derive(Clone)]
 pub struct Hit { pub r: R, pub clip: R, pub act: Act, pub sec: u32, pub lane: Option<u32>, pub page: bool }
@@ -76,6 +80,7 @@ pub struct Ui {
     pub scanning: bool,
     pub scanned: bool,
     pub note: Option<(String, Instant)>,
+    pub updates: updates_page::Updates,
     pub view: View,
     pub guide: View,
     /// The controller or the keys were used last: show the ring, not the hover.
@@ -111,7 +116,7 @@ impl Ui {
     pub fn new(s: Settings, loader: Loader) -> Ui {
         Ui {
             s, loader, games: vec![], apps: vec![], drives: system::drives(), windows: vec![], clock: system::clock(), volume: None, page: Page::Discover, before: vec![], query: String::new(),
-            platform: None, favorites: false, hero: 0, scroll: Scroll::default(), lanes: HashMap::new(), scanning: false, scanned: false, note: None, view: View::default(), guide: View::default(),
+            platform: None, favorites: false, hero: 0, scroll: Scroll::default(), lanes: HashMap::new(), scanning: false, scanned: false, note: None, updates: Default::default(), view: View::default(), guide: View::default(),
             pad: false, controller: false, home_button: false, guide_open: false, gaming: false, mouse: (-1.0, -1.0), pointed: (-1.0, -1.0, false), bar: 1.0, enter: 1.0, shown: HashMap::new(), frame: 0, last: Instant::now(), dt: 0.0, width: 1920.0, height: 1080.0,
             busy: Cell::new(false), in_guide: false, lane: None, clip: R::default(), paged: false,
         }
