@@ -122,7 +122,7 @@ fn settled_row_requires_exact_positions_and_current_button_identities() {
 fn power_buttons_at_rest_keep_translucent_bar_background() {
     const CHILD: &str = "WINRUST_POWER_BACKDROP_TEST_CHILD";
     if std::env::var_os(CHILD).is_none() {
-        let profile = std::env::temp_dir().join(format!("winrust-power-backdrop-{}", std::process::id()));
+        let profile = std::env::temp_dir().join(format!("gamingdesktop-power-backdrop-{}", std::process::id()));
         let result = std::process::Command::new(std::env::current_exe().unwrap())
             .args(["--exact", "paint::paint_tests::power_buttons_at_rest_keep_translucent_bar_background", "--nocapture"])
             .env(CHILD, "1").env("APPDATA", &profile).env_remove("WINRUST_STYLE").output().unwrap();
@@ -217,7 +217,7 @@ fn power_buttons_at_rest_keep_translucent_bar_background() {
 fn widget_pills_respect_bar_opacity_and_glass() {
     const CHILD: &str = "WINRUST_WIDGET_OPACITY_TEST_CHILD";
     if std::env::var_os(CHILD).is_none() {
-        let profile = std::env::temp_dir().join(format!("winrust-widget-opacity-{}", std::process::id()));
+        let profile = std::env::temp_dir().join(format!("gamingdesktop-widget-opacity-{}", std::process::id()));
         let result = std::process::Command::new(std::env::current_exe().unwrap())
             .args(["--exact", "paint::paint_tests::widget_pills_respect_bar_opacity_and_glass", "--nocapture"])
             .env(CHILD, "1").env("APPDATA", &profile).env_remove("WINRUST_STYLE").output().unwrap();

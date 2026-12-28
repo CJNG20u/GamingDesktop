@@ -18,7 +18,7 @@ static FOUND: Mutex<Option<HashMap<PathBuf, Found>>> = Mutex::new(None);
 /// A row's icon (-1: not read yet, or the shell has none) and whether it was asked for since the rows were read.
 struct Found { icon: i32, asked: bool }
 
-fn dir() -> PathBuf { PathBuf::from(env::var_os("APPDATA").unwrap_or_default()).join("rust-explorer") }
+fn dir() -> PathBuf { PathBuf::from(env::var_os("APPDATA").unwrap_or_default()).join("gd-rust-explorer") }
 
 fn load_in(dir: &Path) -> bool { dir.join(FILE).exists() }
 
@@ -160,7 +160,7 @@ mod tests {
 
     #[test]
     fn the_choice_is_kept() {
-        let tmp = std::env::temp_dir().join(format!("winrust-nav-icons-test-{}", std::process::id()));
+        let tmp = std::env::temp_dir().join(format!("gamingdesktop-nav-icons-test-{}", std::process::id()));
         let _ = fs::remove_dir_all(&tmp);
         assert!(!load_in(&tmp), "off when missing");
         set_in(&tmp, true);

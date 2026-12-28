@@ -196,7 +196,7 @@ unsafe extern "system" fn dlg_proc(hw: HWND, msg: u32, wp: usize, lp: isize) -> 
 pub(crate) unsafe fn add_type_dialog(h: HWND) {
     if let Some(open) = DLG.with_borrow(|d| d.as_ref().map(|d| d.win)) { SetForegroundWindow(open); return; } // the desktop stays usable behind it
     let inst = GetModuleHandleW(ptr::null());
-    let cls = w("RxNewFileType");
+    let cls = w("GdRxNewFileType");
     RegisterClassW(&WNDCLASSW {
         lpfnWndProc: Some(dlg_proc), hInstance: inst, lpszClassName: cls.as_ptr(),
         hCursor: LoadCursorW(0 as _, IDC_ARROW), hbrBackground: GetSysColorBrush(1) as _, ..std::mem::zeroed()

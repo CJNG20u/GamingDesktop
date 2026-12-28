@@ -58,7 +58,7 @@ fn layers(mut screens: Vec<(RECT, isize)>, cw: i32, ch: i32, fit: Fit) -> Vec<(R
 /// The BMP for the whole virtual screen (vx, vy, cw x ch). 0 = no wallpaper file.
 pub fn load(vx: i32, vy: i32, cw: i32, ch: i32, fit: Fit) -> isize {
     let Ok(base) = std::env::var("LOCALAPPDATA") else { return 0 };
-    let path: Vec<u16> = format!(r"{base}\rs-shell\wallpaper.bmp").encode_utf16().chain([0]).collect();
+    let path: Vec<u16> = format!(r"{base}\gd-rs-shell\wallpaper.bmp").encode_utf16().chain([0]).collect();
     let mut screens = own_pictures(vx, vy);
     if screens.is_empty() && fit == Fit::Fill {
         screens = monitors(vx, vy).into_iter().map(|m| (m, 0)).collect();

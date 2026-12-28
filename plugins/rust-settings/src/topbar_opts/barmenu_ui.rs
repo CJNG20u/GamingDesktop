@@ -6,13 +6,13 @@ use crate::*;
 use winrust_common::{barmenu as bm, style as st};
 
 fn order() -> Vec<bm::Entry> {
-    let txt = appdata_dir().and_then(|d| std::fs::read_to_string(d.join("topbar-barmenu.txt")).ok()).unwrap_or_default();
+    let txt = appdata_dir().and_then(|d| std::fs::read_to_string(d.join("gd-topbar-barmenu.txt")).ok()).unwrap_or_default();
     bm::parse(&txt)
 }
 
 fn save(entries: &[bm::Entry]) {
     if let Some(d) = appdata_dir() {
-        let _ = std::fs::write(d.join("topbar-barmenu.txt"), bm::serialize(entries));
+        let _ = std::fs::write(d.join("gd-topbar-barmenu.txt"), bm::serialize(entries));
     }
 }
 

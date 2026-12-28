@@ -97,7 +97,7 @@ pub(crate) fn backup_path(p: &str) -> std::path::PathBuf {
     let name: String = p.rsplit('\\').next().unwrap_or("item").chars().map(|c| if c.is_alphanumeric() || " .-_".contains(c) { c } else { '_' }).take(60).collect();
     let base = std::env::var("LOCALAPPDATA").unwrap_or_else(|_| std::env::temp_dir().display().to_string());
     std::path::Path::new(&base)
-        .join(r"rs-search\registry-backups")
+        .join(r"gd-rs-search\registry-backups")
         .join(format!("{:04}-{:02}-{:02} {:02}-{:02}-{:02}  {name}.reg", t.wYear, t.wMonth, t.wDay, t.wHour, t.wMinute, t.wSecond))
 }
 

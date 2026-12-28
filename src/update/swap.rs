@@ -191,7 +191,7 @@ mod tests {
         fn drop(&mut self) { let _ = fs::remove_dir_all(&self.0); }
     }
     fn dir(n: &str) -> Dir {
-        let d = std::env::temp_dir().join(format!("winrust-swap-{n}-{}", std::process::id()));
+        let d = std::env::temp_dir().join(format!("gamingdesktop-swap-{n}-{}", std::process::id()));
         let _ = fs::remove_dir_all(&d);
         fs::create_dir_all(&d).unwrap();
         Dir(d)
@@ -267,7 +267,7 @@ mod tests {
     #[test]
     fn updater_source_keeps_newer_installed_copy_instead_of_downgrading() {
         let d = dir("source");
-        let (installed, running) = (d.join("WinRust.exe"), d.join("old-installer.exe"));
+        let (installed, running) = (d.join("GamingDesktop.exe"), d.join("old-installer.exe"));
         fs::write(&running, b"v0.8.7").unwrap();
         // Without an installed copy on disk, fall back to the running installer even if newer_installed is true.
         assert_eq!(updater_source(true, &installed, &running), running.as_path());
@@ -301,7 +301,7 @@ mod tests {
     #[test]
     fn plan_updater_sync_skips_when_binary_and_shortcut_are_already_in_sync() {
         let d = dir("sync-noop");
-        let (src, upd, lnk) = (d.join("WinRust.exe"), d.join("WinRust Updater.exe"), d.join("WinRust Updater.lnk"));
+        let (src, upd, lnk) = (d.join("GamingDesktop.exe"), d.join("GamingDesktop Updater.exe"), d.join("GamingDesktop Updater.lnk"));
         let payload = vec![0x33u8; 70_000];
         fs::write(&src, &payload).unwrap();
         fs::write(&upd, &payload).unwrap();
@@ -313,7 +313,7 @@ mod tests {
     #[test]
     fn plan_updater_sync_detects_missing_or_changed_binary_and_missing_shortcut() {
         let d = dir("sync-work");
-        let (src, upd, lnk) = (d.join("WinRust.exe"), d.join("WinRust Updater.exe"), d.join("WinRust Updater.lnk"));
+        let (src, upd, lnk) = (d.join("GamingDesktop.exe"), d.join("GamingDesktop Updater.exe"), d.join("GamingDesktop Updater.lnk"));
         // Missing source: nothing to copy, only create shortcut if missing.
         assert_eq!(plan_updater_sync(&src, &upd, &lnk), UpdaterSyncPlan { binary: BinarySync::Keep, write_shortcut: true });
         fs::write(&src, b"v2").unwrap();

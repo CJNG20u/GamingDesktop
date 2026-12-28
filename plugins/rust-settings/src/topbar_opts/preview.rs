@@ -25,10 +25,10 @@ pub(super) fn parse_upload_host(text: &str) -> Option<String> {
 }
 
 pub(super) fn upload_hint() -> String {
-    let host = appdata_dir().and_then(|d| std::fs::read_to_string(d.join("topbar-shot.txt")).ok()).and_then(|s| parse_upload_host(&s));
+    let host = appdata_dir().and_then(|d| std::fs::read_to_string(d.join("gd-topbar-shot.txt")).ok()).and_then(|s| parse_upload_host(&s));
     match host {
         Some(h) => tf!("Загружать на: {}", "Uploads to: {}", ar: "يُحمّل إلى: {}", zh: "上传至：{}", tw: "上傳至：{}", es: "Subir a: {}", ja: "アップロード先: {}", pt: "Enviar para: {}", uk: "Завантажувати на: {}", fr: "Envoi vers : {}", de: "Hochladen nach: {}", tr: "Yükleme adresi: {}", h),
-        None => t!("URL загрузки ещё не задан (topbar-shot.txt)", "No upload URL set yet (topbar-shot.txt)", ar: "لم يُعيّن عنوان URL للتحميل بعد (topbar-shot.txt)", zh: "尚未设置上传 URL（topbar-shot.txt）", tw: "尚未設定上傳網址（topbar-shot.txt）", es: "Sin URL de subida aún (topbar-shot.txt)", ja: "アップロード URL 未設定 (topbar-shot.txt)", pt: "Sem URL de envio ainda (topbar-shot.txt)", uk: "URL завантаження ще не задано (topbar-shot.txt)", fr: "Aucune adresse d’envoi définie (topbar-shot.txt)", de: "Noch keine Upload-URL festgelegt (topbar-shot.txt)", tr: "Henüz yükleme adresi yok (topbar-shot.txt)").into(),
+        None => t!("URL загрузки ещё не задан (gd-topbar-shot.txt)", "No upload URL set yet (gd-topbar-shot.txt)", ar: "لم يُعيّن عنوان URL للتحميل بعد (gd-topbar-shot.txt)", zh: "尚未设置上传 URL（gd-topbar-shot.txt）", tw: "尚未設定上傳網址（gd-topbar-shot.txt）", es: "Sin URL de subida aún (gd-topbar-shot.txt)", ja: "アップロード URL 未設定 (gd-topbar-shot.txt)", pt: "Sem URL de envio ainda (gd-topbar-shot.txt)", uk: "URL завантаження ще не задано (gd-topbar-shot.txt)", fr: "Aucune adresse d’envoi définie (gd-topbar-shot.txt)", de: "Noch keine Upload-URL festgelegt (gd-topbar-shot.txt)", tr: "Henüz yükleme adresi yok (gd-topbar-shot.txt)").into(),
     }
 }
 
@@ -98,7 +98,7 @@ unsafe extern "system" {
 
 fn sys_24h() -> bool {
     let Some(pd) = std::env::var_os("ProgramData") else { return false };
-    let rd = |n| std::fs::read_to_string(std::path::Path::new(&pd).join("WinRust").join(n)).unwrap_or_default();
+    let rd = |n| std::fs::read_to_string(std::path::Path::new(&pd).join("GamingDesktop").join(n)).unwrap_or_default();
     match rd("clock-24h.txt").trim().to_ascii_lowercase().as_str() {
         "0" | "false" | "no" | "off" => false,
         "" => rd("clock-offset.txt").trim().trim_start_matches("UTC").trim_start_matches("GMT").trim().parse::<i32>().is_ok_and(|n| (-12..=14).contains(&n)),
@@ -145,7 +145,7 @@ pub(crate) unsafe fn paint(dc: HDC, ink: &mut Ink, r: RECT, kind: u8, t: &Theme,
 }
 
 unsafe fn paint_clock(dc: HDC, ink: &mut Ink, b: RECT, t: &Theme, p: &dyn Fn(i32) -> i32, rd: &dyn Fn(i32) -> i32) {
-    let hidden = read_opt("topbar-no-clock.txt") != 0;
+    let hidden = read_opt("gd-topbar-no-clock.txt") != 0;
     let f = clock_format();
     let show_sec = if f.hour == 0 { winrust_common::reg::get_dword(r"HKCU\Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced", "ShowSecondsInSystemClock") == Some(1) } else { f.seconds };
     let (now, sys_t, sys_d) = local_clock(show_sec);
@@ -171,8 +171,8 @@ unsafe fn paint_clock(dc: HDC, ink: &mut Ink, b: RECT, t: &Theme, p: &dyn Fn(i32
 }
 
 unsafe fn paint_island(dc: HDC, ink: &mut Ink, b: RECT, t: &Theme, p: &dyn Fn(i32) -> i32, rd: &dyn Fn(i32) -> i32) {
-    let on = read_opt("topbar-island.txt") != 0;
-    let notch = read_opt("topbar-island-notch.txt") != 0;
+    let on = read_opt("gd-topbar-island.txt") != 0;
+    let notch = read_opt("gd-topbar-island-notch.txt") != 0;
     let rest = island_rest();
     let f = clock_format();
     let (now, sys_t, _) = local_clock(false);
@@ -221,11 +221,11 @@ unsafe fn paint_island(dc: HDC, ink: &mut Ink, b: RECT, t: &Theme, p: &dyn Fn(i3
 }
 
 unsafe fn paint_bar(dc: HDC, ink: &mut Ink, b: RECT, t: &Theme, p: &dyn Fn(i32) -> i32, rd: &dyn Fn(i32) -> i32) {
-    let fit = read_opt("topbar-fit-content.txt") != 0;
-    let spacing = match read_opt("topbar-spacing.txt") { 1 => 3, 2 => 5, 3 => 13, 4 => 18, _ => 8 };
-    let ind = read_opt("topbar-indicator-style.txt");
-    let attn = read_opt("topbar-attention.txt");
-    let icon_px = match read_opt("topbar-app-icon-px.txt") { 16..=32 => (read_opt("topbar-app-icon-px.txt") as i32 * 3 / 4).clamp(13, 22), _ => (st::icon_size() as i32 * 18 / 100).clamp(13, 20) };
+    let fit = read_opt("gd-topbar-fit-content.txt") != 0;
+    let spacing = match read_opt("gd-topbar-spacing.txt") { 1 => 3, 2 => 5, 3 => 13, 4 => 18, _ => 8 };
+    let ind = read_opt("gd-topbar-indicator-style.txt");
+    let attn = read_opt("gd-topbar-attention.txt");
+    let icon_px = match read_opt("gd-topbar-app-icon-px.txt") { 16..=32 => (read_opt("gd-topbar-app-icon-px.txt") as i32 * 3 / 4).clamp(13, 22), _ => (st::icon_size() as i32 * 18 / 100).clamp(13, 20) };
     let alpha = (st::bar_opacity() as f32 / 100.0).clamp(0.2, 1.0);
     let side_txt = match if st::tiling_top() { st::Side::Top } else { st::side() } {
         st::Side::Top => t!("Сверху", "Top", ar: "الأعلى", zh: "顶部", tw: "頂端", es: "Arriba", ja: "上", pt: "Em cima", uk: "Зверху", fr: "Haut", de: "Oben", tr: "Üst"),

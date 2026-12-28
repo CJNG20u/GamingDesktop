@@ -2,7 +2,7 @@
 //! the bar keeps the rest (layout, gap, places of the windows), so only that word is rewritten.
 use super::*;
 
-const FILE: &str = "topbar-tiler.txt";
+const FILE: &str = "gd-topbar-tiler.txt";
 
 fn is_on(text: &str) -> bool {
     text.split_whitespace().next() == Some("1")

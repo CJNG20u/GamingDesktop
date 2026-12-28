@@ -77,7 +77,7 @@ pub(super) fn part_at(inside: impl Fn(Box4) -> bool) -> Option<usize> {
 }
 
 pub(crate) fn part_box(name: &str) -> Box4 {
-    place(name).unwrap_or(if name == "topbar" { [0.0, BAR_T, DESK_W, DESK_H] } else { [0.0; 4] })
+    place(name).unwrap_or(if name == "gd-topbar" { [0.0, BAR_T, DESK_W, DESK_H] } else { [0.0; 4] })
 }
 
 /// The settings gear: at the right end of the taskbar, in a window's caption before the tick.
@@ -141,7 +141,7 @@ pub(super) unsafe fn paint(ui: &Ui, hover: Option<usize>) {
             ui.text_in("\u{E713}", gear_box(PLUGINS[i].name), 12.0, 400, fg, DT_CENTER | DT_VCENTER | DT_SINGLELINE, winrust_common::style::icon_face());
         }
     }
-    if let Some(i) = PLUGINS.iter().position(|p| p.name == "topbar") {
+    if let Some(i) = PLUGINS.iter().position(|p| p.name == "gd-topbar") {
         taskbar(ui, i, &s, hover);
     }
     let over = if hover == Some(ID_WT_PILL) { wt_index() } else { hover.filter(|&h| (ID_CHECK..ID_CHECK + PLUGINS.len()).contains(&h)).map(|h| h - ID_CHECK) };
@@ -209,7 +209,7 @@ pub(crate) fn word_color(on: bool, bad: bool) -> u32 {
 }
 
 pub(crate) unsafe fn taskbar(ui: &Ui, i: usize, s: &State, hover: Option<usize>) {
-    let (l, b, icons) = (s.look(i), part_box("topbar"), winrust_common::style::icon_face());
+    let (l, b, icons) = (s.look(i), part_box("gd-topbar"), winrust_common::style::icon_face());
     let hot = hover == Some(ID_CHECK + i);
     let (bg, fg) = if l.on { (rgb(21, 24, 27), LIT) } else { (rgb(227, 232, 238), INK) };
     ui.shape(b, 0.0, argb(if hot { lerp(bg, GREY, 0.25) } else { bg }, 255));
@@ -217,13 +217,13 @@ pub(crate) unsafe fn taskbar(ui: &Ui, i: usize, s: &State, hover: Option<usize>)
         ui.shape([b[0], b[1], b[2], b[1] + 3.0], 0.0, argb(rgb(255, 255, 255), 90 + (165.0 * pulse()) as u8));
     }
     ui.text_in(mark(&l), [14.0, b[1], 32.0, b[3]], 12.0, 400, fg, DT_CENTER | DT_VCENTER | DT_SINGLELINE, icons);
-    let name = format!("{} · {}", PLUGINS[i].title.get(), if l.on { "WinRust" } else { "Windows" });
+    let name = format!("{} · {}", PLUGINS[i].title.get(), if l.on { "GamingDesktop" } else { "Windows" });
     ui.text(&name, [40.0, b[1], 390.0, b[3]], 13.0, 600, fg, DT_LEFT | DT_VCENTER | DT_SINGLELINE | DT_END_ELLIPSIS);
     for (k, g) in ["\u{E80A}", "\u{E721}", "\u{E8B7}", "\u{E774}", "\u{E715}"].into_iter().enumerate() {
         let x = DESK_W / 2.0 + (k as f32 - 2.0) * 36.0;
         ui.text_in(g, [x - 14.0, b[1], x + 14.0, b[3]], 17.0, 400, fg, DT_CENTER | DT_VCENTER | DT_SINGLELINE, icons);
     }
-    let gear = gear_box("topbar");
+    let gear = gear_box("gd-topbar");
     if let Some((word, bad)) = l.word {
         ui.text(word, [600.0, b[1], gear[0] - 8.0, b[3]], 12.0, 600, word_color(l.on, bad), DT_RIGHT | DT_VCENTER | DT_SINGLELINE | DT_END_ELLIPSIS);
     }
@@ -264,7 +264,7 @@ pub(crate) unsafe fn headline(ui: &Ui, s: &State, over: Option<usize>) {
             (head, sub, fg)
         }
         2 => {
-            let head = if all { t!("Удаление WinRust", "Removing WinRust", ar: "جارٍ إزالة WinRust", ja: "WinRust を削除しています", pt: "Removendo a WinRust", zh: "正在移除 WinRust", es: "Quitando WinRust", de: "WinRust wird entfernt", fr: "Désinstallation de WinRust", tr: "WinRust kaldırılıyor", tw: "正在移除 WinRust", uk: "Видалення WinRust") } else { t!("Установка WinRust", "Installing WinRust", ar: "جارٍ تثبيت WinRust", ja: "WinRust をインストールしています", pt: "Instalando a WinRust", zh: "正在安装 WinRust", es: "Instalando WinRust", de: "WinRust wird installiert", fr: "Installation de WinRust", tr: "WinRust yükleniyor", tw: "正在安裝 WinRust", uk: "Установлення WinRust") };
+            let head = if all { t!("Удаление GamingDesktop", "Removing GamingDesktop", ar: "جارٍ إزالة GamingDesktop", ja: "GamingDesktop を削除しています", pt: "Removendo a GamingDesktop", zh: "正在移除 GamingDesktop", es: "Quitando GamingDesktop", de: "GamingDesktop wird entfernt", fr: "Désinstallation de GamingDesktop", tr: "GamingDesktop kaldırılıyor", tw: "正在移除 GamingDesktop", uk: "Видалення GamingDesktop") } else { t!("Установка GamingDesktop", "Installing GamingDesktop", ar: "جارٍ تثبيت GamingDesktop", ja: "GamingDesktop をインストールしています", pt: "Instalando a GamingDesktop", zh: "正在安装 GamingDesktop", es: "Instalando GamingDesktop", de: "GamingDesktop wird installiert", fr: "Installation de GamingDesktop", tr: "GamingDesktop yükleniyor", tw: "正在安裝 GamingDesktop", uk: "Установлення GamingDesktop") };
             let now = match s.steps.iter().position(|&(i, _)| i == s.job) {
                 _ if all => t!("Возвращаются стандартные части Windows…", "Bringing the stock Windows parts back…", ar: "جارٍ إعادة أجزاء Windows الأصلية…", ja: "Windows 標準の部品を戻しています…", pt: "Trazendo de volta as partes originais do Windows…", zh: "正在恢复系统自带的 Windows 部件…", es: "Devolviendo las partes originales de Windows…", de: "Die Standardteile von Windows werden wiederhergestellt …", fr: "Restauration des composants Windows d’origine…", tr: "Windows'un kendi bileşenleri geri getiriliyor…", tw: "正在還原 Windows 原廠元件…", uk: "Повертаються стандартні компоненти Windows…").to_string(),
                 Some(q) => format!("{}: {}  ({} / {})", if s.steps[q].1 { t!("Устанавливается", "Installing", ar: "جارٍ التثبيت", ja: "インストール中", pt: "Instalando", zh: "正在安装", es: "Instalando", de: "Wird installiert", fr: "Installation en cours", tr: "Yükleniyor", tw: "正在安裝", uk: "Встановлюється") } else { t!("Удаляется", "Removing", ar: "جارٍ الإزالة", ja: "削除中", pt: "Removendo", zh: "正在移除", es: "Quitando", de: "Wird entfernt", fr: "Suppression", tr: "Kaldırılıyor", tw: "正在移除", uk: "Видаляється") }, PLUGINS[s.job].title.get(), q + 1, s.steps.len()),
@@ -274,8 +274,8 @@ pub(crate) unsafe fn headline(ui: &Ui, s: &State, over: Option<usize>) {
         }
         _ => {
             let head = match (ok, all) {
-                (true, true) => t!("WinRust удалён", "WinRust has been removed", ar: "أُزيل WinRust", ja: "WinRust を削除しました", pt: "A WinRust foi removida", zh: "WinRust 已移除", es: "WinRust se ha quitado", de: "WinRust wurde entfernt", fr: "WinRust a été désinstallé", tr: "WinRust kaldırıldı", tw: "WinRust 已移除", uk: "WinRust видалено"),
-                (true, false) => t!("Установка WinRust завершена", "WinRust setup has finished", ar: "انتهى إعداد WinRust", ja: "WinRust のセットアップが完了しました", pt: "A instalação da WinRust terminou", zh: "WinRust 安装已完成", es: "La instalación de WinRust ha terminado", de: "Das WinRust-Setup ist abgeschlossen", fr: "L’installation de WinRust est terminée", tr: "WinRust kurulumu tamamlandı", tw: "WinRust 安裝已完成", uk: "Установлення WinRust завершено"),
+                (true, true) => t!("GamingDesktop удалён", "GamingDesktop has been removed", ar: "أُزيل GamingDesktop", ja: "GamingDesktop を削除しました", pt: "A GamingDesktop foi removida", zh: "GamingDesktop 已移除", es: "GamingDesktop se ha quitado", de: "GamingDesktop wurde entfernt", fr: "GamingDesktop a été désinstallé", tr: "GamingDesktop kaldırıldı", tw: "GamingDesktop 已移除", uk: "GamingDesktop видалено"),
+                (true, false) => t!("Установка GamingDesktop завершена", "GamingDesktop setup has finished", ar: "انتهى إعداد GamingDesktop", ja: "GamingDesktop のセットアップが完了しました", pt: "A instalação da GamingDesktop terminou", zh: "GamingDesktop 安装已完成", es: "La instalación de GamingDesktop ha terminado", de: "Das GamingDesktop-Setup ist abgeschlossen", fr: "L’installation de GamingDesktop est terminée", tr: "GamingDesktop kurulumu tamamlandı", tw: "GamingDesktop 安裝已完成", uk: "Установлення GamingDesktop завершено"),
                 (false, _) => t!("Готово, но не всё получилось", "Finished, but not everything worked", ar: "انتهى، لكن لم ينجح كل شيء", ja: "完了しましたが、一部失敗しました", pt: "Concluído, mas nem tudo funcionou", zh: "已完成，但有部分失败", es: "Terminó, pero no todo funcionó", de: "Abgeschlossen, aber nicht alles hat funktioniert", fr: "Terminé, mais certaines opérations ont échoué", tr: "Bitti ama bazı şeyler yolunda gitmedi", tw: "已完成，但部分項目發生問題", uk: "Завершено, але не все вдалося"),
             };
             let sub = if !ok {

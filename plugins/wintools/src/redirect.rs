@@ -512,7 +512,7 @@ mod tests {
         assert_eq!(r("wmplayer.exe", &["/Play", "-Embedding"]), To::Exit);
         assert_eq!(r("wmplayer.exe", &["/Enqueue", "-Embedding"]), To::Exit);
         assert_eq!(r("wmplayer.exe", &[]), To::Tool("player", None));
-        assert_eq!(tail(r#""C:\a b\wintools.exe"  "C:\x\mmc.exe" gpedit.msc"#), r#""C:\x\mmc.exe" gpedit.msc"#);
+        assert_eq!(tail(r#""C:\a b\gd-wintools.exe"  "C:\x\mmc.exe" gpedit.msc"#), r#""C:\x\mmc.exe" gpedit.msc"#);
         assert_eq!(tail("w.exe"), "");
     }
 

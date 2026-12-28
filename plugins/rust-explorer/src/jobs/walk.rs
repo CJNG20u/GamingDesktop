@@ -232,7 +232,7 @@ pub fn clashes(from: &[PathBuf], to: &Path) -> bool {
 pub fn writable(dir: &Path) -> bool {
     use std::os::windows::fs::OpenOptionsExt;
     use windows_sys::Win32::Storage::FileSystem::FILE_FLAG_DELETE_ON_CLOSE;
-    let t = dir.join(format!(".winrust-{}.tmp", std::process::id()));
+    let t = dir.join(format!(".gamingdesktop-{}.tmp", std::process::id()));
     fs::OpenOptions::new().write(true).create_new(true).share_mode(0).custom_flags(FILE_FLAG_DELETE_ON_CLOSE).open(fs::exact(&t)).is_ok()
 }
 

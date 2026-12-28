@@ -56,7 +56,7 @@ pub(crate) fn line(e: &Event) -> String {
 pub(crate) fn decision(reply: &str) -> Option<String> {
     let body = match reply {
         "allow" => serde_json::json!({ "behavior": "allow" }),
-        "deny" => serde_json::json!({ "behavior": "deny", "message": "Denied from the topbar island" }),
+        "deny" => serde_json::json!({ "behavior": "deny", "message": "Denied from the gd-topbar island" }),
         _ => return None,
     };
     Some(serde_json::json!({ "hookSpecificOutput": { "hookEventName": "PermissionRequest", "decision": body } }).to_string())

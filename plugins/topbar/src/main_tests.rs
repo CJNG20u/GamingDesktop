@@ -199,13 +199,13 @@ mod bar_tests {
 
         unsafe {
             let original = GetThreadDesktop(GetCurrentThreadId());
-            let desk_name = wide(&format!("WinRustCloseTest-{}", std::process::id()));
+            let desk_name = wide(&format!("GamingDesktopCloseTest-{}", std::process::id()));
             let desk = CreateDesktopW(desk_name.as_ptr(), null(), null(), 0, DESKTOP_CREATEWINDOW | DESKTOP_READOBJECTS | DESKTOP_WRITEOBJECTS, null());
             assert!(!desk.is_null());
             assert_ne!(SetThreadDesktop(desk), 0);
             ImmDisableIME(GetCurrentThreadId()); // avoid msctfmonitor!UninitLocalMsCtfMonitor deadlock on teardown
             let hi = GetModuleHandleW(null());
-            let (switcher_class, app_class) = (wide("WinRustTestSwitcher"), wide("WinRustTestCloseApp"));
+            let (switcher_class, app_class) = (wide("GamingDesktopTestSwitcher"), wide("GamingDesktopTestCloseApp"));
             let classes: [(&[u16], WNDPROC); 2] = [(&switcher_class, Some(sw_proc)), (&app_class, Some(app_proc))];
             for (class, proc) in classes {
                 RegisterClassW(&WNDCLASSW { lpfnWndProc: proc, hInstance: hi, lpszClassName: class.as_ptr(), ..zeroed() });
@@ -588,7 +588,7 @@ mod bar_tests {
     #[test]
     fn file_manager_windows_belong_to_the_file_explorer_pin() {
         use crate::as_pinned_exe;
-        let (rx, ex) = (r"c:\program files\rust-explorer\rust-explorer.exe", r"c:\windows\explorer.exe");
+        let (rx, ex) = (r"c:\program files\gd-rust-explorer\gd-rust-explorer.exe", r"c:\windows\explorer.exe");
         assert_eq!(as_pinned_exe(rx, ex, true), ex); // the pin the user clicks gets the windows
         assert_eq!(as_pinned_exe(rx, ex, false), rx); // no such pin: the file manager's own pin keeps them
         assert_eq!(as_pinned_exe(r"c:\tools\other.exe", ex, true), r"c:\tools\other.exe");
@@ -626,7 +626,7 @@ mod bar_tests {
         if n == 0 {
             return;
         }
-        let tmp = std::env::temp_dir().join("topbar-msix-test.lnk");
+        let tmp = std::env::temp_dir().join("gd-topbar-msix-test.lnk");
         let _ = std::fs::remove_file(&tmp);
         unsafe {
             use windows::Win32::System::Com::*;

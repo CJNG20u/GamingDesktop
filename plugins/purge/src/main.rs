@@ -156,7 +156,7 @@ fn newest(dirs: impl Iterator<Item = PathBuf>) -> Option<PathBuf> {
 }
 
 fn log_dir() -> PathBuf {
-    PathBuf::from(winrust_common::launch::program_data_dir()).join("winrust-purge")
+    PathBuf::from(winrust_common::launch::program_data_dir()).join("gamingdesktop-purge")
 }
 
 fn plan(od: bool, edge: bool, all: bool) {
@@ -367,9 +367,9 @@ mod tests {
 
     #[test]
     fn trusted_paths_ignore_env_vars() {
-        let bogus_root = r"C:\winrust-bogus-systemroot";
-        let bogus_x86 = r"C:\winrust-bogus-pfx86";
-        let bogus_data = r"C:\winrust-bogus-programdata";
+        let bogus_root = r"C:\gamingdesktop-bogus-systemroot";
+        let bogus_x86 = r"C:\gamingdesktop-bogus-pfx86";
+        let bogus_data = r"C:\gamingdesktop-bogus-programdata";
         let _g1 = EnvGuard::set("SystemRoot", bogus_root);
         let _g2 = EnvGuard::set("ProgramFiles(x86)", bogus_x86);
         let _g3 = EnvGuard::set("ProgramData", bogus_data);
@@ -403,6 +403,6 @@ mod tests {
         let log = log_dir();
         assert!(!log.to_string_lossy().to_ascii_lowercase().starts_with(&bogus_data.to_ascii_lowercase()));
         assert!(log.parent().is_some_and(|p| p.is_dir()), "{}", log.display());
-        assert!(log.to_string_lossy().to_ascii_lowercase().ends_with(r"\winrust-purge"), "{}", log.display());
+        assert!(log.to_string_lossy().to_ascii_lowercase().ends_with(r"\gamingdesktop-purge"), "{}", log.display());
     }
 }

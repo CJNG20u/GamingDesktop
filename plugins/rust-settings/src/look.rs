@@ -12,7 +12,7 @@ pub(super) const SWATCHES: usize = 7;
 const TOOLS_STYLES: [st::OwnStyle; 2] = [st::OwnStyle::Bar, st::OwnStyle::Windows];
 
 fn write_denied_note() {
-    note(t!("Этот параметр пока закрыт для записи: обновите и перезапустите панель задач WinRust.", "This setting cannot be written yet: update and restart the WinRust taskbar.", ar: "لا يمكن كتابة هذا الإعداد بعد: حدّث شريط مهام WinRust وأعد تشغيله.", ja: "この設定はまだ書き込めません。WinRust タスクバーを更新して再起動してください。", pt: "Ainda não é possível gravar: atualize e reinicie a barra WinRust.", zh: "暂时无法写入：请更新并重启 WinRust 任务栏。", es: "Aún no se puede guardar: actualiza y reinicia la barra de WinRust.", de: "Noch nicht beschreibbar: WinRust-Taskleiste aktualisieren und neu starten.", fr: "Écriture impossible : mettez à jour et relancez la barre WinRust.", tr: "Henüz yazılamıyor: WinRust çubuğunu güncelleyip yeniden başlatın.", tw: "暫時無法寫入：請更新並重新啟動 WinRust 工作列。", ko: "아직 쓸 수 없습니다. WinRust 작업 표시줄을 업데이트하고 다시 시작하세요.", uk: "Цей параметр поки закритий для запису: оновіть і перезапустіть панель завдань WinRust.").to_string());
+    note(t!("Этот параметр пока закрыт для записи: обновите и перезапустите панель задач GamingDesktop.", "This setting cannot be written yet: update and restart the GamingDesktop taskbar.", ar: "لا يمكن كتابة هذا الإعداد بعد: حدّث شريط مهام GamingDesktop وأعد تشغيله.", ja: "この設定はまだ書き込めません。GamingDesktop タスクバーを更新して再起動してください。", pt: "Ainda não é possível gravar: atualize e reinicie a barra GamingDesktop.", zh: "暂时无法写入：请更新并重启 GamingDesktop 任务栏。", es: "Aún no se puede guardar: actualiza y reinicia la barra de GamingDesktop.", de: "Noch nicht beschreibbar: GamingDesktop-Taskleiste aktualisieren und neu starten.", fr: "Écriture impossible : mettez à jour et relancez la barre GamingDesktop.", tr: "Henüz yazılamıyor: GamingDesktop çubuğunu güncelleyip yeniden başlatın.", tw: "暫時無法寫入：請更新並重新啟動 GamingDesktop 工作列。", ko: "아직 쓸 수 없습니다. GamingDesktop 작업 표시줄을 업데이트하고 다시 시작하세요.", uk: "Цей параметр поки закритий для запису: оновіть і перезапустіть панель завдань GamingDesktop.").to_string());
 }
 
 fn aurora_switch() -> Option<bool> {
@@ -39,7 +39,7 @@ pub(super) fn personal_rows() -> Vec<Row> {
         ),
         Row::Hint(
             Box::new(Row::Switch(
-                t!("Терминал в стиле WinRust", "WinRust look in Terminal", ar: "مظهر WinRust في الطرفية", ja: "ターミナルを WinRust 風に", pt: "Visual WinRust no Terminal", zh: "终端使用 WinRust 外观", cs: "Vzhled WinRust v Terminálu", es: "Estilo WinRust en Terminal", de: "WinRust-Look im Terminal", fr: "Style WinRust dans le Terminal", tr: "Terminalde WinRust görünümü", tw: "終端機使用 WinRust 外觀", ko: "터미널에 WinRust 모양 적용", uk: "Термінал у стилі WinRust").into(),
+                t!("Терминал в стиле GamingDesktop", "GamingDesktop look in Terminal", ar: "مظهر GamingDesktop في الطرفية", ja: "ターミナルを GamingDesktop 風に", pt: "Visual GamingDesktop no Terminal", zh: "终端使用 GamingDesktop 外观", cs: "Vzhled GamingDesktop v Terminálu", es: "Estilo GamingDesktop en Terminal", de: "GamingDesktop-Look im Terminal", fr: "Style GamingDesktop dans le Terminal", tr: "Terminalde GamingDesktop görünümü", tw: "終端機使用 GamingDesktop 外觀", ko: "터미널에 GamingDesktop 모양 적용", uk: "Термінал у стилі GamingDesktop").into(),
                 terminal_switch,
                 Op::Terminal,
             )),
@@ -52,7 +52,7 @@ pub(super) fn personal_rows() -> Vec<Row> {
 }
 
 pub(super) fn topbar_hwnd() -> HWND {
-    unsafe { FindWindowW(wide("topbar").as_ptr(), wide("topbar").as_ptr()) }
+    unsafe { FindWindowW(wide("gd-topbar").as_ptr(), wide("gd-topbar").as_ptr()) }
 }
 
 /// The 7 core shared taskbar rows from %ProgramData%\WinRust (`Op::Look(0..=6)`).

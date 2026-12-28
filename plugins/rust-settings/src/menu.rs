@@ -145,7 +145,7 @@ pub fn set(clsid: &str, on: bool) {
         if on {
             RegDeleteKeyValueW(HKEY_CURRENT_USER, sys::wide(BLOCKED).as_ptr(), sys::wide(clsid).as_ptr());
         } else {
-            let data = sys::wide("WinRust");
+            let data = sys::wide("GamingDesktop");
             let rc = RegSetKeyValueW(HKEY_CURRENT_USER, sys::wide(BLOCKED).as_ptr(), sys::wide(clsid).as_ptr(), REG_SZ, data.as_ptr() as _, (data.len() * 2) as u32);
             debug_assert_eq!(rc, ERROR_SUCCESS);
         }

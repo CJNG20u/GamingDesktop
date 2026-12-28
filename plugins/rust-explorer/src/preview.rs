@@ -30,7 +30,7 @@ thread_local! {
 
 /// The marker's presence turns the preview off.
 pub fn off_marker() -> PathBuf {
-    PathBuf::from(std::env::var_os("APPDATA").unwrap_or_default()).join(r"rust-explorer\no-hover-preview")
+    PathBuf::from(std::env::var_os("APPDATA").unwrap_or_default()).join(r"gd-rust-explorer\no-hover-preview")
 }
 
 pub fn reset_off_cache() { OFF_CACHE.set(None); }
@@ -146,7 +146,7 @@ unsafe fn show(list: HWND, bmp: isize) {
     GetObjectW(bmp as _, size_of::<BITMAP>() as i32, &mut bm as *mut _ as _);
     let inst = GetModuleHandleW(ptr::null());
     if POPUP.get() == 0 {
-        let class = super::w("RxPreview");
+        let class = super::w("GdRxPreview");
         let mut wc: WNDCLASSW = std::mem::zeroed();
         wc.lpfnWndProc = Some(popup_proc);
         wc.hInstance = inst;

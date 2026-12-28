@@ -86,7 +86,7 @@ mod tests {
     #[test]
     fn undo_leaves_journal_intact_until_a_retry_succeeds() {
         let dir = env::temp_dir().join(format!(
-            "winrust-debloat-undo-{}-{}",
+            "gamingdesktop-debloat-undo-{}-{}",
             std::process::id(),
             std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).unwrap().as_nanos(),
         ));
@@ -176,7 +176,7 @@ mod tests {
         let nt = r"HKLM\SOFTWARE\Microsoft\Windows NT\CurrentVersion";
         assert!(matches!(reg_val(nt, "CurrentMajorVersionNumber"), Val::Dword(d) if d >= 10));
         assert_eq!(reg_val(nt, "ProductName"), Val::Other, "REG_SZ is not ours to overwrite");
-        assert_eq!(reg_val(nt, "no-such-value-winrust"), Val::Missing);
+        assert_eq!(reg_val(nt, "no-such-value-gamingdesktop"), Val::Missing);
         // the native start mode agrees with what sc.exe (the old way) reports, for every service debloat touches.
         // sc.exe translates the field name (START_TYPE is TIPO_INICIO on a Spanish Windows) but not the value
         // ("2   AUTO_START"), so the line is found by its value: a number, then the mode.
@@ -218,7 +218,7 @@ mod tests {
 
     #[test]
     fn undo_refuses_what_debloat_never_changes() {
-        for ours in ["svc|DiagTrack|auto", r"reg|HKCU\Software\Microsoft\Windows\CurrentVersion\ContentDeliveryManager|SubscribedContent-338388Value|-", r"task|\Microsoft\Windows\Application Experience\Microsoft Compatibility Appraiser Exp", r"reg|HKLM\SOFTWARE\Policies\Microsoft\Windows\DataCollection|AllowTelemetry|-", r"task|\Adobe Acrobat Update Task", r"newtask|\WinRust\Update apps"] {
+        for ours in ["svc|DiagTrack|auto", r"reg|HKCU\Software\Microsoft\Windows\CurrentVersion\ContentDeliveryManager|SubscribedContent-338388Value|-", r"task|\Microsoft\Windows\Application Experience\Microsoft Compatibility Appraiser Exp", r"reg|HKLM\SOFTWARE\Policies\Microsoft\Windows\DataCollection|AllowTelemetry|-", r"task|\Adobe Acrobat Update Task", r"newtask|\GamingDesktop\Update apps"] {
             assert!(known(&parse_undo_line(ours).unwrap()), "{ours}");
         }
         for planted in ["svc|WinDefend|disabled", r"reg|HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\System|EnableLUA|0", r"reg|HKCU\Software\Microsoft\Windows\CurrentVersion\ContentDeliveryManager|SubscribedContent-1Value|-", r"task|\Microsoft\x", r"newtask|\Microsoft\x"] {
@@ -243,7 +243,7 @@ mod tests {
 
     #[test]
     fn hosts_keeps_bytes_that_are_not_utf8() {
-        let path = env::temp_dir().join(format!("winrust-hosts-{}", std::process::id()));
+        let path = env::temp_dir().join(format!("gamingdesktop-hosts-{}", std::process::id()));
         fs::write(&path, b"# \xcf\xf0\r\n").unwrap();
         write_hosts(&path, &read_hosts(&path).unwrap()).unwrap();
         assert_eq!(fs::read(&path).unwrap(), b"# \xcf\xf0\r\n");

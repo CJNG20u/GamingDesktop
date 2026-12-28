@@ -62,7 +62,7 @@ pub(super) unsafe extern "system" fn snap_proc(_: windows_sys::Win32::UI::Access
 }
 
 pub(super) fn stick_file() -> PathBuf {
-    appdata_file("topbar-stick.txt")
+    appdata_file("gd-topbar-stick.txt")
 }
 
 pub(crate) fn stick() -> bool {

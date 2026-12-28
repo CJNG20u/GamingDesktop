@@ -47,7 +47,7 @@ fn main() {
     if let Some(i) = TOOLS.iter().position(|&t| t == tool) {
         gui::ICON.store(i + 1, std::sync::atomic::Ordering::Relaxed);
         // separate taskbar buttons, each with its own icon
-        unsafe { windows_sys::Win32::UI::Shell::SetCurrentProcessExplicitAppUserModelID(gui::w(&format!("WinRust.{tool}")).as_ptr()) };
+        unsafe { windows_sys::Win32::UI::Shell::SetCurrentProcessExplicitAppUserModelID(gui::w(&format!("GamingDesktop.{tool}")).as_ptr()) };
     }
     theme::load();
     match tool.as_str() {

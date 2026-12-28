@@ -5,7 +5,7 @@ use std::os::windows::process::CommandExt;
 use winrust_common::{reg, startup};
 
 pub(crate) const HKCU_RUN_ONCE: &str = r"HKCU\Software\Microsoft\Windows\CurrentVersion\RunOnce";
-const SESSION_MARKER: &str = "WinRustRunOnceDone";
+const SESSION_MARKER: &str = "GamingDesktopRunOnceDone";
 
 /// A parsed `HKCU\...\RunOnce` value ready for execution.
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -67,7 +67,7 @@ pub(crate) fn plan_run_once(vals: &Values) -> Vec<RunOnceEntry> {
         .into_iter()
         .filter(|(_, cmd)| {
             let low = cmd.to_lowercase();
-            !low.contains("rs-shell") && !low.contains(r"\topbar\")
+            !low.contains("gd-rs-shell") && !low.contains(r"\gd-topbar\")
         })
         .map(|(name, cmd)| {
             let (defer_delete, safe_mode) = parse_prefixes(&name);
@@ -262,8 +262,8 @@ mod tests {
             ("Mid!Bang*Star".into(), 1, utf16(r"C:\Setup\mid.exe")),
             ("Empty".into(), 1, utf16("   ")),
             ("Binary".into(), 3, vec![1, 2, 3, 4]),
-            ("Self".into(), 1, utf16(r#""C:\Program Files\WinRust\rs-shell.exe" --overlay"#)),
-            ("TopbarHelper".into(), 1, utf16(r#""C:\Program Files\topbar\reshell.exe""#)),
+            ("Self".into(), 1, utf16(r#""C:\Program Files\GamingDesktop\gd-rs-shell.exe" --overlay"#)),
+            ("TopbarHelper".into(), 1, utf16(r#""C:\Program Files\gd-topbar\gd-reshell.exe""#)),
         ];
         let plan = plan_run_once(&vals);
         assert_eq!(

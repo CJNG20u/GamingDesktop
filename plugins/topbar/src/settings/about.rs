@@ -51,7 +51,7 @@ pub(super) fn rows() -> Vec<Row> {
     let version = installed.clone().unwrap_or_else(|| "-".into());
     let copied = t!("Скопировано", "Copied", ar: "نُسخ", ja: "コピーしました", pt: "Copiado", zh: "已复制", es: "Copiado", de: "Kopiert", fr: "Copié", tr: "Kopyalandı", tw: "已複製", ko: "복사됨", uk: "Скопійовано");
     let mut v = vec![
-        head("WinRust"),
+        head("GamingDesktop"),
         Row::new(t!("Установленная версия", "Installed version", ar: "الإصدار المثبّت", ja: "インストール済みバージョン", pt: "Versão instalada", zh: "已安装版本", es: "Versión instalada", de: "Installierte Version", fr: "Version installée", tr: "Kurulu sürüm", tw: "已安裝版本", ko: "설치된 버전", uk: "Встановлена версія"), Kind::Action, {
             let version = version.clone();
             move |_| if unsafe { super::hist::set_text(WIN.get(), &version) } { COPIED.set(Some(0)) }
@@ -65,7 +65,7 @@ pub(super) fn rows() -> Vec<Row> {
     if let Check::Done(Some(new)) = state {
         v.push(Row::new(tf!("Обновить до {new}…", "Update to {new}…", ar: "التحديث إلى {new}…", ja: "{new} に更新…", pt: "Atualizar para {new}…", zh: "更新到 {new}…", es: "Actualizar a {new}…", de: "Auf {new} aktualisieren…", fr: "Mettre à jour vers {new}…", tr: "{new} sürümüne güncelle…", tw: "更新至 {new}…", ko: "{new}(으)로 업데이트…", uk: "Оновити до {new}…"), Kind::Action, |_| {
             // our Settings has the page that installs it
-            let page = if crate::winrust_settings().is_some() { "ms-settings:winrust-updates".into() } else { format!("{}/latest", install::RELEASE_BASE) };
+            let page = if crate::winrust_settings().is_some() { "ms-settings:gamingdesktop-updates".into() } else { format!("{}/latest", install::RELEASE_BASE) };
             unsafe { crate::open(&wide(&page)) };
         }));
     }

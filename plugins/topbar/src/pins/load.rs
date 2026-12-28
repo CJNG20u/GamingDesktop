@@ -1,7 +1,7 @@
 use super::*;
 
 pub(super) fn unpinned_file() -> PathBuf {
-    appdata_file(r"topbar-taskband\unpinned.txt")
+    appdata_file(r"gd-topbar-taskband\unpinned.txt")
 }
 
 pub(crate) fn key_line(k: &(String, String)) -> String {
@@ -94,7 +94,7 @@ unsafe fn taskband_links() -> Vec<((String, String), PathBuf)> {
     }
     // every entry starts with the ShellLink header (size 0x4C + the shell link CLSID)
     let starts: Vec<usize> = (0..blob.len().saturating_sub(LINK_SIGNATURE.len())).filter(|&i| blob[i..i + LINK_SIGNATURE.len()] == LINK_SIGNATURE).collect();
-    let dir = appdata_file("topbar-taskband");
+    let dir = appdata_file("gd-topbar-taskband");
     let _ = std::fs::create_dir_all(&dir);
     // copies from an earlier run: a pin removed in Windows since must not linger
     if !real_dir(&dir) {
@@ -122,7 +122,7 @@ unsafe fn taskband_links() -> Vec<((String, String), PathBuf)> {
             let real = PathBuf::from(&key.0);
             // Windows still lists this pin but its file is gone (deleted by hand or a cleaner): bring back our last copy
             if !real.is_file() {
-                if let Some(bk) = real.file_name().map(|n| appdata_file(r"topbar-taskband\backup").join(n)).filter(|b| b.is_file() && !gone.contains(&key_line(&pin_key(&wide(&b.to_string_lossy()))))) {
+                if let Some(bk) = real.file_name().map(|n| appdata_file(r"gd-topbar-taskband\backup").join(n)).filter(|b| b.is_file() && !gone.contains(&key_line(&pin_key(&wide(&b.to_string_lossy()))))) {
                     copy_pin(&bk, &real);
                 }
             }
@@ -155,7 +155,7 @@ pub(crate) unsafe fn load_pins() {
     let mut files: Vec<_> = std::fs::read_dir(dir).into_iter().flatten().flatten().map(|e| e.path()).filter(|p| p.extension().is_some_and(|e| e.eq_ignore_ascii_case("lnk"))).collect();
     files.sort();
     // keep a copy of every pin shortcut, for taskband_links() to restore from (copies of pins removed in Windows are harmless: only a pin Windows still lists is restored)
-    let bk = appdata_file(r"topbar-taskband\backup");
+    let bk = appdata_file(r"gd-topbar-taskband\backup");
     let _ = std::fs::create_dir_all(&bk);
     for f in &files {
         if let Some(n) = f.file_name() {
@@ -172,9 +172,9 @@ pub(crate) unsafe fn load_pins() {
     PINS.set(load_pin_files(files, replacement.as_deref(), suppressed));
     // topbar-taskband\pins.log: one line per pin, problems marked, so a blank icon or a dead pin shows up without looking at the bar
     let log: String = PINS.with_borrow(|p| p.iter().map(|x| format!("{}{} | {} {}\n", if x.icon.is_null() { "NO-ICON " } else { "" }, if !x.target.is_empty() && !std::path::Path::new(&x.target).exists() { "MISSING-TARGET" } else { "ok" }, x.target, x.args)).collect());
-    let _ = std::fs::write(appdata_file(r"topbar-taskband\pins.log"), log);
+    let _ = std::fs::write(appdata_file(r"gd-topbar-taskband\pins.log"), log);
     // once: a File Explorer pin for a new install, unless the user's original pin already fills that slot
-    let marker = appdata_file("topbar-explorer-pin.txt");
+    let marker = appdata_file("gd-topbar-explorer-pin.txt");
     if let Some(rx) = i18n::file_manager().filter(|_| !marker.exists()) {
         if !suppressed && !PINS.with_borrow(|pins| pins.iter().any(|p| p.file_manager)) {
             pin_exe(&rx.to_string_lossy(), "");

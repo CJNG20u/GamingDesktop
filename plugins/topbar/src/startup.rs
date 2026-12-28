@@ -111,7 +111,7 @@ pub(super) fn run() {
                 GetWindowThreadProcessId(h, &mut p);
                 p
             };
-            let (bar, class) = (FindWindowW(wide("topbar").as_ptr(), null()), wide("Shell_TrayWnd"));
+            let (bar, class) = (FindWindowW(wide("gd-topbar").as_ptr(), null()), wide("Shell_TrayWnd"));
             let mut h = null_mut();
             EXPLORER_UP.store(
                 loop {
@@ -162,8 +162,8 @@ pub(super) fn run() {
             return;
         }
         // Atomic single-instance guard (FindWindow alone raced when two launchers started us at once); the handle lives until exit.
-        let m = windows_sys::Win32::System::Threading::CreateMutexW(null(), 0, wide("Local\\topbar-single").as_ptr());
-        if m.is_null() || GetLastError() == ERROR_ALREADY_EXISTS || !FindWindowW(wide("topbar").as_ptr(), null()).is_null() {
+        let m = windows_sys::Win32::System::Threading::CreateMutexW(null(), 0, wide("Local\\gd-topbar-single").as_ptr());
+        if m.is_null() || GetLastError() == ERROR_ALREADY_EXISTS || !FindWindowW(wide("gd-topbar").as_ptr(), null()).is_null() {
             return; // already running
         }
         // our Shell_TrayWnd up before Explorer's kept a sign-in Explorer from becoming the shell (no Settings, no Win+I)
@@ -189,13 +189,13 @@ pub(super) fn run() {
         SCALE_BITS.store(s.to_bits(), Relaxed);
         thread::spawn(fly::load_apps); // overlap the shortcut scan with reading tray preferences and pins
         // our own list once the user moved an icon; before that, what Windows 11 shows on its taskbar
-        SHOWN.set(std::fs::read_to_string(appdata_file("topbar-tray.txt")).ok().map(|s| s.lines().map(str::to_string).collect()).or_else(windows_promoted));
+        SHOWN.set(std::fs::read_to_string(appdata_file("gd-topbar-tray.txt")).ok().map(|s| s.lines().map(str::to_string).collect()).or_else(windows_promoted));
         load_pins();
         fly::init(GetModuleHandleW(null()));
         // Speed-page helpers: efficiency mode (Game profile, minimized programs), auto standby purge, packaged shell-process block guard
         for f in [winrust_common::eco::auto_loop as fn(), || winrust_common::calm::auto_loop(winrust_common::audio::playing), winrust_common::mem::auto_loop, winrust_common::shell_block::guard_loop] { thread::spawn(f); }
         let hi = GetModuleHandleW(null());
-        let class = wide("topbar");
+        let class = wide("gd-topbar");
         let wc = WNDCLASSW { lpfnWndProc: Some(wndproc), hInstance: hi, hCursor: LoadCursorW(null_mut(), IDC_ARROW), lpszClassName: class.as_ptr(), ..zeroed() };
         RegisterClassW(&wc);
         let [bx, by, br, _] = barmon::rect();
@@ -207,16 +207,16 @@ pub(super) fn run() {
         register_bar_msgs(hwnd); // explorer restarted (it runs unelevated) and WinRust Settings Bar settings IPC
         drop_target::install(hwnd); // OLE drops: a file on an app's button opens with it; WM_DROPFILES stays as well
         ChangeWindowMessageFilterEx(hwnd, WM_COPYDATA, MSGFLT_ALLOW, null_mut());
-        let fc = wide("topbar_trayfly");
+        let fc = wide("gd-topbar_trayfly");
         RegisterClassW(&WNDCLASSW { lpfnWndProc: Some(fly_proc), hInstance: hi, hCursor: LoadCursorW(null_mut(), IDC_ARROW), lpszClassName: fc.as_ptr(), ..zeroed() });
         TRAYFLY.set(CreateWindowExW(WS_EX_TOOLWINDOW | WS_EX_TOPMOST | WS_EX_LAYERED, fc.as_ptr(), null(), WS_POPUP, 0, 0, 1, 1, null_mut(), null_mut(), hi, null()));
-        let tipc = wide("topbar_tip");
+        let tipc = wide("gd-topbar_tip");
         RegisterClassW(&WNDCLASSW { lpfnWndProc: Some(tip_proc), hInstance: hi, lpszClassName: tipc.as_ptr(), ..zeroed() });
         TIPWND.set(CreateWindowExW(popups::TIP_EX_STYLE, tipc.as_ptr(), null(), WS_POPUP, 0, 0, 1, 1, null_mut(), null_mut(), hi, null()));
-        let swc = wide("topbar_alttab");
+        let swc = wide("gd-topbar_alttab");
         RegisterClassW(&WNDCLASSW { lpfnWndProc: Some(sw_proc), hInstance: hi, lpszClassName: swc.as_ptr(), ..zeroed() });
         SWWND.set(CreateWindowExW(WS_EX_TOOLWINDOW | WS_EX_TOPMOST, swc.as_ptr(), null(), WS_POPUP, 0, 0, 1, 1, null_mut(), null_mut(), hi, null()));
-        let pvc = wide("topbar_preview");
+        let pvc = wide("gd-topbar_preview");
         RegisterClassW(&WNDCLASSW { lpfnWndProc: Some(thumbs::pv_proc), hInstance: hi, hCursor: LoadCursorW(null_mut(), IDC_ARROW), lpszClassName: pvc.as_ptr(), ..zeroed() });
         thumbs::PVWND.set(CreateWindowExW(WS_EX_TOOLWINDOW | WS_EX_TOPMOST | WS_EX_NOACTIVATE, pvc.as_ptr(), null(), WS_POPUP, 0, 0, 1, 1, null_mut(), null_mut(), hi, null()));
         OLD_STATE.set(remember_taskbar_state());

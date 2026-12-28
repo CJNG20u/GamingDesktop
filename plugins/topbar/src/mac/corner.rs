@@ -43,7 +43,7 @@ pub(crate) unsafe fn corner_place(bar: HWND) {
     use windows_sys::Win32::UI::WindowsAndMessaging::{CreateWindowExW, RegisterClassW, SetLayeredWindowAttributes, LWA_ALPHA, WNDCLASSW, WS_EX_LAYERED, WS_EX_NOACTIVATE, WS_EX_TOOLWINDOW, WS_EX_TOPMOST, WS_POPUP};
     let mut c = CORNER.load(Relaxed) as HWND;
     if c.is_null() {
-        let class = wide("topbar-corner");
+        let class = wide("gd-topbar-corner");
         let inst = windows_sys::Win32::System::LibraryLoader::GetModuleHandleW(null());
         let mut wc: WNDCLASSW = zeroed();
         wc.lpfnWndProc = Some(corner_proc);

@@ -22,12 +22,12 @@ pub fn install_dir(project: &str) -> Option<std::path::PathBuf> {
     let base = std::env::var_os("LOCALAPPDATA")
         .map(std::path::PathBuf::from)
         .unwrap_or_else(|| std::path::PathBuf::from("."));
-    Some(base.join("WinRust").join("store").join(project.trim()))
+    Some(base.join("GamingDesktop").join("store").join(project.trim()))
 }
 
 /// True if a project is installed per user.
 pub fn is_installed(project: &str) -> bool {
-    install_dir(project).is_some_and(|d| d.join("winrust.toml").is_file())
+    install_dir(project).is_some_and(|d| d.join("gamingdesktop.toml").is_file())
 }
 
 /// Remove a project installed per user. Returns Ok even if the folder is already gone.
@@ -196,10 +196,10 @@ fn unpack(entry: &IndexEntry, manifest: &Manifest, bytes: &[u8], dir: &Path) -> 
         std::fs::write(dir.join(fname), bytes).map_err(|e| e.to_string())?;
     }
     if let Some(text) = fetch_manifest_text(&entry.repo, &entry.commit) {
-        let _ = std::fs::write(dir.join("winrust.toml"), text);
+        let _ = std::fs::write(dir.join("gamingdesktop.toml"), text);
     } else {
         // ensure is_installed marker exists
-        let _ = std::fs::write(dir.join("winrust.toml"), "");
+        let _ = std::fs::write(dir.join("gamingdesktop.toml"), "");
     }
     Ok(())
 }
@@ -220,7 +220,7 @@ mod tests {
 
     #[test]
     fn the_installed_version_stays_until_the_new_one_is_whole() {
-        let root = std::env::temp_dir().join(format!("winrust-replace-{}", std::process::id()));
+        let root = std::env::temp_dir().join(format!("gamingdesktop-replace-{}", std::process::id()));
         let dir = root.join("store").join("App");
         std::fs::create_dir_all(&dir).unwrap();
         std::fs::write(dir.join("v"), "1").unwrap();

@@ -192,7 +192,7 @@ fn apply_updaters(log: &mut Log) -> Result<u32, String> {
              $t=New-ScheduledTaskTrigger -Weekly -DaysOfWeek Sunday -At 12:00; \
              $s=New-ScheduledTaskSettingsSet -StartWhenAvailable -RunOnlyIfNetworkAvailable -AllowStartIfOnBatteries -ExecutionTimeLimit (New-TimeSpan -Hours 2); \
              $p=New-ScheduledTaskPrincipal -UserId {user} -LogonType Interactive -RunLevel Highest; \
-             Register-ScheduledTask -TaskPath '\\WinRust\\' -TaskName 'Update apps' -Action $a -Trigger $t -Settings $s -Principal $p -Force -ErrorAction Stop | Out-Null"
+             Register-ScheduledTask -TaskPath '\\GamingDesktop\\' -TaskName 'Update apps' -Action $a -Trigger $t -Settings $s -Principal $p -Force -ErrorAction Stop | Out-Null"
         );
         let ok = log.record(&format!("newtask|{WINGET_TASK}"), || ps(&script).0)?;
         println!("{}", tf!("{0}  {WINGET_TASK}: еженедельно winget upgrade --all (в воскресенье в 12:00 или при следующем запуске)", "{0}  {WINGET_TASK}: weekly winget upgrade --all (Sunday 12:00, or at the next start)", ar: "{0}  {WINGET_TASK}: winget upgrade --all أسبوعيًا (الأحد 12:00، أو عند بدء التشغيل التالي)", ja: "{0}  {WINGET_TASK}: 毎週 winget upgrade --all (日曜 12:00、または次回起動時)", pt: "{0}  {WINGET_TASK}: winget upgrade --all semanalmente (domingo às 12:00 ou na próxima inicialização)", zh: "{0}  {WINGET_TASK}：每周 winget upgrade --all（周日 12:00，或下次启动时）", es: "{0}  {WINGET_TASK}: winget upgrade --all semanal (domingo 12:00, o en el próximo inicio)", de: "{0}  {WINGET_TASK}: wöchentlich winget upgrade --all (sonntags 12:00 Uhr oder beim nächsten Start)", fr: "{0}  {WINGET_TASK} : mise à jour hebdomadaire avec winget upgrade --all (dimanche à 12 :00, ou au prochain démarrage)", tr: "{0}  {WINGET_TASK}: haftalık winget upgrade --all (Pazar 12.00 veya sonraki açılışta)", tw: "{0}  {WINGET_TASK}：每週執行 winget upgrade --all（週日 12:00，或於下次啟動時）", uk: "{0}  {WINGET_TASK}: щотижнево winget upgrade --all (щонеділі о 12:00 або під час наступного запуску)", done(ok)));
@@ -302,7 +302,7 @@ mod tests {
     fn temp_log() -> (Log, PathBuf) {
         static NEXT: AtomicU64 = AtomicU64::new(0);
         let id = NEXT.fetch_add(1, Ordering::Relaxed);
-        let path = env::temp_dir().join(format!("winrust-debloat-apply-{}-{id}.txt", std::process::id()));
+        let path = env::temp_dir().join(format!("gamingdesktop-debloat-apply-{}-{id}.txt", std::process::id()));
         let f = OpenOptions::new().create(true).truncate(true).write(true).open(&path).unwrap();
         drop(f);
         let f = OpenOptions::new().create(true).append(true).open(&path).unwrap();

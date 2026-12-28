@@ -21,7 +21,7 @@ pub(super) const BUTTONS: &[(&str, SelAction)] = &[
 type Order = Vec<(SelAction, bool)>;
 
 fn path() -> std::path::PathBuf {
-    crate::appdata_file("topbar-snip-buttons.txt")
+    crate::appdata_file("gd-topbar-snip-buttons.txt")
 }
 
 fn tools(act: SelAction) -> bool {

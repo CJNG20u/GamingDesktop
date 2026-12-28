@@ -1,8 +1,8 @@
 use crate::*;
 
-const AUMID: &str = "WinRust.Updater";
-const AUMID_KEY: &str = r"HKCU\Software\Classes\AppUserModelId\WinRust.Updater";
-const PROTO_KEY: &str = r"HKCU\Software\Classes\winrust-update";
+const AUMID: &str = "GamingDesktop.Updater";
+const AUMID_KEY: &str = r"HKCU\Software\Classes\AppUserModelId\GamingDesktop.Updater";
+const PROTO_KEY: &str = r"HKCU\Software\Classes\gamingdesktop-update";
 
 fn xml_esc(s: &str) -> String {
     s.replace('&', "&amp;").replace('<', "&lt;").replace('>', "&gt;").replace('"', "&quot;").replace('\'', "&apos;")
@@ -16,7 +16,7 @@ pub(crate) fn parse_apply_uri(uri: &str) -> Option<String> {
 /// Opens `rust-settings` (`winrust-update://apply/<ver>`) when installed, or the standalone `WinRust Updater.exe` otherwise.
 pub(crate) fn launch_update(ver: &str) {
     if i18n::install::settings_installed() {
-        let uri = format!("winrust-update://apply/{ver}");
+        let uri = format!("gamingdesktop-update://apply/{ver}");
         let _ = winrust_common::launch::executable_args(&i18n::install::settings_exe(), &[&uri]);
     } else {
         let exe = {
@@ -50,9 +50,9 @@ fn toast_command() -> String {
 
 fn register_toast() {
     let cmd = toast_command();
-    let _ = run("reg", &["add", AUMID_KEY, "/v", "DisplayName", "/t", "REG_SZ", "/d", "WinRust Updater", "/f"]);
+    let _ = run("reg", &["add", AUMID_KEY, "/v", "DisplayName", "/t", "REG_SZ", "/d", "GamingDesktop Updater", "/f"]);
     let _ = run("reg", &["add", AUMID_KEY, "/v", "ShowInSettings", "/t", "REG_DWORD", "/d", "1", "/f"]);
-    let _ = run("reg", &["add", PROTO_KEY, "/ve", "/t", "REG_SZ", "/d", "URL:WinRust Update", "/f"]);
+    let _ = run("reg", &["add", PROTO_KEY, "/ve", "/t", "REG_SZ", "/d", "URL:GamingDesktop Update", "/f"]);
     let _ = run("reg", &["add", PROTO_KEY, "/v", "URL Protocol", "/t", "REG_SZ", "/d", "", "/f"]);
     let _ = run("reg", &["add", &format!(r"{PROTO_KEY}\shell\open\command"), "/ve", "/t", "REG_SZ", "/d", &cmd, "/f"]);
 }
@@ -82,20 +82,20 @@ fn installed(ver: &str) -> bool {
 
 pub(super) fn notify_title(ver: &str) -> String {
     if installed(ver) {
-        return tf!("WinRust обновлён до {ver}", "WinRust was updated to {ver}", ar: "حُدّث WinRust إلى {ver}", ja: "WinRust を {ver} に更新しました", pt: "WinRust foi atualizado para {ver}", zh: "WinRust 已更新到 {ver}", es: "WinRust se actualizó a {ver}", de: "WinRust wurde auf {ver} aktualisiert", fr: "WinRust a été mis à jour vers {ver}", tr: "WinRust {ver} sürümüne güncellendi", tw: "WinRust 已更新至 {ver}", ko: "WinRust가 {ver}(으)로 업데이트되었습니다", uk: "WinRust оновлено до {ver}");
+        return tf!("GamingDesktop обновлён до {ver}", "GamingDesktop was updated to {ver}", ar: "حُدّث GamingDesktop إلى {ver}", ja: "GamingDesktop を {ver} に更新しました", pt: "GamingDesktop foi atualizado para {ver}", zh: "GamingDesktop 已更新到 {ver}", es: "GamingDesktop se actualizó a {ver}", de: "GamingDesktop wurde auf {ver} aktualisiert", fr: "GamingDesktop a été mis à jour vers {ver}", tr: "GamingDesktop {ver} sürümüne güncellendi", tw: "GamingDesktop 已更新至 {ver}", ko: "GamingDesktop가 {ver}(으)로 업데이트되었습니다", uk: "GamingDesktop оновлено до {ver}");
     }
     tf!(
-        "Доступно обновление WinRust {ver}",
-        "WinRust {ver} is available", ar: "WinRust {ver} متوفر",
-        ja: "WinRust {ver} が利用可能です",
-        pt: "WinRust {ver} está disponível",
-        zh: "WinRust {ver} 可用",
-        es: "WinRust {ver} está disponible",
-        de: "WinRust {ver} ist verfügbar",
-        fr: "WinRust {ver} est disponible",
-        tr: "WinRust {ver} kullanılabilir",
-        tw: "WinRust {ver} 已推出",
-        ko: "WinRust {ver} 업데이트 사용 가능", uk: "Доступне оновлення WinRust {ver}"
+        "Доступно обновление GamingDesktop {ver}",
+        "GamingDesktop {ver} is available", ar: "GamingDesktop {ver} متوفر",
+        ja: "GamingDesktop {ver} が利用可能です",
+        pt: "GamingDesktop {ver} está disponível",
+        zh: "GamingDesktop {ver} 可用",
+        es: "GamingDesktop {ver} está disponible",
+        de: "GamingDesktop {ver} ist verfügbar",
+        fr: "GamingDesktop {ver} est disponible",
+        tr: "GamingDesktop {ver} kullanılabilir",
+        tw: "GamingDesktop {ver} 已推出",
+        ko: "GamingDesktop {ver} 업데이트 사용 가능", uk: "Доступне оновлення GamingDesktop {ver}"
     )
 }
 
@@ -105,16 +105,16 @@ pub(super) fn notify_body(ver: &str) -> &'static str {
     }
     t!(
         "Нажмите «Обновить», чтобы обновить установленные компоненты.",
-        "Update your installed WinRust components when you're ready.", ar: "حدّث مكونات WinRust المثبّتة لديك عندما تكون مستعدًا.",
+        "Update your installed GamingDesktop components when you're ready.", ar: "حدّث مكونات GamingDesktop المثبّتة لديك عندما تكون مستعدًا.",
         ja: "準備ができたらインストール済みコンポーネントを更新できます。",
-        pt: "Atualize seus componentes instalados do WinRust quando quiser.",
-        zh: "随时更新已安装的 WinRust 组件。",
-        es: "Actualiza los componentes instalados de WinRust cuando quieras.",
-        de: "Aktualisiere deine installierten WinRust-Komponenten, wenn du bereit bist.",
-        fr: "Mettez à jour vos composants WinRust installés quand vous êtes prêt.",
-        tr: "Hazır olduğunuzda kurulu WinRust bileşenlerini güncelleyin.",
-        tw: "準備好後即可更新已安裝的 WinRust 元件。",
-        ko: "준비가 되면 설치된 WinRust 구성 요소를 업데이트하세요.", uk: "Натисніть «Оновити», щоб оновити встановлені компоненти."
+        pt: "Atualize seus componentes instalados do GamingDesktop quando quiser.",
+        zh: "随时更新已安装的 GamingDesktop 组件。",
+        es: "Actualiza los componentes instalados de GamingDesktop cuando quieras.",
+        de: "Aktualisiere deine installierten GamingDesktop-Komponenten, wenn du bereit bist.",
+        fr: "Mettez à jour vos composants GamingDesktop installés quand vous êtes prêt.",
+        tr: "Hazır olduğunuzda kurulu GamingDesktop bileşenlerini güncelleyin.",
+        tw: "準備好後即可更新已安裝的 GamingDesktop 元件。",
+        ko: "준비가 되면 설치된 GamingDesktop 구성 요소를 업데이트하세요.", uk: "Натисніть «Оновити», щоб оновити встановлені компоненти."
     )
 }
 
@@ -142,7 +142,7 @@ pub(super) fn show_windows_toast(version: &str) -> Result<(), String> {
     let body = xml_esc(notify_body(version));
     let not_now = xml_esc(label_not_now());
     let update_now = xml_esc(label_update_now(version));
-    let uri = xml_esc(&format!("winrust-update://apply/{version}"));
+    let uri = xml_esc(&format!("gamingdesktop-update://apply/{version}"));
     let xml_str = format!(
         r#"<toast activationType="protocol" launch="{uri}"><visual><binding template="ToastGeneric"><text>{title}</text><text>{body}</text></binding></visual><actions><action content="{not_now}" activationType="system" arguments="dismiss"/><action content="{update_now}" activationType="protocol" arguments="{uri}"/></actions></toast>"#
     );

@@ -17,7 +17,7 @@ pub(crate) fn wt_selection_file() -> PathBuf {
 
 /// What is currently installed on disk (`EMPTY` if `wintools.exe` is absent, `ALL` if legacy install has no file yet).
 pub(crate) fn wt_installed_selection() -> WtSelection {
-    if !wt_dir().join("wintools.exe").is_file() {
+    if !wt_dir().join("gd-wintools.exe").is_file() {
         return WtSelection::EMPTY;
     }
     winrust_common::wintools::load_from(&wt_selection_file())
@@ -34,7 +34,7 @@ pub(crate) fn wt_target() -> Option<WtSelection> {
 
 pub(crate) fn wt_effective_selection() -> WtSelection {
     wt_target().unwrap_or_else(|| {
-        if wt_dir().join("wintools.exe").is_file() {
+        if wt_dir().join("gd-wintools.exe").is_file() {
             wt_installed_selection()
         } else {
             WtSelection::ALL
@@ -55,19 +55,19 @@ pub(crate) fn wt_warning(selected: WtSelection, full_warn: &str) -> String {
         .collect();
     if replaced.is_empty() {
         return t!(
-            "Ничего системного не меняется: добавится только ярлык «Уведомления WinRust» в меню Пуск.",
-            "Nothing in Windows is replaced: only WinRust Notifications is added (Start menu shortcut).",
-            ja: "Windows の機能は置き換わりません: スタート メニューに「WinRust 通知」のショートカットだけが追加されます。",
-            pt: "Nada no Windows é substituído: apenas o atalho 'WinRust Notificações' é adicionado ao menu Iniciar.",
-            zh: "不替换任何 Windows 程序：仅在开始菜单中添加「WinRust 通知」快捷方式。",
-            cs: "Nic ve Windows se nenahrazuje: do nabídky Start přibude jen zástupce «WinRust Oznámení».",
-            es: "No se reemplaza nada en Windows: solo se agrega el acceso directo «WinRust Notificaciones» en el menú Inicio.",
-            de: "Nichts in Windows wird ersetzt: Nur die Verknüpfung «WinRust Benachrichtigungen» wird im Startmenü hinzugefügt.",
-            fr: "Rien n’est remplacé dans Windows : seul le raccourci « WinRust Notifications » est ajouté au menu Démarrer.",
-            tr: "Windows'ta hiçbir şey değiştirilmez: yalnızca Başlat menüsüne «WinRust Bildirimler» kısayolu eklenir.",
-            tw: "不取代任何 Windows 程式：僅在開始功能表中新增「WinRust 通知」捷徑。",
-            ko: "Windows 프로그램은 바뀌지 않습니다. 시작 메뉴에 'WinRust 알림' 바로 가기만 추가됩니다.",
-            uk: "У системі нічого не замінюється: додасться лише ярлик «WinRust Сповіщення» в меню Пуск."
+            "Ничего системного не меняется: добавится только ярлык «Уведомления GamingDesktop» в меню Пуск.",
+            "Nothing in Windows is replaced: only GamingDesktop Notifications is added (Start menu shortcut).",
+            ja: "Windows の機能は置き換わりません: スタート メニューに「GamingDesktop 通知」のショートカットだけが追加されます。",
+            pt: "Nada no Windows é substituído: apenas o atalho 'GamingDesktop Notificações' é adicionado ao menu Iniciar.",
+            zh: "不替换任何 Windows 程序：仅在开始菜单中添加「GamingDesktop 通知」快捷方式。",
+            cs: "Nic ve Windows se nenahrazuje: do nabídky Start přibude jen zástupce «GamingDesktop Oznámení».",
+            es: "No se reemplaza nada en Windows: solo se agrega el acceso directo «GamingDesktop Notificaciones» en el menú Inicio.",
+            de: "Nichts in Windows wird ersetzt: Nur die Verknüpfung «GamingDesktop Benachrichtigungen» wird im Startmenü hinzugefügt.",
+            fr: "Rien n’est remplacé dans Windows : seul le raccourci « GamingDesktop Notifications » est ajouté au menu Démarrer.",
+            tr: "Windows'ta hiçbir şey değiştirilmez: yalnızca Başlat menüsüne «GamingDesktop Bildirimler» kısayolu eklenir.",
+            tw: "不取代任何 Windows 程式：僅在開始功能表中新增「GamingDesktop 通知」捷徑。",
+            ko: "Windows 프로그램은 바뀌지 않습니다. 시작 메뉴에 'GamingDesktop 알림' 바로 가기만 추가됩니다.",
+            uk: "У системі нічого не замінюється: додасться лише ярлик «GamingDesktop Сповіщення» в меню Пуск."
         )
         .to_string();
     }
@@ -94,7 +94,7 @@ fn ifeo(exe: &str) -> String {
 }
 
 fn wt_redirected(key: &str) -> bool {
-    reg_str(key, "Debugger").is_some_and(|d| d.to_lowercase().contains("wintools.exe"))
+    reg_str(key, "Debugger").is_some_and(|d| d.to_lowercase().contains("gd-wintools.exe"))
 }
 
 fn restore_one_ifeo(name: &str) -> Result<(), String> {
@@ -102,9 +102,9 @@ fn restore_one_ifeo(name: &str) -> Result<(), String> {
     if wt_redirected(&key) {
         run("reg", &["delete", &key, "/v", "Debugger", "/f"])?;
     }
-    if reg_dword(&key, "WinRustUseFilter") == Some(1) {
+    if reg_dword(&key, "GamingDesktopUseFilter") == Some(1) {
         run("reg", &["add", &key, "/v", "UseFilter", "/t", "REG_DWORD", "/d", "1", "/f"])?;
-        run("reg", &["delete", &key, "/v", "WinRustUseFilter", "/f"])?;
+        run("reg", &["delete", &key, "/v", "GamingDesktopUseFilter", "/f"])?;
     }
     Ok(())
 }
@@ -112,7 +112,7 @@ fn restore_one_ifeo(name: &str) -> Result<(), String> {
 /// IFEO Debugger for selected tools; restores any previously redirected tool that is no longer selected.
 /// Another program's Debugger is always left alone.
 fn wt_sync_redirect(selected: WtSelection) -> Result<(), String> {
-    let exe = format!("\"{}\"", wt_dir().join("wintools.exe").display());
+    let exe = format!("\"{}\"", wt_dir().join("gd-wintools.exe").display());
     let targets = selected.ifeo_targets();
     for name in WT_REPLACES {
         if !targets.contains(&name) {
@@ -126,7 +126,7 @@ fn wt_sync_redirect(selected: WtSelection) -> Result<(), String> {
         }
         // Windows 11 filters notepad.exe to its Store app, which skips the Debugger above
         if reg_dword(&key, "UseFilter") == Some(1) {
-            run("reg", &["add", &key, "/v", "WinRustUseFilter", "/t", "REG_DWORD", "/d", "1", "/f"])?;
+            run("reg", &["add", &key, "/v", "GamingDesktopUseFilter", "/t", "REG_DWORD", "/d", "1", "/f"])?;
             run("reg", &["add", &key, "/v", "UseFilter", "/t", "REG_DWORD", "/d", "0", "/f"])?;
         }
         run("reg", &["add", &key, "/v", "Debugger", "/t", "REG_SZ", "/d", &exe, "/f"])?;
@@ -142,7 +142,7 @@ fn wt_restore() -> Result<(), String> {
 }
 
 fn wt_sync_links(selected: WtSelection) {
-    let exe = wt_dir().join("wintools.exe");
+    let exe = wt_dir().join("gd-wintools.exe");
     let quote = |p: &Path| format!("'{}'", p.display().to_string().replace('\'', "''"));
     for (i, (ru, en, tool)) in WT_LINKS.into_iter().enumerate() {
         let remove = !selected.has_id(tool);
@@ -163,7 +163,7 @@ pub(crate) fn wt_install_selected(selected: WtSelection) -> Result<(), String> {
     if selected.is_empty() {
         return wt_uninstall();
     }
-    tool_install("wintools.exe", &wt_dir(), None)?;
+    tool_install("gd-wintools.exe", &wt_dir(), None)?;
     winrust_common::wintools::save_to(&wt_selection_file(), selected)?;
     wt_sync_links(selected);
     soft("Open with", wt_sync_open_with(selected));
@@ -181,12 +181,12 @@ fn remove_open_with_entry(prog: &str, app: &str, tool: &str, exts: &[&str]) {
     }
     let _ = run("reg", &["delete", r"HKLM\SOFTWARE\RegisteredApplications", "/v", app, "/f"]);
     let _ = run("reg", &["delete", &format!(r"HKLM\SOFTWARE\Classes\{prog}"), "/f"]);
-    let _ = run("reg", &["delete", &format!(r"HKLM\SOFTWARE\WinRust\wintools\{tool}"), "/f"]);
+    let _ = run("reg", &["delete", &format!(r"HKLM\SOFTWARE\GamingDesktop\wintools\{tool}"), "/f"]);
 }
 
 /// "Open with" and Default apps entries for selected tools; removes entries for deselected tools.
 fn wt_sync_open_with(selected: WtSelection) -> Result<(), String> {
-    let exe = wt_dir().join("wintools.exe").display().to_string();
+    let exe = wt_dir().join("gd-wintools.exe").display().to_string();
     let add = |key: &str, name: Option<&str>, data: &str| {
         let mut a = vec!["add", key, "/d", data, "/f"];
         match name {
@@ -203,7 +203,7 @@ fn wt_sync_open_with(selected: WtSelection) -> Result<(), String> {
         let what = i18n::tables::extra(what, what);
         add(&format!(r"HKLM\SOFTWARE\Classes\{prog}"), None, what)?;
         add(&format!(r"HKLM\SOFTWARE\Classes\{prog}\shell\open\command"), None, &format!("\"{exe}\" {tool} \"%1\""))?;
-        let caps = format!(r"SOFTWARE\WinRust\wintools\{tool}\Capabilities");
+        let caps = format!(r"SOFTWARE\GamingDesktop\wintools\{tool}\Capabilities");
         add(&format!(r"HKLM\{caps}"), Some("ApplicationName"), i18n::tables::extra(app, app))?;
         add(&format!(r"HKLM\{caps}"), Some("ApplicationDescription"), what)?;
         for e in exts {
@@ -219,7 +219,7 @@ fn wt_open_without() {
     for (prog, app, tool, _, exts) in WT_TYPES {
         remove_open_with_entry(prog, app, tool, exts);
     }
-    let _ = run("reg", &["delete", r"HKLM\SOFTWARE\WinRust\wintools", "/f"]);
+    let _ = run("reg", &["delete", r"HKLM\SOFTWARE\GamingDesktop\wintools", "/f"]);
 }
 
 pub(crate) fn wt_uninstall() -> Result<(), String> {
@@ -227,6 +227,6 @@ pub(crate) fn wt_uninstall() -> Result<(), String> {
     wt_sync_links(WtSelection::EMPTY);
     wt_open_without();
     let _ = fs::remove_file(wt_selection_file());
-    tool_remove("wintools.exe", &wt_dir(), None);
+    tool_remove("gd-wintools.exe", &wt_dir(), None);
     Ok(())
 }

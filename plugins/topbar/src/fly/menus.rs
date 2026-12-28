@@ -179,7 +179,7 @@ pub(crate) fn available(i: crate::barmenu::Item) -> bool {
     use crate::barmenu::Item as B;
     match i {
         // Oxid's own settings (a program next to the bar), an item of the same menu on the macOS style
-        B::Oxid => std::env::current_exe().ok().map(|p| p.with_file_name("oxid-settings.exe")).is_some_and(|p| p.exists()) && crate::mac(),
+        B::Oxid => std::env::current_exe().ok().map(|p| p.with_file_name("gd-oxid-settings.exe")).is_some_and(|p| p.exists()) && crate::mac(),
         B::Purge => crate::purge_installed(),
         B::Opacity => !crate::mac(),
         B::QuickSettings => crate::opt(Opt::NoNet) != 0 && crate::opt(Opt::NoSound) != 0,
@@ -268,7 +268,7 @@ pub fn context_menu(x: i32) {
                 crate::settings::relook(false);
             }
             Some(B::Oxid) => {
-                let glass = std::env::current_exe().ok().map(|p| p.with_file_name("oxid-settings.exe")).filter(|p| p.exists());
+                let glass = std::env::current_exe().ok().map(|p| p.with_file_name("gd-oxid-settings.exe")).filter(|p| p.exists());
                 if let Some(exe) = glass.as_ref() {
                     let _ = winrust_common::launch::executable_args(exe, &[]); // as the session user when the bar runs elevated
                 }

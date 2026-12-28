@@ -16,7 +16,7 @@ impl Glass {
                 ui.space(8.0);
             }
             ui.heading("Oxid");
-            ui.secondary(t!("Liquid Glass для WinRust", "Liquid Glass for WinRust", ar: "Liquid Glass لـ WinRust", zh: "WinRust 液态玻璃停靠栏", es: "Vidrio líquido para WinRust", tw: "適用於 WinRust 的液態玻璃", uk: "Liquid Glass для WinRust"));
+            ui.secondary(t!("Liquid Glass для GamingDesktop", "Liquid Glass for GamingDesktop", ar: "Liquid Glass لـ GamingDesktop", zh: "GamingDesktop 液态玻璃停靠栏", es: "Vidrio líquido para GamingDesktop", tw: "適用於 GamingDesktop 的液態玻璃", uk: "Liquid Glass для GamingDesktop"));
             ui.space(14.0);
             nav_list(ui, &mut self.page, &[(Icon::Drop, t!("Оформление", "Appearance", ar: "المظهر", zh: "主题", es: "Apariencia", tw: "外觀", uk: "Оформлення")), (Icon::Grid, t!("Док", "Dock", ar: "شريط الإرساء", zh: "停靠栏", es: "Dock", tw: "Dock", uk: "Док")), (Icon::Home, t!("Пуск и часы", "Start & Clock", ar: "ابدأ والساعة", zh: "开始菜单与时钟", es: "Inicio y reloj", tw: "開始與時鐘", uk: "Пуск і годинник"))]);
             ui.space(10.0);
@@ -93,9 +93,9 @@ impl Glass {
                         if font == 3 {
                             let name = st::custom_ui_font().unwrap_or_default();
                             if name.is_empty() {
-                                ui.caption(t!("Выберите шрифт в настройках WinRust (Персонализация → Оформление).", "Choose a custom font in WinRust Settings (Personalization → Appearance).", zh: "请在 WinRust 设置的“个性化 → 外观”中选择自定义字体。", es: "Elija una fuente personalizada en Configuración de WinRust (Personalización → Apariencia).", tw: "請在 WinRust 設定（個人化 → 外觀）中選擇自訂字型。", uk: "Виберіть шрифт у налаштуваннях WinRust (Персоналізація → Оформлення).", ar: "اختر خطًا مخصصًا في إعدادات WinRust (التخصيص → المظهر)."));
+                                ui.caption(t!("Выберите шрифт в настройках GamingDesktop (Персонализация → Оформление).", "Choose a custom font in GamingDesktop Settings (Personalization → Appearance).", zh: "请在 GamingDesktop 设置的“个性化 → 外观”中选择自定义字体。", es: "Elija una fuente personalizada en Configuración de GamingDesktop (Personalización → Apariencia).", tw: "請在 GamingDesktop 設定（個人化 → 外觀）中選擇自訂字型。", uk: "Виберіть шрифт у налаштуваннях GamingDesktop (Персоналізація → Оформлення).", ar: "اختر خطًا مخصصًا في إعدادات GamingDesktop (التخصيص → المظهر)."));
                             } else {
-                                let note = format!("{}: {name}", t!("Выбрано в настройках WinRust", "Selected in WinRust Settings", ar: "محدّد في إعدادات WinRust", zh: "已在 WinRust 设置中选择", es: "Seleccionada en Configuración de WinRust", tw: "已於 WinRust 設定中選取", uk: "Вибрано в налаштуваннях WinRust"));
+                                let note = format!("{}: {name}", t!("Выбрано в настройках GamingDesktop", "Selected in GamingDesktop Settings", ar: "محدّد في إعدادات GamingDesktop", zh: "已在 GamingDesktop 设置中选择", es: "Seleccionada en Configuración de GamingDesktop", tw: "已於 GamingDesktop 設定中選取", uk: "Вибрано в налаштуваннях GamingDesktop"));
                                 ui.caption(&note);
                             }
                         } else {
@@ -205,7 +205,7 @@ impl Glass {
                         SettingsRow::new(t!("Магазин модов", "Mod store", ar: "متجر الإضافات", zh: "模组商店", es: "Tienda de mods", tw: "模組商店", uk: "Магазин модів")).icon(Icon::Download, Color::PURPLE).show(ui, |ui| {
                             ui.add(Toggle::new(&mut cfg.store));
                         });
-                        ui.caption(t!("Строка магазина модов WinRust вверху меню Пуск. Требует поиск WinRust.", "A row for WinRust's mod store at the top of Start. It needs WinRust's search.", ar: "صف لمتجر إضافات WinRust أعلى ابدأ. يحتاج إلى بحث WinRust.", zh: "在开始菜单顶部显示一行 WinRust 模组商店入口。需要安装 WinRust 搜索。", es: "Una fila para la tienda de mods de WinRust en la parte superior de Inicio. Necesita la búsqueda de WinRust.", tw: "在「開始」頂端顯示 WinRust 模組商店列。需搭配 WinRust 搜尋使用。", uk: "Рядок крамниці модів WinRust угорі меню «Пуск». Потребує пошуку WinRust."));
+                        ui.caption(t!("Строка магазина модов GamingDesktop вверху меню Пуск. Требует поиск GamingDesktop.", "A row for GamingDesktop's mod store at the top of Start. It needs GamingDesktop's search.", ar: "صف لمتجر إضافات GamingDesktop أعلى ابدأ. يحتاج إلى بحث GamingDesktop.", zh: "在开始菜单顶部显示一行 GamingDesktop 模组商店入口。需要安装 GamingDesktop 搜索。", es: "Una fila para la tienda de mods de GamingDesktop en la parte superior de Inicio. Necesita la búsqueda de GamingDesktop.", tw: "在「開始」頂端顯示 GamingDesktop 模組商店列。需搭配 GamingDesktop 搜尋使用。", uk: "Рядок крамниці модів GamingDesktop угорі меню «Пуск». Потребує пошуку GamingDesktop."));
                     });
                     section(ui, t!("Боковой список", "Side list", ar: "القائمة الجانبية", zh: "侧边栏", es: "Lista lateral", tw: "側邊清單", uk: "Бічний список"), |ui| {
                         ui.spacing = 4.0;

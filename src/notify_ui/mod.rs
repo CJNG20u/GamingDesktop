@@ -24,7 +24,7 @@ pub(crate) fn show(version: &str, ignore_fullscreen: bool) -> bool {
     if !ignore_fullscreen && i18n::install::is_fullscreen_or_busy() {
         return false;
     }
-    if !bar_dir().join("topbar.exe").is_file() {
+    if !bar_dir().join("gd-topbar.exe").is_file() {
         if show_windows_toast(version).is_ok() {
             return true;
         }

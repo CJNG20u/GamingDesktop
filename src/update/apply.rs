@@ -3,7 +3,7 @@ use super::*;
 
 /// Leftovers of earlier swaps whose program has exited since.
 pub(super) fn sweep() {
-    let names = PAYLOAD.iter().map(|(n, _)| *n).chain(["WinRust.exe"]);
+    let names = PAYLOAD.iter().map(|(n, _)| *n).chain(["GamingDesktop.exe"]);
     names.clone().flat_map(targets).for_each(|t| super::swap::recover(&t));
     let dirs: Vec<PathBuf> = names.flat_map(targets).filter_map(|t| t.parent().map(Path::to_path_buf)).collect();
     for d in dirs {
@@ -69,6 +69,7 @@ fn already_running() -> String {
 
 /// Stage 2 invoked synchronously by a freshly swapped `WinRust.exe` so embedded plugins apply right away.
 pub(crate) fn autoupdate_apply() -> Result<String, String> {
+    if !i18n::install::UPSTREAM_UPDATES { return Err(i18n::install::UPDATES_OFF.into()); }
     // The same lock as `autoupdate`: this swaps plugin exes and writes plugins.txt, so it must not race a check.
     // Return Err on contention so a parent `run_self_apply()` does not treat a skipped Stage 2 as success.
     let Some(_lock) = UpdateLock::acquire() else {
@@ -89,6 +90,7 @@ pub(crate) fn autoupdate_apply() -> Result<String, String> {
 /// `autoupdate`: one check. Each file is on its own: a failed download leaves the others updated and itself as it was.
 /// Only the version explicitly approved by the user may override the scheduled update preference.
 pub(crate) fn autoupdate(approved: Option<&str>) -> Result<String, String> {
+    if !i18n::install::UPSTREAM_UPDATES { return Err(i18n::install::UPDATES_OFF.into()); }
     if approved.is_none() && !autoupdate_enabled() {
         return Ok(t!("автообновление отключено", "autoupdate: disabled", ar: "التحديث التلقائي: معطّل", ja: "自動更新: 無効", pt: "autoupdate: desativado", zh: "自动更新：已禁用", es: "autoupdate: desactivado", tw: "自動更新：已停用", uk: "автооновлення: вимкнено").into());
     }
@@ -99,15 +101,15 @@ pub(crate) fn autoupdate(approved: Option<&str>) -> Result<String, String> {
     // an older release left WinRust Disk in the real WizTree's folder (#410): move it to its own before anything else
     if wz_old_install() {
         match wz_install() {
-            Ok(()) => log(&format!("autoupdate: WinRust Disk -> {}", wz_dir().display())),
-            Err(e) => log(&format!("autoupdate: WinRust Disk: {e}")),
+            Ok(()) => log(&format!("autoupdate: GamingDesktop Disk -> {}", wz_dir().display())),
+            Err(e) => log(&format!("autoupdate: GamingDesktop Disk: {e}")),
         }
     }
     let work = home().join(format!("update-{}", std::process::id())); // under Program Files: a normal user cannot swap a file between check and copy
     let _ = fs::remove_dir_all(&work);
     fs::create_dir_all(&work).map_err(|e| format!("{}: {e}", work.display()))?;
     let r = check(&work, approved);
-    let swapped_self = r.as_ref().is_ok_and(|m| m.contains("WinRust.exe"));
+    let swapped_self = r.as_ref().is_ok_and(|m| m.contains("GamingDesktop.exe"));
     if swapped_self {
         if let Ok(v) = fs::read_to_string(version_file()) {
             sync_arp_version(&v);
@@ -159,8 +161,8 @@ pub(crate) fn autoupdate(approved: Option<&str>) -> Result<String, String> {
 /// The Spotify widget next to the user's own files: looked at and replaced with the user's rights, never with ours. True: it was
 /// replaced. None: nobody is signed in, so it is not known whether it is there.
 fn update_widget(work: &Path) -> Option<Result<bool, String>> {
-    const NAME: &str = "view-bar-spotify.exe";
-    let Some((_, bytes)) = PAYLOAD.iter().find(|(n, _)| *n == NAME).filter(|_| bar_dir().join("topbar.exe").is_file()) else { return Some(Ok(false)) };
+    const NAME: &str = "gd-view-bar-spotify.exe";
+    let Some((_, bytes)) = PAYLOAD.iter().find(|(n, _)| *n == NAME).filter(|_| bar_dir().join("gd-topbar.exe").is_file()) else { return Some(Ok(false)) };
     let (exe, tmp) = (crate::install::vbs_exe()?, work.join(NAME));
     if let Err(e) = fs::write(&tmp, bytes) {
         return Some(Err(format!("{NAME}: {e}")));
@@ -211,7 +213,7 @@ pub(super) fn from_self(work: &Path) -> Result<String, String> {
     }
     let widget = update_widget(work);
     match &widget {
-        Some(Ok(true)) => done.push("view-bar-spotify.exe"),
+        Some(Ok(true)) => done.push("gd-view-bar-spotify.exe"),
         Some(Err(e)) => errs.push(e.clone()),
         _ => {}
     }

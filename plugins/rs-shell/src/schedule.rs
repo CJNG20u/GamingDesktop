@@ -15,7 +15,7 @@ use winrust_common::reg;
 use windows_sys::Win32::Foundation::SYSTEMTIME;
 use windows_sys::Win32::System::SystemInformation::GetLocalTime;
 
-pub(crate) const KEY: &str = r"HKCU\Software\WinRust\NightLight";
+pub(crate) const KEY: &str = r"HKCU\Software\GamingDesktop\NightLight";
 const FROM: &str = "SchedFrom";
 const TO: &str = "SchedTo";
 const APPLIED: &str = "SchedApplied";
@@ -55,7 +55,7 @@ pub(crate) fn next_kelvin(now: u32, from: u32, to: u32, applied: Option<bool>, l
 
 /// rust-settings.exe next to us (a dev or user-mode folder), else where the installer puts it.
 fn settings_exe() -> PathBuf {
-    let own = dir().join("rust-settings.exe");
+    let own = dir().join("gd-rust-settings.exe");
     if own.is_file() { own } else { winrust_common::install::settings_exe() }
 }
 
@@ -90,7 +90,7 @@ pub(crate) fn apply() {
         // logged once: the tick runs every 3 s and a bare folder has no rust-settings.exe to run
         Err(e) => {
             if !FAILED.swap(true, Ordering::Relaxed) {
-                log(&format!("night light schedule: rust-settings --nightset {k} failed: {e}"));
+                log(&format!("night light schedule: gd-rust-settings --nightset {k} failed: {e}"));
             }
         }
     }

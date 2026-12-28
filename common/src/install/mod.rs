@@ -20,28 +20,28 @@ pub use updates::{
 };
 
 /// The "Installed apps" entry in HKLM: WinRust can be removed from Windows Settings even when the downloaded exe is gone (#178).
-pub const ARP_KEY: &str = r"HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\WinRust";
+pub const ARP_KEY: &str = r"HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\GamingDesktop";
 
 /// `%ProgramFiles%\WinRust`, where the installed `WinRust.exe` and its update markers live.
 pub fn home() -> PathBuf {
-    PathBuf::from(crate::launch::program_files_dir()).join("WinRust")
+    PathBuf::from(crate::launch::program_files_dir()).join("GamingDesktop")
 }
 
 /// `%ProgramFiles%\WinRust\WinRust.exe`.
 pub fn self_exe() -> PathBuf {
-    home().join("WinRust.exe")
+    home().join("GamingDesktop.exe")
 }
 
 /// `%ProgramFiles%\WinRust\WinRust Updater.exe`: installed only when `rust-settings` is not installed.
 pub fn updater_exe() -> PathBuf {
-    home().join("WinRust Updater.exe")
+    home().join("GamingDesktop Updater.exe")
 }
 
 /// `%ProgramFiles%\rust-settings\rust-settings.exe`.
 pub fn settings_exe() -> PathBuf {
     PathBuf::from(crate::launch::program_files_dir())
-        .join("rust-settings")
-        .join("rust-settings.exe")
+        .join("gd-rust-settings")
+        .join("gd-rust-settings.exe")
 }
 
 /// True when WinRust Settings is installed (in which case Settings handles updates and standalone Updater is removed).
@@ -87,6 +87,11 @@ pub const fn releases_fit_arch(arch: &str) -> bool {
     matches!(arch.as_bytes(), b"x86_64")
 }
 
+/// This fork never installs upstream releases: they would replace it. Every update path asks this first.
+pub const UPSTREAM_UPDATES: bool = false;
+/// What every update command answers in this fork.
+pub const UPDATES_OFF: &str = "autoupdate: disabled in the Gaming Desktop fork (upstream releases would replace it)";
+
 /// Whether automatic updates are enabled given CPU release support and the `AutoUpdate` registry DWORD.
 /// Official releases are x64-only, so non-x64 builds keep automatic updates off and never enable the task.
 pub const fn autoupdate_enabled_for(releases_fit_cpu: bool, reg_value: Option<u32>) -> bool {
@@ -95,6 +100,7 @@ pub const fn autoupdate_enabled_for(releases_fit_cpu: bool, reg_value: Option<u3
 
 /// Whether automatic updates are enabled (`HKLM\...\Uninstall\WinRust\AutoUpdate != 0`) and official releases match this CPU.
 pub fn autoupdate_enabled() -> bool {
+    if !UPSTREAM_UPDATES { return false; }
     autoupdate_enabled_for(RELEASES_FIT_CPU, crate::reg::get_dword(ARP_KEY, "AutoUpdate"))
 }
 
@@ -107,7 +113,7 @@ pub fn notify_only_enabled() -> bool {
 /// `%ProgramData%\WinRust\update-state.txt` (world-readable status written by `WinRust.exe autoupdate`).
 pub fn update_state_file() -> PathBuf {
     PathBuf::from(crate::launch::program_data_dir())
-        .join("WinRust")
+        .join("GamingDesktop")
         .join("update-state.txt")
 }
 
@@ -151,19 +157,19 @@ pub fn write_update_state(checked_secs: u64, latest: Option<&str>, note: &str) -
 /// Localized display label for a component id (`topbar`, `rust-explorer`, ...).
 pub fn component_label(id: &str) -> &'static str {
     match id {
-        "topbar" => t!("Панель задач (topbar)", "Taskbar (topbar)", ar: "شريط المهام (topbar)", ja: "タスクバー (topbar)", pt: "Barra de tarefas (topbar)", zh: "任务栏 (topbar)", es: "Barra de tareas (topbar)", de: "Taskleiste (topbar)", fr: "Barre des tâches (topbar)", tr: "Görev çubuğu (topbar)", tw: "工作列 (topbar)", ko: "작업 표시줄 (topbar)", uk: "Панель завдань (topbar)"),
-        "rust-explorer" => t!("Замена Проводника", "Explorer replacement", ar: "بديل Explorer", ja: "エクスプローラーの置き換え", pt: "Substituir o Explorer", zh: "替换资源管理器", es: "Reemplazo del Explorador", de: "Explorer-Ersatz", fr: "Remplacement de l’Explorateur", tr: "Explorer değişimi", tw: "檔案總管取代程式", ko: "탐색기 대체", uk: "Заміна Провідника"),
-        "rust-explorer-app" => t!("Файловый менеджер", "File manager", ar: "مدير الملفات", ja: "ファイル マネージャー", pt: "Gerenciador de arquivos", zh: "文件管理器", es: "Administrador de archivos", de: "Dateimanager", fr: "Gestionnaire de fichiers", tr: "Dosya yöneticisi", tw: "檔案管理員", ko: "파일 관리자", uk: "Файловий менеджер"),
+        "gd-topbar" => t!("Панель задач (gd-topbar)", "Taskbar (gd-topbar)", ar: "شريط المهام (gd-topbar)", ja: "タスクバー (gd-topbar)", pt: "Barra de tarefas (gd-topbar)", zh: "任务栏 (gd-topbar)", es: "Barra de tareas (gd-topbar)", de: "Taskleiste (gd-topbar)", fr: "Barre des tâches (gd-topbar)", tr: "Görev çubuğu (gd-topbar)", tw: "工作列 (gd-topbar)", ko: "작업 표시줄 (gd-topbar)", uk: "Панель завдань (gd-topbar)"),
+        "gd-rust-explorer" => t!("Замена Проводника", "Explorer replacement", ar: "بديل Explorer", ja: "エクスプローラーの置き換え", pt: "Substituir o Explorer", zh: "替换资源管理器", es: "Reemplazo del Explorador", de: "Explorer-Ersatz", fr: "Remplacement de l’Explorateur", tr: "Explorer değişimi", tw: "檔案總管取代程式", ko: "탐색기 대체", uk: "Заміна Провідника"),
+        "gd-rust-explorer-app" => t!("Файловый менеджер", "File manager", ar: "مدير الملفات", ja: "ファイル マネージャー", pt: "Gerenciador de arquivos", zh: "文件管理器", es: "Administrador de archivos", de: "Dateimanager", fr: "Gestionnaire de fichiers", tr: "Dosya yöneticisi", tw: "檔案管理員", ko: "파일 관리자", uk: "Файловий менеджер"),
         "rust-search" => t!("Поиск файлов", "File search", ar: "بحث الملفات", ja: "ファイル検索", pt: "Pesquisa de arquivos", zh: "文件搜索", es: "Búsqueda de archivos", de: "Dateisuche", fr: "Recherche de fichiers", tr: "Dosya arama", tw: "檔案搜尋", ko: "파일 검색", uk: "Пошук файлів"),
-        "rtaskmgr-win32" => t!("Диспетчер задач", "Task Manager", ar: "إدارة المهام", ja: "タスク マネージャー", pt: "Gerenciador de Tarefas", zh: "任务管理器", es: "Administrador de tareas", de: "Task-Manager", fr: "Gestionnaire des tâches", tr: "Görev Yöneticisi", tw: "工作管理員", ko: "작업 관리자", uk: "Диспетчер завдань"),
-        "rust-settings" => t!("Параметры", "Settings", ar: "الإعدادات", ja: "設定", pt: "Configurações", zh: "设置", es: "Configuración", de: "Einstellungen", fr: "Paramètres", tr: "Ayarlar", tw: "設定", ko: "설정", uk: "Параметри"),
-        "rust-shortcuts" => t!("Горячие клавиши", "Shortcuts", ar: "الاختصارات", ja: "ショートカット", pt: "Atalhos", zh: "快捷键", es: "Atajos", de: "Tastenkürzel", fr: "Raccourcis", tr: "Kısayollar", tw: "快速鍵", ko: "단축키", uk: "Гарячі клавіші"),
-        "photoview" => t!("Просмотр фото", "Photo viewer", ar: "عارض الصور", ja: "フォト ビューアー", pt: "Visualizador de fotos", zh: "图片查看器", es: "Visor de fotos", de: "Fotoanzeige", fr: "Visionneuse photo", tr: "Fotoğraf görüntüleyici", tw: "相片檢視器", ko: "사진 뷰어", uk: "Перегляд фото"),
+        "gd-rtaskmgr-win32" => t!("Диспетчер задач", "Task Manager", ar: "إدارة المهام", ja: "タスク マネージャー", pt: "Gerenciador de Tarefas", zh: "任务管理器", es: "Administrador de tareas", de: "Task-Manager", fr: "Gestionnaire des tâches", tr: "Görev Yöneticisi", tw: "工作管理員", ko: "작업 관리자", uk: "Диспетчер завдань"),
+        "gd-rust-settings" => t!("Параметры", "Settings", ar: "الإعدادات", ja: "設定", pt: "Configurações", zh: "设置", es: "Configuración", de: "Einstellungen", fr: "Paramètres", tr: "Ayarlar", tw: "設定", ko: "설정", uk: "Параметри"),
+        "gd-rust-shortcuts" => t!("Горячие клавиши", "Shortcuts", ar: "الاختصارات", ja: "ショートカット", pt: "Atalhos", zh: "快捷键", es: "Atajos", de: "Tastenkürzel", fr: "Raccourcis", tr: "Kısayollar", tw: "快速鍵", ko: "단축키", uk: "Гарячі клавіші"),
+        "gd-photoview" => t!("Просмотр фото", "Photo viewer", ar: "عارض الصور", ja: "フォト ビューアー", pt: "Visualizador de fotos", zh: "图片查看器", es: "Visor de fotos", de: "Fotoanzeige", fr: "Visionneuse photo", tr: "Fotoğraf görüntüleyici", tw: "相片檢視器", ko: "사진 뷰어", uk: "Перегляд фото"),
         "wiztree" => t!("Анализ диска", "Disk analysis", ar: "تحليل القرص", ja: "ディスク分析", pt: "Análise de disco", zh: "磁盘分析", es: "Análisis de disco", de: "Datenträgeranalyse", fr: "Analyse de disque", tr: "Disk analizi", tw: "磁碟分析", ko: "디스크 분석", uk: "Аналіз диска"),
         "wintools" => t!("Блокнот, Калькулятор и др.", "Notepad, Calculator & co.", ar: "المفكرة والحاسبة وغيرها.", ja: "メモ帳、電卓など", pt: "Bloco de Notas, Calculadora e mais", zh: "记事本、计算器等", es: "Bloc de notas, Calculadora y más", de: "Editor, Rechner & Co.", fr: "Bloc-notes, Calculatrice, etc.", tr: "Not Defteri, Hesap Makinesi vb.", tw: "記事本、小算盤等", ko: "메모장, 계산기 등", uk: "Блокнот, Калькулятор та ін."),
         "debloat" => t!("Отключить лишнее", "Debloat", ar: "إزالة الزوائد", ja: "不要な機能をオフ", pt: "Desativar o lixo", zh: "精简优化", es: "Desactivar extras", de: "Entfernen unnötiger Extras", fr: "Allègement", tr: "Gereksizleri kapat", tw: "停用多餘功能", ko: "불필요한 기능 끄기", uk: "Вимкнути зайве"),
         "purge" => t!("Удалить приложения", "Purge", ar: "التطهير", ja: "アプリを削除", pt: "Remover apps", zh: "移除应用", es: "Eliminar apps", de: "Apps entfernen", fr: "Suppression d’apps", tr: "Uygulamaları kaldır", tw: "移除應用程式", ko: "앱 제거", uk: "Видалити програми"),
-        _ => "WinRust",
+        _ => "GamingDesktop",
     }
 }
 
@@ -172,18 +178,18 @@ pub fn component_label(id: &str) -> &'static str {
 /// `st_dir`, `ks_dir`, `pv_dir`, `wz_dir`, `wt_dir`, `db_dir`, `pu_dir`).
 pub fn installed_components_in(pf: &Path) -> Vec<(&'static str, &'static str)> {
     let checks: &[(&str, &str)] = &[
-        ("topbar", r"topbar\topbar.exe"),
-        ("rust-explorer", r"rust-explorer\rust-explorer.exe"),
-        ("rust-explorer-app", r"winrust-files\rs-files.exe"),
-        ("rust-search", r"rs-search\rs.exe"),
-        ("rtaskmgr-win32", r"rtaskmgr\rtaskmgr-win32.exe"),
-        ("rust-settings", r"rust-settings\rust-settings.exe"),
-        ("rust-shortcuts", r"rust-shortcuts\rust-shortcuts.exe"),
-        ("photoview", r"photoview\photoview.exe"),
-        ("wiztree", r"winrust-disk\wiztree.exe"),
-        ("wintools", r"wintools\wintools.exe"),
-        ("debloat", r"debloat\debloat.exe"),
-        ("purge", r"purge\purge.exe"),
+        ("gd-topbar", r"gd-topbar\gd-topbar.exe"),
+        ("gd-rust-explorer", r"gd-rust-explorer\gd-rust-explorer.exe"),
+        ("gd-rust-explorer-app", r"gamingdesktop-files\rs-files.exe"),
+        ("rust-search", r"gd-rs-search\gd-rs.exe"),
+        ("gd-rtaskmgr-win32", r"gd-rtaskmgr\gd-rtaskmgr-win32.exe"),
+        ("gd-rust-settings", r"gd-rust-settings\gd-rust-settings.exe"),
+        ("gd-rust-shortcuts", r"gd-rust-shortcuts\gd-rust-shortcuts.exe"),
+        ("gd-photoview", r"gd-photoview\gd-photoview.exe"),
+        ("wiztree", r"gamingdesktop-disk\gd-wiztree.exe"),
+        ("wintools", r"gd-wintools\gd-wintools.exe"),
+        ("debloat", r"gd-debloat\gd-debloat.exe"),
+        ("purge", r"gd-purge\gd-purge.exe"),
     ];
     checks
         .iter()
@@ -209,7 +215,7 @@ mod tests {
 
     #[test]
     fn installed_version_prefers_marker_and_prefixes_arp_fallback() {
-        let dir = std::env::temp_dir().join(format!("winrust-install-meta-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("gamingdesktop-install-meta-{}", std::process::id()));
         let _ = fs::remove_dir_all(&dir);
         fs::create_dir_all(&dir).unwrap();
 
@@ -236,22 +242,22 @@ mod tests {
 
     #[test]
     fn installed_components_matches_real_program_files_layout() {
-        let dir = std::env::temp_dir().join(format!("winrust-components-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("gamingdesktop-components-{}", std::process::id()));
         let _ = fs::remove_dir_all(&dir);
         for rel in [
-            r"rs-search\rs.exe",
-            r"rtaskmgr\rtaskmgr-win32.exe",
-            r"winrust-disk\wiztree.exe",
-            r"winrust-files\rs-files.exe",
-            r"wintools\wintools.exe",
-            r"debloat\debloat.exe",
+            r"gd-rs-search\gd-rs.exe",
+            r"gd-rtaskmgr\gd-rtaskmgr-win32.exe",
+            r"gamingdesktop-disk\gd-wiztree.exe",
+            r"gamingdesktop-files\rs-files.exe",
+            r"gd-wintools\gd-wintools.exe",
+            r"gd-debloat\gd-debloat.exe",
         ] {
             let p = dir.join(rel);
             fs::create_dir_all(p.parent().unwrap()).unwrap();
             fs::write(&p, b"").unwrap();
         }
         let ids: Vec<&str> = installed_components_in(&dir).into_iter().map(|(id, _)| id).collect();
-        assert_eq!(ids, vec!["rust-explorer-app", "rust-search", "rtaskmgr-win32", "wiztree", "wintools", "debloat"]);
+        assert_eq!(ids, vec!["gd-rust-explorer-app", "rust-search", "gd-rtaskmgr-win32", "wiztree", "wintools", "debloat"]);
         let _ = fs::remove_dir_all(&dir);
     }
 
@@ -272,14 +278,14 @@ mod tests {
         for n in ["Up to date", "v0.8.9: up to date", "v0.8.9 : à jour", "v0.8.9：已是最新", "v0.8.9: всё актуально; v0.8.9: всё актуально"] {
             assert!(is_up_to_date(n), "{n}");
         }
-        for n in ["", "v0.8.9: обновлено topbar.exe", "v0.8.9: up to date; topbar.exe: hash does not match the manifest", "Update available: v0.9.0", "ERROR up to date"] {
+        for n in ["", "v0.8.9: обновлено gd-topbar.exe", "v0.8.9: up to date; gd-topbar.exe: hash does not match the manifest", "Update available: v0.9.0", "ERROR up to date"] {
             assert!(!is_up_to_date(n), "{n}");
         }
     }
 
     #[test]
     fn parse_manifest_version_reads_supported_formats() {
-        assert_eq!(parse_manifest_version("winrust-manifest 1\nversion v0.8.7\nabc file.exe\n").as_deref(), Some("v0.8.7"));
+        assert_eq!(parse_manifest_version("gamingdesktop-manifest 1\nversion v0.8.7\nabc file.exe\n").as_deref(), Some("v0.8.7"));
         assert_eq!(parse_manifest_version("v0.8.7\nabc file.exe\n").as_deref(), Some("v0.8.7"));
         assert_eq!(parse_manifest_version("version=0.8.8\n").as_deref(), Some("v0.8.8"));
         assert_eq!(parse_manifest_version("version v0.9.0\n").as_deref(), Some("v0.9.0"));
@@ -288,24 +294,24 @@ mod tests {
 
     #[test]
     fn running_stale_detects_old_image_and_older_start_time() {
-        assert!(is_running_stale(r"c:\program files\topbar\topbar.exe.old", r"c:\program files\topbar\topbar.exe", None, None));
-        assert!(is_running_stale(r"c:\program files\topbar\topbar.exe.old123", r"c:\program files\topbar\topbar.exe", None, None));
-        assert!(is_running_stale(r"c:\program files\topbar\topbar.exe", r"c:\program files\topbar\topbar.exe", Some(100), Some(20_000_000)));
-        assert!(!is_running_stale(r"c:\program files\topbar\topbar.exe", r"c:\program files\topbar\topbar.exe", Some(20_000_000), Some(100)));
-        assert!(!is_running_stale(r"c:\other\topbar.exe", r"c:\program files\topbar\topbar.exe", Some(100), Some(20_000_000)));
+        assert!(is_running_stale(r"c:\program files\gd-topbar\gd-topbar.exe.old", r"c:\program files\gd-topbar\gd-topbar.exe", None, None));
+        assert!(is_running_stale(r"c:\program files\gd-topbar\gd-topbar.exe.old123", r"c:\program files\gd-topbar\gd-topbar.exe", None, None));
+        assert!(is_running_stale(r"c:\program files\gd-topbar\gd-topbar.exe", r"c:\program files\gd-topbar\gd-topbar.exe", Some(100), Some(20_000_000)));
+        assert!(!is_running_stale(r"c:\program files\gd-topbar\gd-topbar.exe", r"c:\program files\gd-topbar\gd-topbar.exe", Some(20_000_000), Some(100)));
+        assert!(!is_running_stale(r"c:\other\gd-topbar.exe", r"c:\program files\gd-topbar\gd-topbar.exe", Some(100), Some(20_000_000)));
     }
 
     #[test]
     fn apply_uri_accepts_only_valid_versions() {
-        assert_eq!(parse_apply_uri("winrust-update://apply/v0.8.8").as_deref(), Some("v0.8.8"));
-        assert_eq!(parse_apply_uri("\"winrust-update://apply/0.8.9/\"").as_deref(), Some("v0.8.9"));
-        assert_eq!(parse_apply_uri("WINRUST-UPDATE://apply/V1.0.0").as_deref(), Some("v1.0.0"));
-        assert_eq!(parse_apply_uri("winrust-update://apply/../../calc"), None);
-        assert_eq!(parse_apply_uri("winrust-update://apply/ v0.8.8"), None);
-        assert_eq!(parse_apply_uri("winrust-update://apply/+0.8.8"), None);
-        assert_eq!(parse_apply_uri("winrust-update://apply/v0.8.8 --lang=en"), None);
+        assert_eq!(parse_apply_uri("gamingdesktop-update://apply/v0.8.8").as_deref(), Some("v0.8.8"));
+        assert_eq!(parse_apply_uri("\"gamingdesktop-update://apply/0.8.9/\"").as_deref(), Some("v0.8.9"));
+        assert_eq!(parse_apply_uri("GAMINGDESKTOP-UPDATE://apply/V1.0.0").as_deref(), Some("v1.0.0"));
+        assert_eq!(parse_apply_uri("gamingdesktop-update://apply/../../calc"), None);
+        assert_eq!(parse_apply_uri("gamingdesktop-update://apply/ v0.8.8"), None);
+        assert_eq!(parse_apply_uri("gamingdesktop-update://apply/+0.8.8"), None);
+        assert_eq!(parse_apply_uri("gamingdesktop-update://apply/v0.8.8 --lang=en"), None);
         assert_eq!(parse_apply_uri("winrust-update://other/v0.8.8"), None);
-        assert_eq!(parse_apply_uri("ms-settings:winrust"), None);
+        assert_eq!(parse_apply_uri("ms-settings:gamingdesktop"), None);
     }
 
     #[test]

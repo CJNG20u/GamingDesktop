@@ -32,7 +32,7 @@ fn rgb(v: u32) -> Rgb { Rgb((v >> 16) as u8, (v >> 8) as u8, v as u8) }
 
 fn read(file: &str) -> String {
     let dir = std::env::var("ProgramData").unwrap_or_else(|_| "C:\\ProgramData".into());
-    std::fs::read(format!("{dir}\\WinRust\\{file}")).map(|b| String::from_utf8_lossy(&b).trim_start_matches('\u{feff}').trim().to_string()).unwrap_or_default()
+    std::fs::read(format!("{dir}\\GamingDesktop\\{file}")).map(|b| String::from_utf8_lossy(&b).trim_start_matches('\u{feff}').trim().to_string()).unwrap_or_default()
 }
 
 fn mix(a: Rgb, b: Rgb, t: f64) -> Rgb {

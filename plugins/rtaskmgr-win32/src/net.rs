@@ -4,7 +4,7 @@ use std::{collections::HashMap, ptr::null, ptr::null_mut, sync::Mutex};
 use windows_sys::{core::GUID, Win32::System::Diagnostics::Etw::*};
 
 const KERNEL_NETWORK: GUID = GUID { data1: 0x7DD42A49, data2: 0x5329, data3: 0x4832, data4: [0x8D, 0xFD, 0x43, 0xD9, 0x79, 0x15, 0x3A, 0x88] };
-const SESSION: &str = "RTaskMgrNet";
+const SESSION: &str = "GdTaskMgrNet";
 
 /// pid -> (принято, отправлено) байт с прошлого `drain`.
 static TOTALS: Mutex<Option<HashMap<u32, (u64, u64)>>> = Mutex::new(None);

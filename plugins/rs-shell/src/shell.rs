@@ -23,15 +23,15 @@ fn program_files() -> PathBuf {
 pub(crate) fn find_exe(name: &str) -> PathBuf {
     let own = dir().join(name);
     if own.exists() { return own; }
-    program_files().join("topbar").join(name)
+    program_files().join("gd-topbar").join(name)
 }
 
 /// Finds `rust-explorer.exe` next to `rs-shell.exe`, else in its Program Files folder, else in topbar's folder.
 pub(crate) fn find_explorer(own_dir: &Path, program_files: &Path) -> Option<PathBuf> {
     [
-        own_dir.join("rust-explorer.exe"),
-        program_files.join("rust-explorer").join("rust-explorer.exe"),
-        program_files.join("topbar").join("rust-explorer.exe"),
+        own_dir.join("gd-rust-explorer.exe"),
+        program_files.join("gd-rust-explorer").join("gd-rust-explorer.exe"),
+        program_files.join("gd-topbar").join("gd-rust-explorer.exe"),
     ]
     .into_iter()
     .find(|p| p.is_file())
@@ -41,7 +41,7 @@ pub(crate) fn find_explorer_exe() -> Option<PathBuf> {
     find_explorer(&dir(), &program_files())
 }
 
-pub(crate) fn bar_up() -> bool { unsafe { !FindWindowW(wide("topbar").as_ptr(), std::ptr::null()).is_null() } }
+pub(crate) fn bar_up() -> bool { unsafe { !FindWindowW(wide("gd-topbar").as_ptr(), std::ptr::null()).is_null() } }
 
 /// Explorer is not the shell, so the dialogs it normally places (Windows' "How do you want to open this file?" chooser,
 /// Properties, ...) can be created at (0,0) or off the monitor and get clipped (#191). Pull a shown top-level window back
@@ -109,7 +109,7 @@ pub(crate) fn set_wallpaper() {
 pub(crate) fn log(msg: &str) {
     use std::io::Write;
     let Ok(base) = std::env::var("LOCALAPPDATA") else { return };
-    let dir = PathBuf::from(base).join("rs-shell");
+    let dir = PathBuf::from(base).join("gd-rs-shell");
     let _ = std::fs::create_dir_all(&dir);
     let t = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map_or(0, |d| d.as_secs());
     if let Ok(mut f) = std::fs::OpenOptions::new().create(true).append(true).open(dir.join("log.txt")) { let _ = writeln!(f, "[{t}] {msg}"); }
@@ -127,7 +127,7 @@ pub(crate) fn run_shell() {
     // the desktop is blank without explorer: repaint the user's wallpaper (again below, once the session has settled)
     thread::spawn(set_wallpaper); // the first conversion takes a second or two; do not hold up autostart
     // the desktop first: with no explorer the screen stays black until it is up
-    let desktop = find_explorer_exe().unwrap_or_else(|| dir().join("rust-explorer.exe"));
+    let desktop = find_explorer_exe().unwrap_or_else(|| dir().join("gd-rust-explorer.exe"));
     // the rust-explorer desktop: class "Progman" (so Wallpaper Engine finds it), title "rs-desktop" (explorer's is "Program Manager")
     let desktop_up = || unsafe { !FindWindowW(wide("Progman").as_ptr(), wide("rs-desktop").as_ptr()).is_null() };
     log(&format!("desktop exe {} exists={} up={}", desktop.display(), desktop.exists(), desktop_up()));
@@ -139,9 +139,9 @@ pub(crate) fn run_shell() {
     thread::sleep(Duration::from_secs(4)); // topbar may already have been started by its own Run entry
     set_wallpaper();
     // no bar yet (its logon task is gone in user mode): start it and its hotkey helper from our folder, with our normal rights
-    if !bar_up() { log(&format!("topbar spawn -> {:?}", quiet(find_exe("topbar.exe")).spawn().map(|_| ()))); }
-    let hotkeys = find_exe("reshell.exe"); // lives in topbar's folder, not ours
-    if hotkeys.exists() { log(&format!("reshell spawn -> {:?}", quiet(&hotkeys).spawn().map(|_| ()))); }
+    if !bar_up() { log(&format!("gd-topbar spawn -> {:?}", quiet(find_exe("gd-topbar.exe")).spawn().map(|_| ()))); }
+    let hotkeys = find_exe("gd-reshell.exe"); // lives in topbar's folder, not ours
+    if hotkeys.exists() { log(&format!("gd-reshell spawn -> {:?}", quiet(&hotkeys).spawn().map(|_| ()))); }
     // the supervisor runs on its own thread; this one owns the hotkeys (RegisterHotKey needs the thread's message loop)
     thread::spawn(supervise);
     hotkey_loop();
@@ -228,13 +228,13 @@ pub(crate) fn supervise() {
         if bar_up() { misses = 0; } else { misses += 1; }
         if misses >= 6 { // ~6 s: the loop ticks every second now
             if !bar.allow(Instant::now()) {
-                log("shell: topbar keeps dying, system shell restored");
+                log("shell: gd-topbar keeps dying, system shell restored");
                 // topbar will not stay up: hand the session to explorer so the user is never left with nothing
-                let _ = quiet(find_exe("topbar.exe")).arg("--restore").creation_flags(NO_WINDOW).status();
+                let _ = quiet(find_exe("gd-topbar.exe")).arg("--restore").creation_flags(NO_WINDOW).status();
                 start_shell_explorer(); // ends ShellAppRuntime first, or Explorer never takes the desktop
                 std::process::exit(0);
             }
-            log(&format!("topbar respawn -> {:?}", quiet(find_exe("topbar.exe")).spawn().map(|_| ())));
+            log(&format!("gd-topbar respawn -> {:?}", quiet(find_exe("gd-topbar.exe")).spawn().map(|_| ())));
             misses = 0;
         }
         thread::sleep(Duration::from_secs(1));

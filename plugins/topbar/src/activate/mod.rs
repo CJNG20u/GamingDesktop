@@ -52,11 +52,11 @@ mod tests {
     #[test]
     fn the_helper_gets_the_app_id_after_its_flag() {
         let args = |a: &[&str]| a.iter().map(|s| s.to_string()).collect::<Vec<_>>();
-        assert_eq!(activate_request(&args(&["topbar.exe", "--activate", "Pkg_8wekyb3d8bbwe!App"])), Some("Pkg_8wekyb3d8bbwe!App"));
-        assert_eq!(activate_request(&args(&["topbar.exe", "--activate"])), None);
-        assert_eq!(activate_request(&args(&["topbar.exe", "--activate", " "])), None);
-        assert_eq!(activate_request(&args(&["topbar.exe"])), None);
-        assert_eq!(activate_request(&args(&["topbar.exe", "--preview", "menu"])), None);
+        assert_eq!(activate_request(&args(&["gd-topbar.exe", "--activate", "Pkg_8wekyb3d8bbwe!App"])), Some("Pkg_8wekyb3d8bbwe!App"));
+        assert_eq!(activate_request(&args(&["gd-topbar.exe", "--activate"])), None);
+        assert_eq!(activate_request(&args(&["gd-topbar.exe", "--activate", " "])), None);
+        assert_eq!(activate_request(&args(&["gd-topbar.exe"])), None);
+        assert_eq!(activate_request(&args(&["gd-topbar.exe", "--preview", "menu"])), None);
     }
 
     use windows_sys::Win32::System::SystemServices::{MK_CONTROL, MK_LBUTTON, MK_MBUTTON, MK_SHIFT};

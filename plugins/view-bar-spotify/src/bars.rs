@@ -9,7 +9,7 @@ fn find(class: PCWSTR) -> Option<HWND> { unsafe { FindWindowW(class, None).ok() 
 fn rect(h: HWND) -> Option<RECT> { let mut r = RECT::default(); unsafe { GetWindowRect(h, &mut r).ok()? }; Some(r) }
 
 /// Falso quando a barra na tela e a do Windows.
-pub fn winrust() -> bool { find(w!("topbar")).is_some() }
+pub fn winrust() -> bool { find(w!("gd-topbar")).is_some() }
 
 /// True when the bar is the Oxid dock: a short, floating bar that does not span the monitor.
 pub fn oxid(bar: &Bar) -> bool {
@@ -23,7 +23,7 @@ pub fn oxid(bar: &Bar) -> bool {
 
 /// Barras dos outros monitores, da esquerda para a direita.
 pub fn others() -> Vec<HWND> {
-    let class = if winrust() { w!("topbar_second") } else { w!("Shell_SecondaryTrayWnd") };
+    let class = if winrust() { w!("gd-topbar_second") } else { w!("Shell_SecondaryTrayWnd") };
     let (mut all, mut last) = (vec![], None);
     while let Ok(h) = unsafe { FindWindowExW(None, last, class, None) } {
         if h.is_invalid() { break }
@@ -44,7 +44,7 @@ fn monitor(h: HWND) -> (HMONITOR, RECT) {
 /// 0 = barra principal; 1, 2... = as dos outros monitores.
 pub fn get(index: usize) -> Option<Bar> {
     let shell = find(w!("Shell_TrayWnd"));
-    let hwnd = if index > 0 { *others().get(index - 1)? } else { find(w!("topbar")).or(shell)? };
+    let hwnd = if index > 0 { *others().get(index - 1)? } else { find(w!("gd-topbar")).or(shell)? };
     let r = rect(hwnd)?;
     let scale = unsafe { GetDpiForWindow(hwnd) }.max(96) as f64 / 96.0;
     let mut tray = r.right - (330.0 * scale) as i32;
@@ -64,7 +64,7 @@ fn fullscreen(mon: HMONITOR, m: RECT) -> bool {
         if r.left > m.left || r.top > m.top || r.right < m.right || r.bottom < m.bottom { return false }
         let mut c = [0u16; 128];
         let n = GetClassNameW(f, &mut c) as usize;
-        let shell = ["Progman", "WorkerW", "Shell_TrayWnd", "Shell_SecondaryTrayWnd", "topbar", "topbar_second"].contains(&String::from_utf16_lossy(&c[..n]).as_str());
+        let shell = ["Progman", "WorkerW", "Shell_TrayWnd", "Shell_SecondaryTrayWnd", "gd-topbar", "gd-topbar_second"].contains(&String::from_utf16_lossy(&c[..n]).as_str());
         !shell && GetWindowLongW(f, GWL_STYLE) as u32 & WS_CAPTION.0 != WS_CAPTION.0
     }
 }
@@ -170,7 +170,7 @@ pub fn scan(bar: &Bar, skip: (i32, i32), anchor: impl Fn(i32) -> i32) -> Option<
     let mut used = columns(r, skip)?;
     // Rusty lyrics stands right beside the widget and makes room when it grows: its text is no icon to shrink for
     let mut text = None; // one on each bar
-    while let Ok(h) = unsafe { FindWindowExW(None, text, w!("rusty-lyrics"), w!("Rusty lyrics")) } {
+    while let Ok(h) = unsafe { FindWindowExW(None, text, w!("gd-rusty-lyrics"), w!("Rusty lyrics")) } {
         text = Some(h);
         if let Some(l) = rect(h).filter(|l| unsafe { IsWindowVisible(h) }.as_bool() && l.top < r.bottom && l.bottom > r.top) {
             for x in l.left.max(r.left)..l.right.min(r.right) { used[(x - r.left) as usize] = false }

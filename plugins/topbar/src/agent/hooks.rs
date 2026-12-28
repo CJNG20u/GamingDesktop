@@ -13,7 +13,7 @@ pub(crate) fn path() -> Option<PathBuf> {
 
 fn ours(hook: &Value) -> bool {
     let command = hook.get("command").and_then(Value::as_str).unwrap_or("").to_ascii_lowercase();
-    command.ends_with("/topbar.exe") && hook.get("args") == Some(&json!(["--hook"]))
+    command.ends_with("/gd-topbar.exe") && hook.get("args") == Some(&json!(["--hook"]))
 }
 
 /// The settings with our hooks taken out and, with `exe`, put in again. Anything of an unexpected shape is refused.
@@ -86,9 +86,9 @@ pub(crate) fn write(path: &Path, exe: Option<&str>) -> Result<(), String> {
     }
     if old.is_some() {
         let at = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map_or(0, |d| d.as_secs());
-        std::fs::copy(&target, target.with_extension(format!("json.topbar-backup-{at}"))).map_err(io)?;
+        std::fs::copy(&target, target.with_extension(format!("json.gd-topbar-backup-{at}"))).map_err(io)?;
     }
-    let tmp = target.with_extension("json.topbar-tmp");
+    let tmp = target.with_extension("json.gd-topbar-tmp");
     std::fs::write(&tmp, new).map_err(io)?;
     std::fs::rename(&tmp, &target).map_err(io)
 }
@@ -96,13 +96,13 @@ pub(crate) fn write(path: &Path, exe: Option<&str>) -> Result<(), String> {
 #[cfg(test)]
 mod tests {
     use super::*;
-    const EXE: &str = r"C:\Program Files\topbar\topbar.exe";
+    const EXE: &str = r"C:\Program Files\gd-topbar\gd-topbar.exe";
 
     #[test]
     fn adds_and_removes_only_our_hooks() {
         let user = r#"{"model":"x","hooks":{"Stop":[{"hooks":[{"type":"command","command":"mine.cmd"}]}]},"z":1}"#;
         let on = merge(user, Some(EXE)).unwrap();
-        assert!(on.contains("mine.cmd") && on.contains("C:/Program Files/topbar/topbar.exe"));
+        assert!(on.contains("mine.cmd") && on.contains("C:/Program Files/gd-topbar/gd-topbar.exe"));
         assert_eq!(merge(&on, Some(EXE)).unwrap(), on); // twice is once
         let off: Value = serde_json::from_str(&merge(&on, None).unwrap()).unwrap();
         assert_eq!(off, serde_json::from_str::<Value>(user).unwrap());
@@ -119,7 +119,7 @@ mod tests {
 
     #[test]
     fn writing_keeps_a_backup() {
-        let dir = std::env::temp_dir().join(format!("topbar-hooks-test-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("gd-topbar-hooks-test-{}", std::process::id()));
         std::fs::create_dir_all(&dir).unwrap();
         let file = dir.join("settings.json");
         std::fs::write(&file, r#"{"model":"x"}"#).unwrap();

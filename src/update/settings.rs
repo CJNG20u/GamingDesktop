@@ -1,6 +1,7 @@
 use super::*;
 
 pub(crate) fn probe_latest() -> Result<Option<String>, String> {
+    if !i18n::install::UPSTREAM_UPDATES { return Err(i18n::install::UPDATES_OFF.into()); }
     let r = probe();
     match &r {
         Ok(Some(v)) => save_state(Some(v), &format!("Update available: {v}")),
@@ -27,7 +28,7 @@ pub(super) fn probe() -> Result<Option<String>, String> {
         return Err(i18n::install::no_release_for_cpu());
     }
     let nonce = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map_or(0, |d| d.as_nanos());
-    let work = env::temp_dir().join(format!("winrust-vercheck-{}-{nonce}", std::process::id()));
+    let work = env::temp_dir().join(format!("gamingdesktop-vercheck-{}-{nonce}", std::process::id()));
     fs::create_dir(&work).map_err(|e| e.to_string())?;
     let base_ver = tracked_version();
     let r = available_version(BASE, &work, KEY, &base_ver, &CurlTransport);
@@ -36,6 +37,7 @@ pub(super) fn probe() -> Result<Option<String>, String> {
 }
 
 pub(crate) fn manual_check(confirm: impl FnOnce(&str) -> bool) -> Result<String, String> {
+    if !i18n::install::UPSTREAM_UPDATES { return Err(i18n::install::UPDATES_OFF.into()); }
     let result = probe();
     let available = matches!(result, Ok(Some(_)));
     let applied = engine::manual_update(result, confirm, |v| autoupdate(Some(v)))?;
@@ -76,13 +78,14 @@ pub(crate) fn updater_sync() {
         let own = env::current_exe().and_then(|p| p.canonicalize()).ok().zip(home().canonicalize().ok()).is_some_and(|(me, h)| me.starts_with(h));
         let r = swap::remove_dir(&home(), if own { 1 } else { 50 });
         if !own {
-            soft("WinRust", r);
+            soft("GamingDesktop", r);
         }
     }
 }
 
 /// Switches between silent auto-install (default) and notify-only (popup with Not now / Update now).
 pub(crate) fn set_notify_only(on: bool) -> Result<String, String> {
+    if !i18n::install::UPSTREAM_UPDATES { return Err(i18n::install::UPDATES_OFF.into()); }
     run("reg", &["add", ARP, "/v", "AutoUpdateNotifyOnly", "/t", "REG_DWORD", "/d", if on { "1" } else { "0" }, "/f"])?;
     let msg = if on {
         t!("уведомления перед установкой включены", "notify before installing enabled", ar: "الإعلام قبل التثبيت مفعّل", ja: "インストール前の通知を有効にしました", pt: "notificação antes de instalar ativada", zh: "已启用安装前通知", es: "aviso antes de instalar activado", de: "Benachrichtigung vor der Installation aktiviert", fr: "notification avant installation activée", tr: "yüklemeden önce bildirim etkin", tw: "已啟用安裝前通知", ko: "설치 전 알림 사용", uk: "сповіщення перед встановленням увімкнено").to_string()
@@ -95,6 +98,7 @@ pub(crate) fn set_notify_only(on: bool) -> Result<String, String> {
 
 /// Turns automatic updates on or off: persists `AutoUpdate` in HKLM and enables or disables the scheduled task.
 pub(crate) fn set_autoupdate(on: bool) -> Result<String, String> {
+    if !i18n::install::UPSTREAM_UPDATES { return Err(i18n::install::UPDATES_OFF.into()); }
     if on && !i18n::install::RELEASES_FIT_CPU {
         return Err(i18n::install::no_release_for_cpu());
     }
@@ -140,8 +144,8 @@ pub(crate) fn sync_updater_presence(source_exe: &Path) {
     let plan = swap::plan_updater_sync(source_exe, &upd_exe, &lnk);
     match plan.binary {
         swap::BinarySync::Keep => {}
-        swap::BinarySync::Copy => soft("WinRust Updater.exe", put(source_exe, &upd_exe)),
-        swap::BinarySync::Swap => soft("WinRust Updater.exe", swap::swap_all(source_exe, std::slice::from_ref(&upd_exe))),
+        swap::BinarySync::Copy => soft("GamingDesktop Updater.exe", put(source_exe, &upd_exe)),
+        swap::BinarySync::Swap => soft("GamingDesktop Updater.exe", swap::swap_all(source_exe, std::slice::from_ref(&upd_exe))),
     }
     if plan.write_shortcut {
         let target = if upd_exe.is_file() { upd_exe } else { self_exe() };
@@ -151,6 +155,7 @@ pub(crate) fn sync_updater_presence(source_exe: &Path) {
 }
 
 pub(super) fn register_watch_task() -> Result<(), String> {
+    if !i18n::install::UPSTREAM_UPDATES { return Ok(()); } // the fork never creates the hourly task
     let upd_exe = i18n::install::updater_exe();
     // On v0.8.8+ `WinRust.exe` itself carries `autoupdate watch`, so removing `WinRust Updater.exe` when
     // `rust-settings` is installed never breaks the scheduled task. Fall back to `WinRust Updater.exe` only
@@ -182,7 +187,7 @@ pub(super) fn enable() -> Result<(), String> {
     }
     let exe = self_exe().display().to_string();
     let uninstall = format!("\"{exe}\" rollback --yes");
-    let vals = [("DisplayName", "REG_SZ", "WinRust"), ("DisplayVersion", "REG_SZ", env!("CARGO_PKG_VERSION")), ("Publisher", "REG_SZ", "Lemxy"), ("DisplayIcon", "REG_SZ", &exe), ("UninstallString", "REG_SZ", &uninstall), ("NoModify", "REG_DWORD", "1"), ("NoRepair", "REG_DWORD", "1")];
+    let vals = [("DisplayName", "REG_SZ", "GamingDesktop"), ("DisplayVersion", "REG_SZ", env!("CARGO_PKG_VERSION")), ("Publisher", "REG_SZ", "Lemxy"), ("DisplayIcon", "REG_SZ", &exe), ("UninstallString", "REG_SZ", &uninstall), ("NoModify", "REG_DWORD", "1"), ("NoRepair", "REG_DWORD", "1")];
     for (name, kind, data) in vals {
         soft(t!("нет записи в «Установленных приложениях»", "no entry in Installed apps", ar: "لا يوجد إدخال في التطبيقات المثبّتة", ja: "インストール済みアプリに登録されませんでした", pt: "sem entrada em Aplicativos instalados", zh: "未添加到“已安装的应用”", es: "no hay entrada en Aplicaciones instaladas", de: "kein Eintrag unter „Installierte Apps“", fr: "aucune entrée dans les applications installées", tr: "Yüklü uygulamalar listesinde kayıt yok", tw: "「已安裝的應用程式」中沒有項目", uk: "немає запису в «Установлених програмах»"), run("reg", &["add", ARP, "/v", name, "/t", kind, "/d", data, "/f"]));
     }

@@ -17,8 +17,8 @@ use manifest::{marker_outdated, sha256_hex, ver};
 /// The owner's ed25519 public key (`winrust-sign keygen`). The private half never enters the repository.
 const KEY: &str = include_str!("../../update-key.pub");
 pub(crate) const BASE: &str = i18n::install::RELEASE_BASE;
-const TASK: &str = "WinRust-update";
-const UPDATER_LNK: &str = "WinRust Updater";
+const TASK: &str = "GamingDesktop-update";
+const UPDATER_LNK: &str = "GamingDesktop Updater";
 
 mod apply;
 mod locks;

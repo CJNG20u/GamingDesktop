@@ -43,21 +43,21 @@ pub(super) fn choices(id: u8) -> (Vec<String>, Option<usize>) {
         0 => (vec![
             t!("Остров (парит)", "Island (floating)", ar: "جزيرة (عائمة)", ja: "アイランド (浮遊)", pt: "Ilha (flutuante)", zh: "岛（悬浮）", es: "Isla (flotante)", tw: "動態島（懸浮）", uk: "Острів (ширяє)", fr: "Île (flottante)", de: "Insel (schwebend)", tr: "Ada (yüzen)").into(),
             t!("Вырез (у края)", "Notch (on the edge)", ar: "نتوء (على الحافة)", ja: "ノッチ (端に接する)", pt: "Entalhe (na borda)", zh: "刘海（贴边）", es: "Muesca (en el borde)", tw: "瀏海（貼齊邊緣）", uk: "Виріз (біля краю)", fr: "Encoche (au bord)", de: "Notch (am Rand)", tr: "Çentik (kenarda)").into(),
-        ], Some(read_opt("topbar-island-notch.txt").min(1) as usize)),
+        ], Some(read_opt("gd-topbar-island-notch.txt").min(1) as usize)),
         1 => (vec![
             t!("Тонкая черта", "A tiny line", ar: "خط صغير جدًا", tw: "細線", zh: "细线", es: "Una línea fina", uk: "Тонка риска", fr: "Un petit trait", de: "Eine kleine Linie", tr: "Küçük bir çizgi").into(),
             t!("Ничего", "Nothing", ar: "لا شيء", tw: "無", zh: "不显示", es: "Nada", uk: "Нічого", fr: "Rien", de: "Nichts", tr: "Hiçbir şey").into(),
             t!("Часы", "The clock", ar: "الساعة", tw: "時鐘", zh: "时钟", es: "El reloj", uk: "Годинник", fr: "L’horloge", de: "Die Uhr", tr: "Saat").into(),
         ], Some(island_rest() as usize)),
-        2 => (vec!["80%", "100%", "125%", "150%", "180%"].into_iter().map(Into::into).collect(), idx(&ISLAND_SIZES, read_opt("topbar-island-alert-size.txt"))),
+        2 => (vec!["80%", "100%", "125%", "150%", "180%"].into_iter().map(Into::into).collect(), idx(&ISLAND_SIZES, read_opt("gd-topbar-island-alert-size.txt"))),
         3 => (vec![
             t!("Обычная", "Normal", ar: "عادي", ja: "標準", pt: "Normal", zh: "正常", cs: "Normální", es: "Normal", de: "Normal", fr: "Normale", tr: "Normal", tw: "正常", ko: "보통", uk: "Звичайна").into(),
             t!("Быстрая", "Fast", ar: "سريع", ja: "速い", pt: "Rápida", zh: "快", cs: "Rychlá", es: "Rápida", de: "Schnell", fr: "Rapide", tr: "Hızlı", tw: "快", ko: "빠르게", uk: "Швидка").into(),
             t!("Медленная", "Slow", ar: "بطيء", ja: "遅い", pt: "Lenta", zh: "慢", cs: "Pomalá", es: "Lenta", de: "Langsam", fr: "Lente", tr: "Yavaş", tw: "慢", ko: "느리게", uk: "Повільна").into(),
-        ], Some(read_opt("topbar-island-speed.txt").min(2) as usize)),
-        4 => (delay_names(), Some(read_opt("topbar-island-delay.txt").min(2) as usize)),
+        ], Some(read_opt("gd-topbar-island-speed.txt").min(2) as usize)),
+        4 => (delay_names(), Some(read_opt("gd-topbar-island-delay.txt").min(2) as usize)),
         5 => {
-            let cur = match read_opt("topbar-hide-delay.txt") { 0 => 2000, v => v };
+            let cur = match read_opt("gd-topbar-hide-delay.txt") { 0 => 2000, v => v };
             // 1 ms is "immediately", as in the bar's own settings (0 in the file means unset: the 2 s default)
             let mut v = vec![t!("Сразу", "Immediately", ar: "فورًا", ja: "すぐに", pt: "Imediatamente", zh: "立即", es: "Inmediatamente", de: "Sofort", fr: "Immédiatement", tr: "Hemen", tw: "立即", ko: "즉시", uk: "Одразу").into()];
             v.extend(HIDE_DELAYS[1..].iter().map(|ms| format!("{} s", *ms as f32 / 1000.0)));
@@ -66,14 +66,14 @@ pub(super) fn choices(id: u8) -> (Vec<String>, Option<usize>) {
         6 => {
             let mut v = vec![t!("Как «Размер значков»", "Match Icon size", ar: "مطابقة حجم الأيقونة", ja: "アイコンサイズに連動", pt: "Seguir ícones", zh: "跟随图标大小", es: "Igualar tamaño de iconos", tw: "跟隨圖示大小", uk: "Як «Розмір значків»", fr: "Comme la taille des icônes", de: "Wie Symbolgröße", tr: "Simge boyutuyla aynı").into()];
             v.extend(APP_ICON_PX[1..].iter().map(|px| format!("{px} px")));
-            let cur = read_opt("topbar-navigation-icon-px.txt");
+            let cur = read_opt("gd-topbar-navigation-icon-px.txt");
             (v, idx(&APP_ICON_PX, if APP_ICON_PX.contains(&cur) { cur } else { 0 }))
         }
-        7 => (["16 px", "18 px", "20 px", "22 px"].into_iter().map(Into::into).collect(), idx(&TRAY_ICON_PX, read_opt("topbar-tray-icon-px.txt"))),
+        7 => (["16 px", "18 px", "20 px", "22 px"].into_iter().map(Into::into).collect(), idx(&TRAY_ICON_PX, read_opt("gd-topbar-tray-icon-px.txt"))),
         8 => {
             let mut v = vec![t!("Авто", "Auto", ar: "تلقائي", ja: "自動", pt: "Auto", zh: "自动", es: "Automático", tw: "自動", uk: "Авто", fr: "Auto", de: "Auto", tr: "Otomatik").into()];
             v.extend(APP_ICON_PX[1..].iter().map(|px| format!("{px} px")));
-            let cur = read_opt("topbar-app-icon-px.txt");
+            let cur = read_opt("gd-topbar-app-icon-px.txt");
             (v, idx(&APP_ICON_PX, if APP_ICON_PX.contains(&cur) { cur } else { 0 }))
         }
         9 => (vec![
@@ -82,58 +82,58 @@ pub(super) fn choices(id: u8) -> (Vec<String>, Option<usize>) {
             t!("Обычно", "Normal", ar: "عادي", ja: "標準", pt: "Normal", zh: "正常", es: "Normal", tw: "正常", uk: "Звичайно", fr: "Normal", de: "Normal", tr: "Normal").into(),
             t!("Шире", "Wide", ar: "واسع", ja: "広い", pt: "Largo", zh: "宽", es: "Amplio", tw: "寬", uk: "Ширше", fr: "Large", de: "Weit", tr: "Geniş").into(),
             t!("Очень широко", "Very wide", ar: "واسع جدًا", ja: "とても広い", pt: "Muito largo", zh: "很宽", es: "Muy amplio", tw: "很寬", uk: "Дуже широко", fr: "Très large", de: "Sehr weit", tr: "Çok geniş").into(),
-        ], idx(&SPACINGS, read_opt("topbar-spacing.txt"))),
+        ], idx(&SPACINGS, read_opt("gd-topbar-spacing.txt"))),
         10 => (vec![
             t!("Постоянная подсветка", "Steady", ar: "ثابت", ja: "点灯", pt: "Destaque fixo", zh: "持续亮起", es: "Fijo", tw: "持續亮起", uk: "Постійне підсвічування", fr: "Fixe", de: "Dauerhaft", tr: "Sabit").into(),
             t!("Мигание", "Blink", ar: "الوميض", ja: "点滅", pt: "Piscar", zh: "闪烁提醒", es: "Parpadeo", tw: "閃爍提醒", uk: "Блимання", fr: "Clignotant", de: "Blinkend", tr: "Yanıp sönen").into(),
             t!("Выкл.", "Off", ar: "إيقاف", ja: "オフ", pt: "Desativado", zh: "完全关闭", es: "Desactivado", tw: "完全關閉", uk: "Вимк.", fr: "Désactivé", de: "Aus", tr: "Kapalı").into(),
-        ], Some(read_opt("topbar-attention.txt").min(2) as usize)),
+        ], Some(read_opt("gd-topbar-attention.txt").min(2) as usize)),
         11 => (vec![
             t!("Полоска", "Pill", ar: "كبسولة", ja: "ピル", pt: "Pílula", zh: "短条", es: "Cápsula", tw: "短條", uk: "Смужка", fr: "Pastille", de: "Pille", tr: "Hap").into(),
             t!("Точка", "Dot", ar: "نقطة", ja: "ドット", pt: "Ponto", zh: "圆点", es: "Punto", tw: "圓點", uk: "Крапка", fr: "Point", de: "Punkt", tr: "Nokta").into(),
             t!("Широкая", "Wide", ar: "واسع", ja: "ワイド", pt: "Larga", zh: "长条", es: "Amplio", tw: "寬條", uk: "Широка", fr: "Large", de: "Weit", tr: "Geniş").into(),
             t!("Нет", "None", ar: "لا شيء", ja: "なし", pt: "Nenhuma", zh: "无", es: "No hay", tw: "無", uk: "Немає", fr: "Aucun", de: "Keine", tr: "Yok").into(),
-        ], Some(read_opt("topbar-indicator-style.txt").min(3) as usize)),
+        ], Some(read_opt("gd-topbar-indicator-style.txt").min(3) as usize)),
         12 => {
-            let cur = match read_opt("topbar-font-percent.txt") { 0 => 100, v => v };
+            let cur = match read_opt("gd-topbar-font-percent.txt") { 0 => 100, v => v };
             (TEXT_PCTS.iter().map(|v| format!("{v} %")).collect(), idx(&TEXT_PCTS, cur))
         }
         13 => (vec![
             t!("Выкл.", "Off", ar: "إيقاف", ja: "オフ", pt: "Desligado", zh: "关", es: "Desactivado", tw: "關閉", uk: "Вимк.", fr: "Désactivé", de: "Aus", tr: "Kapalı").into(),
             t!("Проценты (%)", "Percent (%)", ar: "النسبة المئوية (%)", zh: "百分比 (%)", tw: "百分比 (%)", es: "Porcentaje (%)", ja: "パーセント (%)", pt: "Porcentagem (%)", uk: "Відсотки (%)", fr: "Pourcentage (%)", de: "Prozent (%)", tr: "Yüzde (%)").into(),
             t!("График", "Graph", ar: "رسم بياني", ja: "グラフ", pt: "Gráfico", zh: "波形", es: "Gráfico", tw: "圖表", uk: "Графік", fr: "Graphique", de: "Diagramm", tr: "Grafik").into(),
-        ], Some(read_opt("topbar-widget-cpu.txt").min(2) as usize)),
+        ], Some(read_opt("gd-topbar-widget-cpu.txt").min(2) as usize)),
         14 => (vec![
             t!("Выкл", "Off", ar: "إيقاف", zh: "关闭", es: "Desactivado", tw: "關閉", uk: "Вимк", fr: "Désactivé", de: "Aus", tr: "Kapalı").into(),
             t!("Значки в ряд", "Horizontal icons", ar: "أيقونات أفقية", zh: "横排图标", es: "Iconos horizontales", tw: "橫排圖示", uk: "Значки в ряд", fr: "Icônes en ligne", de: "Symbole nebeneinander", tr: "Yatay simgeler").into(),
             t!("Список", "Vertical list", ar: "قائمة عمودية", zh: "竖排列表", es: "Lista vertical", tw: "直向清單", uk: "Список", fr: "Liste verticale", de: "Senkrechte Liste", tr: "Dikey liste").into(),
-        ], Some(match read_opt("topbar-start-recent.txt") { 2 => 1, 1 => 2, _ => 0 })),
-        15 => (power_orders(), Some(read_opt("topbar-power-order.txt").min(5) as usize)),
-        16 => { let d = delay_names(); (vec![d[1].clone(), d[0].clone(), d[2].clone()], Some(read_opt("topbar-preview-delay.txt").min(2) as usize)) }
+        ], Some(match read_opt("gd-topbar-start-recent.txt") { 2 => 1, 1 => 2, _ => 0 })),
+        15 => (power_orders(), Some(read_opt("gd-topbar-power-order.txt").min(5) as usize)),
+        16 => { let d = delay_names(); (vec![d[1].clone(), d[0].clone(), d[2].clone()], Some(read_opt("gd-topbar-preview-delay.txt").min(2) as usize)) }
         17 => (vec![
             t!("Обычно (превью)", "Default (previews)", ar: "الافتراضي (المعاينات)", ja: "既定 (プレビュー)", pt: "Padrão (prévias)", zh: "默认（预览）", es: "Por defecto (vistas previas)", tw: "預設（預覽）", uk: "Типово (прев’ю)", fr: "Par défaut (aperçus)", de: "Standard (Vorschauen)", tr: "Varsayılan (önizlemeler)").into(),
             t!("Свернуть", "Minimize", ar: "تصغير", ja: "最小化", pt: "Minimizar", zh: "最小化", es: "Minimizar", tw: "最小化", uk: "Згорнути", fr: "Réduire", de: "Minimieren", tr: "Küçült").into(),
             t!("Цикл", "Cycle", ar: "دوري", ja: "切替", pt: "Alternar", zh: "切换", es: "Alternar", tw: "切換", uk: "Цикл", fr: "Alterner", de: "Wechseln", tr: "Döngü").into(),
-        ], Some(read_opt("topbar-group-click.txt").min(2) as usize)),
+        ], Some(read_opt("gd-topbar-group-click.txt").min(2) as usize)),
         18 => (vec![
             t!("Закрыть окно", "Close window", ar: "إغلاق النافذة", ja: "ウィンドウを閉じる", pt: "Fechar janela", zh: "关闭窗口", es: "Cerrar ventana", tw: "關閉視窗", uk: "Закрити вікно", fr: "Fermer la fenêtre", de: "Fenster schließen", tr: "Pencereyi kapat").into(),
             t!("Новое окно приложения", "Open new instance", ar: "فتح نسخة جديدة", ja: "アプリの新しいウィンドウを開く", pt: "Abrir nova instância", zh: "打开新实例", es: "Abrir nueva instancia", tw: "開啟新應用程式視窗", uk: "Нове вікно програми", fr: "Ouvrir une nouvelle instance", de: "Neue Instanz öffnen", tr: "Yeni örnek aç").into(),
             t!("Без действия", "Do nothing", ar: "لا تفعل شيئًا", zh: "无动作", tw: "不執行動作", ja: "何もしない", pt: "Não fazer nada", es: "No hacer nada", uk: "Без дії", fr: "Ne rien faire", de: "Keine Aktion", tr: "İşlem yapma").into(),
-        ], Some(read_opt("topbar-mid-click.txt").min(2) as usize)),
+        ], Some(read_opt("gd-topbar-mid-click.txt").min(2) as usize)),
         19 => (vec![
             t!("Правой кнопкой", "Right button", ar: "الزر الأيمن", ja: "右ボタン", pt: "Botão direito", zh: "右键", es: "Botón derecho", tw: "滑鼠右鍵", uk: "Правою кнопкою", fr: "Bouton droit", de: "Rechte Maustaste", tr: "Sağ tuş").into(),
             t!("Средней кнопкой", "Middle button", ar: "الزر الأوسط", ja: "中ボタン", pt: "Botão do meio", zh: "中键", es: "Botón central", tw: "滑鼠中鍵", uk: "Середньою кнопкою", fr: "Bouton du milieu", de: "Mittlere Maustaste", tr: "Orta tuş").into(),
             t!("Выключено", "Off", ar: "إيقاف", ja: "オフ", pt: "Desligado", zh: "关", es: "Apagado", tw: "關閉", uk: "Вимкнено", fr: "Désactivé", de: "Aus", tr: "Kapalı").into(),
-        ], Some(read_opt("topbar-drag-cancel.txt").min(2) as usize)),
-        20 => (["HEX (#FFFFFF)", "RGB(255, 255, 255)"].into_iter().map(Into::into).collect(), Some(read_opt("topbar-shot-color-rgb.txt").min(1) as usize)),
+        ], Some(read_opt("gd-topbar-drag-cancel.txt").min(2) as usize)),
+        20 => (["HEX (#FFFFFF)", "RGB(255, 255, 255)"].into_iter().map(Into::into).collect(), Some(read_opt("gd-topbar-shot-color-rgb.txt").min(1) as usize)),
         21 => (vec![
             t!("Превью", "Preview", ar: "معاينة", ja: "プレビュー", pt: "Prévia", zh: "预览卡片", es: "Vista previa", tw: "預覽", uk: "Перегляд", fr: "Aperçu", de: "Vorschau", tr: "Önizleme").into(),
             t!("Кратко", "Brief", ar: "موجز", ja: "簡易通知", pt: "Breve", zh: "轻提示", es: "Breve", tw: "簡短提示", uk: "Коротко", fr: "Avis bref", de: "Kurzhinweis", tr: "Kısa bildirim").into(),
             t!("Нет", "Off", ar: "إيقاف", ja: "オフ", pt: "Desativada", zh: "关闭", es: "Desactivada", tw: "關閉", uk: "Вимк.", fr: "Désactivé", de: "Aus", tr: "Kapalı").into(),
-        ], Some(match read_opt("topbar-shot-hint.txt") { 2 => 1, 1 => 2, _ => 0 })),
-        22 => (["PNG", "JPG", "WEBP"].into_iter().map(Into::into).collect(), Some(read_opt("topbar-shot-format.txt").min(2) as usize)),
+        ], Some(match read_opt("gd-topbar-shot-hint.txt") { 2 => 1, 1 => 2, _ => 0 })),
+        22 => (["PNG", "JPG", "WEBP"].into_iter().map(Into::into).collect(), Some(read_opt("gd-topbar-shot-format.txt").min(2) as usize)),
         23 => {
-            let cur = match read_opt("topbar-shot-quality.txt") { 0 => 90, q => q };
+            let cur = match read_opt("gd-topbar-shot-quality.txt") { 0 => 90, q => q };
             (JPG_QUALS.iter().map(|q| q.to_string()).collect(), idx(&JPG_QUALS, cur))
         }
         24 => (vec![sys_def(), "12 h".into(), "24 h".into()], Some(match clock_format().hour { 12 => 1, 24 => 2, _ => 0 })),
@@ -150,48 +150,48 @@ pub(super) fn choices(id: u8) -> (Vec<String>, Option<usize>) {
             t!("Как в теме", "Follow theme", ja: "テーマに従う", pt: "Seguir tema", zh: "跟随主题", cs: "Podle motivu", es: "Seguir tema", de: "Wie Design", fr: "Selon le thème", tr: "Temaya göre", tw: "跟隨佈景主題", ko: "테마에 따름", uk: "Як у темі").into(),
             t!("Windows 10", "Windows 10", ja: "Windows 10", pt: "Windows 10", zh: "Windows 10", cs: "Windows 10", es: "Windows 10", de: "Windows 10", fr: "Windows 10", tr: "Windows 10", tw: "Windows 10", ko: "Windows 10", uk: "Windows 10").into(),
             t!("Windows 11", "Windows 11", ja: "Windows 11", pt: "Windows 11", zh: "Windows 11", cs: "Windows 11", es: "Windows 11", de: "Windows 11", fr: "Windows 11", tr: "Windows 11", tw: "Windows 11", ko: "Windows 11", uk: "Windows 11").into(),
-        ], Some(start_logo_index(read_opt("topbar-start-icon.txt")))),
+        ], Some(start_logo_index(read_opt("gd-topbar-start-icon.txt")))),
         _ => super::editors::extra_choices(id).unwrap_or((vec![], None)),
     }
 }
 
 pub(super) fn choose(id: u8, i: usize) {
     match id {
-        0 => write_opt("topbar-island-notch.txt", i.min(1) as u32, 0),
+        0 => write_opt("gd-topbar-island-notch.txt", i.min(1) as u32, 0),
         1 => {
             if let Some(d) = appdata_dir() {
-                write_opt_in(&d, "topbar-island-rest.txt", i.min(2) as u32);
-                write_opt_in(&d, "topbar-island-slim.txt", 0);
-                write_opt_in(&d, "topbar-island-keep-open.txt", 0);
+                write_opt_in(&d, "gd-topbar-island-rest.txt", i.min(2) as u32);
+                write_opt_in(&d, "gd-topbar-island-slim.txt", 0);
+                write_opt_in(&d, "gd-topbar-island-keep-open.txt", 0);
             }
             reload_topbar(0);
         }
-        2 => if let Some(&v) = ISLAND_SIZES.get(i) { write_opt("topbar-island-alert-size.txt", v, 1); },
-        3 => write_opt("topbar-island-speed.txt", i.min(2) as u32, 0),
-        4 => write_opt("topbar-island-delay.txt", i.min(2) as u32, 0),
-        5 => if let Some(&ms) = HIDE_DELAYS.get(i) { write_opt("topbar-hide-delay.txt", if ms == 2000 { 0 } else { ms }, 0); },
-        6 => if let Some(&px) = APP_ICON_PX.get(i) { write_opt("topbar-navigation-icon-px.txt", px, 0); },
-        7 => if let Some(&px) = TRAY_ICON_PX.get(i) { write_opt("topbar-tray-icon-px.txt", px, 0); },
-        8 => if let Some(&px) = APP_ICON_PX.get(i) { write_opt("topbar-app-icon-px.txt", px, 0); },
-        9 => if let Some(&v) = SPACINGS.get(i) { write_opt("topbar-spacing.txt", v, 0); },
-        10 => write_opt("topbar-attention.txt", i.min(2) as u32, 0),
-        11 => write_opt("topbar-indicator-style.txt", i.min(3) as u32, 0),
-        12 => if let Some(&v) = TEXT_PCTS.get(i) { write_opt("topbar-font-percent.txt", if v == 100 { 0 } else { v }, 0); },
-        13 => write_opt("topbar-widget-cpu.txt", i.min(2) as u32, 0),
-        14 => write_opt("topbar-start-recent.txt", [0, 2, 1].get(i).copied().unwrap_or(0), 0),
-        15 => write_opt("topbar-power-order.txt", i.min(5) as u32, 0),
-        16 => write_opt("topbar-preview-delay.txt", [1, 0, 2].get(i).copied().unwrap_or(0), 0),
-        17 => write_opt("topbar-group-click.txt", i.min(2) as u32, 0),
-        18 => write_opt("topbar-mid-click.txt", i.min(2) as u32, 0),
-        19 => write_opt("topbar-drag-cancel.txt", i.min(2) as u32, 0),
-        20 => write_opt("topbar-shot-color-rgb.txt", i.min(1) as u32, 0),
-        21 => write_opt("topbar-shot-hint.txt", [0, 2, 1].get(i).copied().unwrap_or(0), 0),
-        22 => write_opt("topbar-shot-format.txt", i.min(2) as u32, 0),
-        23 => if let Some(&q) = JPG_QUALS.get(i) { write_opt("topbar-shot-quality.txt", q, 0); },
+        2 => if let Some(&v) = ISLAND_SIZES.get(i) { write_opt("gd-topbar-island-alert-size.txt", v, 1); },
+        3 => write_opt("gd-topbar-island-speed.txt", i.min(2) as u32, 0),
+        4 => write_opt("gd-topbar-island-delay.txt", i.min(2) as u32, 0),
+        5 => if let Some(&ms) = HIDE_DELAYS.get(i) { write_opt("gd-topbar-hide-delay.txt", if ms == 2000 { 0 } else { ms }, 0); },
+        6 => if let Some(&px) = APP_ICON_PX.get(i) { write_opt("gd-topbar-navigation-icon-px.txt", px, 0); },
+        7 => if let Some(&px) = TRAY_ICON_PX.get(i) { write_opt("gd-topbar-tray-icon-px.txt", px, 0); },
+        8 => if let Some(&px) = APP_ICON_PX.get(i) { write_opt("gd-topbar-app-icon-px.txt", px, 0); },
+        9 => if let Some(&v) = SPACINGS.get(i) { write_opt("gd-topbar-spacing.txt", v, 0); },
+        10 => write_opt("gd-topbar-attention.txt", i.min(2) as u32, 0),
+        11 => write_opt("gd-topbar-indicator-style.txt", i.min(3) as u32, 0),
+        12 => if let Some(&v) = TEXT_PCTS.get(i) { write_opt("gd-topbar-font-percent.txt", if v == 100 { 0 } else { v }, 0); },
+        13 => write_opt("gd-topbar-widget-cpu.txt", i.min(2) as u32, 0),
+        14 => write_opt("gd-topbar-start-recent.txt", [0, 2, 1].get(i).copied().unwrap_or(0), 0),
+        15 => write_opt("gd-topbar-power-order.txt", i.min(5) as u32, 0),
+        16 => write_opt("gd-topbar-preview-delay.txt", [1, 0, 2].get(i).copied().unwrap_or(0), 0),
+        17 => write_opt("gd-topbar-group-click.txt", i.min(2) as u32, 0),
+        18 => write_opt("gd-topbar-mid-click.txt", i.min(2) as u32, 0),
+        19 => write_opt("gd-topbar-drag-cancel.txt", i.min(2) as u32, 0),
+        20 => write_opt("gd-topbar-shot-color-rgb.txt", i.min(1) as u32, 0),
+        21 => write_opt("gd-topbar-shot-hint.txt", [0, 2, 1].get(i).copied().unwrap_or(0), 0),
+        22 => write_opt("gd-topbar-shot-format.txt", i.min(2) as u32, 0),
+        23 => if let Some(&q) = JPG_QUALS.get(i) { write_opt("gd-topbar-shot-quality.txt", q, 0); },
         24 => { let f = clock_format(); set_clock_format(ClockFormat { hour: [0, 12, 24].get(i).copied().unwrap_or(0), ..f }); }
         25 => { let f = clock_format(); set_clock_format(ClockFormat { date: i.min(3) as u8, ..f }); }
         29 => write_opt(super::HIDE_SLIDE_FILE, if i <= 2 { i as u32 } else { 0 }, 0),
-        30 => write_opt("topbar-start-icon.txt", match i { 1 => 1, 2 => 2, _ => 0 }, 0),
+        30 => write_opt("gd-topbar-start-icon.txt", match i { 1 => 1, 2 => 2, _ => 0 }, 0),
         _ => { super::editors::extra_choose(id, i); }
     }
 }

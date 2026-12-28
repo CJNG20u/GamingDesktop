@@ -59,7 +59,7 @@ mod tests {
 
     #[test]
     fn a_silent_client_does_not_hold_the_pipe() {
-        let name = format!(r"\\.\pipe\rs-search-test-{}", std::process::id());
+        let name = format!(r"\\.\pipe\gd-rs-search-test-{}", std::process::id());
         let wide: Vec<u16> = name.encode_utf16().chain([0]).collect();
         let pipe = unsafe { CreateNamedPipeW(wide.as_ptr(), PIPE_ACCESS_DUPLEX, 0, 1, 4096, 4096, 0, std::ptr::null()) };
         let mut client = OpenOptions::new().read(true).write(true).open(&name).unwrap();

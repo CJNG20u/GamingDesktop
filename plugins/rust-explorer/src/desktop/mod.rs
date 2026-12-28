@@ -88,7 +88,7 @@ pub(super) fn watch_desktop(hw: isize) {
 }
 
 /// "Hide desktop icons" is a marker file, so it survives restarts.
-pub(super) fn icons_marker() -> PathBuf { PathBuf::from(env::var_os("APPDATA").unwrap_or_default()).join(r"WinRust\desktop-icons-hidden.txt") }
+pub(super) fn icons_marker() -> PathBuf { PathBuf::from(env::var_os("APPDATA").unwrap_or_default()).join(r"GamingDesktop\desktop-icons-hidden.txt") }
 
 pub(super) fn small_marker() -> PathBuf { icons_marker().with_file_name("small-icons") }
 
@@ -277,7 +277,7 @@ pub(super) fn claim_desktop_instance() -> Option<DesktopGuard> {
     {
         return None;
     }
-    claim_named_desktop_mutex(r"Local\WinRust-RustExplorer-Desktop").filter(|_| unsafe {
+    claim_named_desktop_mutex(r"Local\GamingDesktop-RustExplorer-Desktop").filter(|_| unsafe {
         FindWindowW(w("Progman").as_ptr(), w("rs-desktop").as_ptr()).is_null()
     })
 }
@@ -432,7 +432,7 @@ mod tests {
 
     #[test]
     fn desktop_mutex_allows_only_one_owner_until_dropped() {
-        let name = format!(r"Local\WinRust-RustExplorer-Desktop-Test-{}", std::process::id());
+        let name = format!(r"Local\GamingDesktop-RustExplorer-Desktop-Test-{}", std::process::id());
         let first = claim_named_desktop_mutex(&name);
         assert!(first.is_some(), "first desktop claim should succeed");
         assert!(claim_named_desktop_mutex(&name).is_none(), "second desktop claim must be rejected while first lives");

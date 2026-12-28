@@ -40,7 +40,7 @@ pub(crate) use hook::kb_hook;
 // Windhawk f1-blocker 0.0.3 (d0gkiller87). Foreground exe checked off the keyboard thread.
 static HELP_ENABLED: AtomicBool = AtomicBool::new(false);
 fn sync_help() {
-    HELP_ENABLED.store(i18n::reg::get_dword(r"HKCU\Software\WinRust\Enhancements", "BlockF1").unwrap_or(0) != 0, Relaxed);
+    HELP_ENABLED.store(i18n::reg::get_dword(r"HKCU\Software\GamingDesktop\Enhancements", "BlockF1").unwrap_or(0) != 0, Relaxed);
 }
 static BLOCK_F1: AtomicBool = AtomicBool::new(false);
 fn suppress_help(plain_down: bool, modified: bool, enabled: bool, target: bool) -> bool {
@@ -48,11 +48,11 @@ fn suppress_help(plain_down: bool, modified: bool, enabled: bool, target: bool) 
 }
 
 fn block_help(file: &str) -> bool {
-    matches!(file, "explorer.exe" | "rust-explorer.exe" | "notepad.exe" | "7zfm.exe" | "winrar.exe" | "helppane.exe")
+    matches!(file, "explorer.exe" | "gd-rust-explorer.exe" | "notepad.exe" | "7zfm.exe" | "winrar.exe" | "helppane.exe")
 }
 #[test]
 fn port_f1_scope() {
-    assert!(block_help("7zfm.exe") && block_help("rust-explorer.exe") && block_help("notepad.exe"));
+    assert!(block_help("7zfm.exe") && block_help("gd-rust-explorer.exe") && block_help("notepad.exe"));
     assert!(!block_help("notepad++.exe") && !block_help("firefox.exe"));
 }
 

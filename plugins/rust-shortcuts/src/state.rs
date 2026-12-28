@@ -297,7 +297,7 @@ mod tests {
 
     #[test]
     fn cli_arg_parses_tool_and_all() {
-        assert_eq!(parse_cli_arg("rust-explorer"), (Some(Tool::Explorer), false));
+        assert_eq!(parse_cli_arg("gd-rust-explorer"), (Some(Tool::Explorer), false));
         assert_eq!(parse_cli_arg("--all"), (None, true));
         assert_eq!(parse_cli_arg(""), (None, false));
     }
@@ -306,8 +306,8 @@ mod tests {
     fn query_filters_by_action_tool_or_key_including_unicode() {
         let sc = Shortcut::parse("Win+Alt+T", true).unwrap();
         assert!(matches_query(Action::BarTile, sc, "win+alt"));
-        assert!(matches_query(Action::BarTile, sc, "topbar"));
-        assert!(!matches_query(Action::BarTile, sc, "photoview"));
+        assert!(matches_query(Action::BarTile, sc, "gd-topbar"));
+        assert!(!matches_query(Action::BarTile, sc, "gd-photoview"));
         let search_sc = Shortcut::parse("Alt+Space", true).unwrap();
         assert!(matches_query(Action::SearchOpen, search_sc, "alt+space"));
         assert!(matches_text("Открыть поиск", "Поиск (rust-search)", "rust-search", search_sc, "поиск"));

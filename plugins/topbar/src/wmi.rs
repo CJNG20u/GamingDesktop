@@ -117,7 +117,7 @@ mod tests {
     fn converts_wmi_text_and_preserves_missing_values() {
         use super::{VARIANT, variant_string};
 
-        let command_line = r#""C:\Program Files\WinRust\topbar.exe" --name=écran"#;
+        let command_line = r#""C:\Program Files\GamingDesktop\gd-topbar.exe" --name=écran"#;
         assert_eq!(variant_string(&VARIANT::from(command_line)).as_deref(), Some(command_line));
         assert_eq!(variant_string(&VARIANT::from("")), None);
         assert_eq!(variant_string(&VARIANT::default()), None);
@@ -128,7 +128,7 @@ mod tests {
         assert!(super::int(r"root\cimv2", "SELECT NumberOfLogicalProcessors FROM Win32_ComputerSystem", "NumberOfLogicalProcessors").unwrap() > 0);
         let me = std::process::id();
         let cl = super::string(r"root\cimv2", &format!("SELECT CommandLine FROM Win32_Process WHERE ProcessId={me}"), "CommandLine").unwrap();
-        assert!(cl.to_lowercase().contains("topbar"), "{cl}");
+        assert!(cl.to_lowercase().contains("gd_topbar"), "{cl}");
         assert_eq!(super::string(r"root\cimv2", "SELECT CommandLine FROM Win32_Process WHERE ProcessId=4294967295", "CommandLine"), None);
     }
 }

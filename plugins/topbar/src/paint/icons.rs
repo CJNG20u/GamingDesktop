@@ -205,7 +205,7 @@ unsafe fn attention_dot(dc: HDC, x: i32, y: i32, size: i32) {
 }
 
 pub(crate) fn mark_colors<T>(f: impl FnOnce(&mut HashMap<String, u32>) -> T) -> T {
-    MARK_COLORS.with_borrow_mut(|m| f(m.get_or_insert_with(|| parse_mark_colors(&std::fs::read_to_string(appdata_file("topbar-app-colors.txt")).unwrap_or_default()))))
+    MARK_COLORS.with_borrow_mut(|m| f(m.get_or_insert_with(|| parse_mark_colors(&std::fs::read_to_string(appdata_file("gd-topbar-app-colors.txt")).unwrap_or_default()))))
 }
 
 pub(crate) fn parse_mark_colors(s: &str) -> HashMap<String, u32> {
@@ -220,7 +220,7 @@ pub(super) unsafe fn mark_color(wins: &[HWND]) -> Option<u32> {
 pub(crate) fn set_mark_color(exe: &str, c: Option<u32>) {
     mark_colors(|m| {
         match c { Some(c) => _ = m.insert(exe.to_string(), c), None => _ = m.remove(exe) }
-        let _ = std::fs::write(appdata_file("topbar-app-colors.txt"), m.iter().map(|(k, v)| format!("{k}\t{v:06X}\n")).collect::<String>());
+        let _ = std::fs::write(appdata_file("gd-topbar-app-colors.txt"), m.iter().map(|(k, v)| format!("{k}\t{v:06X}\n")).collect::<String>());
     });
     unsafe {
         InvalidateRect(BAR.load(Relaxed) as HWND, null(), 0);

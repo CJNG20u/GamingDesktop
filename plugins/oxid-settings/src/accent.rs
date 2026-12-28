@@ -20,7 +20,7 @@ pub(crate) fn hex(c: u32) -> Color {
 }
 
 fn colors_path() -> Option<std::path::PathBuf> {
-    std::env::var_os("ProgramData").map(|p| std::path::PathBuf::from(p).join("WinRust").join("colors.txt"))
+    std::env::var_os("ProgramData").map(|p| std::path::PathBuf::from(p).join("GamingDesktop").join("colors.txt"))
 }
 
 /// The accent now in colors.txt, if one is set.

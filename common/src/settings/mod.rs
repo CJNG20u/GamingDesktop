@@ -27,7 +27,7 @@ fn run(uri: &str) {
     if !settings_shell() {
         lent = unsafe { windows_sys::Win32::System::Threading::CreateMutexW(std::ptr::null(), 0, w(LENT).as_ptr()) };
         // our desktop is a window of class Progman too: with it up Explorer thinks a shell exists and starts as a plain folder host
-        proc::pids("rust-explorer.exe").into_iter().filter(|&p| has_desktop(p)).for_each(proc::kill);
+        proc::pids("gd-rust-explorer.exe").into_iter().filter(|&p| has_desktop(p)).for_each(proc::kill);
         // a frame host left from an earlier Explorer stays tied to that dead shell: the Settings frame it hosts is cloaked for
         // good. Without a shell its windows are not on screen anyway; COM starts a fresh one for the new Explorer.
         proc::pids("ApplicationFrameHost.exe").into_iter().for_each(proc::kill);
@@ -77,7 +77,7 @@ fn run(uri: &str) {
         kill_stale();
         proc::kill_shell_explorers();
         let rx = rust_explorer_exe();
-        if rx.is_file() && !proc::pids("rust-explorer.exe").into_iter().any(has_desktop) {
+        if rx.is_file() && !proc::pids("gd-rust-explorer.exe").into_iter().any(has_desktop) {
             // with the user's normal token: the bar runs elevated and calls this from its own process, and an elevated desktop
             // shuts out wallpaper apps (Wallpaper Engine, Lively): Windows refuses their 0x052C request for the window behind
             // the icons, sent from a normal process to an elevated one (UIPI, #840)
@@ -90,7 +90,7 @@ fn run(uri: &str) {
 }
 
 pub(crate) fn rust_explorer_exe() -> std::path::PathBuf {
-    std::path::PathBuf::from(crate::launch::program_files_dir()).join(r"rust-explorer\rust-explorer.exe")
+    std::path::PathBuf::from(crate::launch::program_files_dir()).join(r"gd-rust-explorer\gd-rust-explorer.exe")
 }
 
 #[derive(Debug, PartialEq, Eq)]
@@ -122,14 +122,14 @@ fn own_page(uri: &str) -> Option<Own> {
 /// rust-settings.exe where the installer puts it: Program Files is writable by administrators only (a user-writable
 /// folder would let any program swap the exe that Win+I starts).
 pub(crate) fn own_exe() -> Option<std::path::PathBuf> {
-    let exe = std::path::PathBuf::from(crate::launch::program_files_dir()).join("rust-settings").join("rust-settings.exe");
+    let exe = std::path::PathBuf::from(crate::launch::program_files_dir()).join("gd-rust-settings").join("gd-rust-settings.exe");
     exe.is_file().then_some(exe)
 }
 
 /// `%APPDATA%\winrust-settings-native.txt`: when it exists, Win+I and every `ms-settings:` address open Windows' own
 /// Settings instead of rust-settings (the bar's "Win+I opens" choice).
 fn native_marker() -> Option<std::path::PathBuf> {
-    std::env::var_os("APPDATA").map(|a| std::path::PathBuf::from(a).join("winrust-settings-native.txt"))
+    std::env::var_os("APPDATA").map(|a| std::path::PathBuf::from(a).join("gamingdesktop-settings-native.txt"))
 }
 
 /// True when Windows' own Settings is chosen over rust-settings.
@@ -233,8 +233,8 @@ mod tests {
 
     #[test]
     fn default_apps_page_escapes_the_registered_name() {
-        assert_eq!(super::default_apps_uri("WinRust Notepad"), "ms-settings:defaultapps?registeredAppMachine=WinRust%20Notepad");
-        assert_eq!(super::default_apps_uri("WinRust-1.0_x~"), "ms-settings:defaultapps?registeredAppMachine=WinRust-1.0_x~");
+        assert_eq!(super::default_apps_uri("GamingDesktop Notepad"), "ms-settings:defaultapps?registeredAppMachine=GamingDesktop%20Notepad");
+        assert_eq!(super::default_apps_uri("GamingDesktop-1.0_x~"), "ms-settings:defaultapps?registeredAppMachine=GamingDesktop-1.0_x~");
         assert_eq!(super::default_apps_uri("Блокнот"), "ms-settings:defaultapps?registeredAppMachine=%D0%91%D0%BB%D0%BE%D0%BA%D0%BD%D0%BE%D1%82");
         assert_eq!(super::default_apps_uri("A&B=C"), "ms-settings:defaultapps?registeredAppMachine=A%26B%3DC");
     }
@@ -298,7 +298,7 @@ mod tests {
 
     #[test]
     fn open_own_with_passes_expected_exe_and_args() {
-        let fake = PathBuf::from(r"C:\Program Files\rust-settings\rust-settings.exe");
+        let fake = PathBuf::from(r"C:\Program Files\gd-rust-settings\gd-rust-settings.exe");
         let mut seen: Option<(PathBuf, Vec<String>)> = None;
         let ok = open_own_with("ms-settings:", true, || Some(fake.clone()), |exe: &Path, args: &[&str]| {
             seen = Some((exe.to_path_buf(), args.iter().map(|s| (*s).to_string()).collect()));

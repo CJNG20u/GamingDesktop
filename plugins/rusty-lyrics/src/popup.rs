@@ -92,7 +92,7 @@ fn beside(of: Area, (w, h): (i32, i32), below: bool, screen: Area) -> (i32, i32)
 impl Pane {
     fn new(active: bool) -> Pane {
         let ex = WS_EX_LAYERED | WS_EX_TOOLWINDOW | WS_EX_TOPMOST | if active { 0 } else { WS_EX_NOACTIVATE };
-        let hwnd = unsafe { CreateWindowExW(ex, w!("rusty-lyrics-menu"), null(), WS_POPUP, 0, 0, 1, 1, null_mut(), null_mut(), GetModuleHandleW(null()), null()) };
+        let hwnd = unsafe { CreateWindowExW(ex, w!("gd-rusty-lyrics-menu"), null(), WS_POPUP, 0, 0, 1, 1, null_mut(), null_mut(), GetModuleHandleW(null()), null()) };
         Pane { hwnd, rows: vec![], masks: vec![], at: (0, 0), size: (0, 0), hot: None, open: None }
     }
 
@@ -228,7 +228,7 @@ unsafe extern "system" fn proc(hwnd: HWND, msg: u32, wp: WPARAM, lp: LPARAM) -> 
 /// the row they picked. Messages are still handled meanwhile.
 pub fn ask(rows: Vec<Row>, of: Area, dpi: i32, below: bool) -> Option<usize> {
     unsafe {
-        RegisterClassW(&WNDCLASSW { lpfnWndProc: Some(proc), hInstance: GetModuleHandleW(null()), hCursor: LoadCursorW(null_mut(), IDC_ARROW), lpszClassName: w!("rusty-lyrics-menu"), ..std::mem::zeroed() });
+        RegisterClassW(&WNDCLASSW { lpfnWndProc: Some(proc), hInstance: GetModuleHandleW(null()), hCursor: LoadCursorW(null_mut(), IDC_ARROW), lpszClassName: w!("gd-rusty-lyrics-menu"), ..std::mem::zeroed() });
         let screen = bar::monitor(MonitorFromPoint(POINT { x: of.x + of.w / 2, y: of.y + of.h / 2 }, MONITOR_DEFAULTTONEAREST)).0;
         let mut panes = [Pane::new(true), Pane::new(false)];
         let windows = [panes[0].hwnd, panes[1].hwnd];

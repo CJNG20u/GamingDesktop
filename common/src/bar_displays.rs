@@ -7,7 +7,7 @@ use std::{io, path::{Path, PathBuf}};
 use windows_sys::Win32::Graphics::Gdi::{DISPLAY_DEVICEW, EnumDisplayDevicesW};
 
 fn file() -> Option<PathBuf> {
-    std::env::var_os("APPDATA").map(|a| PathBuf::from(a).join("topbar-hidden-monitors.txt"))
+    std::env::var_os("APPDATA").map(|a| PathBuf::from(a).join("gd-topbar-hidden-monitors.txt"))
 }
 
 /// The device path of the monitor that GDI display `gdi` (`\\.\DISPLAY2`, NUL-terminated) shows: the first active one, as a
@@ -88,7 +88,7 @@ mod tests {
 
     #[test]
     fn an_unreadable_list_is_neither_replaced_nor_deleted() {
-        let f = std::env::temp_dir().join(format!("winrust-bar-displays-{}.txt", std::process::id()));
+        let f = std::env::temp_dir().join(format!("gamingdesktop-bar-displays-{}.txt", std::process::id()));
         let _ = std::fs::remove_file(&f);
         set_hidden_at(&f, A, true).unwrap();
         assert_eq!(std::fs::read_to_string(&f).unwrap(), format!("{A}\n"), "a missing file is created");

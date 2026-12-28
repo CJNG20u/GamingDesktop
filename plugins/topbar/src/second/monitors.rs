@@ -149,7 +149,7 @@ pub(crate) unsafe fn sync() {
         if bars().iter().map(|b| b.1).ne(want.iter().copied()) {
             release();
             let hi = GetModuleHandleW(null());
-            let class = wide("topbar_second");
+            let class = wide("gd-topbar_second");
             RegisterClassW(&WNDCLASSW { lpfnWndProc: Some(proc), hInstance: hi, hCursor: LoadCursorW(null_mut(), IDC_ARROW), lpszClassName: class.as_ptr(), ..zeroed() });
             // made in this per-monitor aware context: at the monitor's real top left, placed in real pixels below
             let made = want.iter().map(|&m| {

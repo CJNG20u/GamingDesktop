@@ -28,7 +28,7 @@ mod tests {
         // overwriting any user preference or racing other tests.
         const CHILD: &str = "WINRUST_ICON_TEST_CHILD";
         if std::env::var_os(CHILD).is_none() {
-            let profile = std::env::temp_dir().join(format!("winrust-icon-test-{}", std::process::id()));
+            let profile = std::env::temp_dir().join(format!("gamingdesktop-icon-test-{}", std::process::id()));
             let result = Command::new(std::env::current_exe().unwrap())
                 .args(["--exact", "power::tests::taskbar_icon_sizes_reach_every_button_and_tray", "--nocapture"])
                 .env(CHILD, "1").env("APPDATA", &profile).env("ProgramData", &profile)
@@ -111,8 +111,8 @@ mod tests {
                 ready_seq,
                 ready_i: 0,
                 start_ok,
-                overlay: vec![SavedProc { exe: PathBuf::from(r"C:\Program Files\rust-explorer\rs-shell.exe"), arg: "--overlay" }],
-                desktop: vec![SavedProc { exe: PathBuf::from(r"C:\Program Files\rust-explorer\rust-explorer.exe"), arg: "--desktop" }],
+                overlay: vec![SavedProc { exe: PathBuf::from(r"C:\Program Files\gd-rust-explorer\gd-rs-shell.exe"), arg: "--overlay" }],
+                desktop: vec![SavedProc { exe: PathBuf::from(r"C:\Program Files\gd-rust-explorer\gd-rust-explorer.exe"), arg: "--desktop" }],
                 log: vec![],
             }
         }

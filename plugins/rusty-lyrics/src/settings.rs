@@ -110,7 +110,7 @@ impl Settings {
 }
 
 pub fn file() -> Option<PathBuf> {
-    winrust_common::mods::dir().map(|d| d.join(r"settings\rusty-lyrics.ini"))
+    winrust_common::mods::dir().map(|d| d.join(r"settings\gd-rusty-lyrics.ini"))
 }
 
 fn is(line: &str, key: &str) -> bool {

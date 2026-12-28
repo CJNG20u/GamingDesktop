@@ -1,6 +1,6 @@
 use crate::*;
 
-pub(crate) const TASK: &str = "rs-search";
+pub(crate) const TASK: &str = "gd-rs-search";
 
 pub(crate) fn ps(script: &str) -> Result<String, String> {
     let o = std::process::Command::new(winrust_common::launch::system_program("powershell"))
@@ -32,11 +32,11 @@ pub(crate) fn whoami_script(whoami: &str) -> String {
 }
 
 pub(crate) fn install_dir() -> std::path::PathBuf {
-    PathBuf::from(winrust_common::launch::program_files_dir()).join("rs-search")
+    PathBuf::from(winrust_common::launch::program_files_dir()).join("gd-rs-search")
 }
 
 pub(crate) fn system_cache_dir() -> std::path::PathBuf {
-    PathBuf::from(winrust_common::launch::windows_dir()).join(r"System32\config\systemprofile\AppData\Local\rs-search")
+    PathBuf::from(winrust_common::launch::windows_dir()).join(r"System32\config\systemprofile\AppData\Local\gd-rs-search")
 }
 
 /// Registers and starts one boot task per drive. A drive whose task was disabled (Task Scheduler, `Disable-ScheduledTask`)
@@ -80,7 +80,7 @@ pub(crate) fn install() -> Result<(), String> {
     }
     let _ = ps(&format!("Get-ScheduledTask -TaskName '{TASK}*' -ErrorAction SilentlyContinue | Stop-ScheduledTask; Start-Sleep 1"));
     let dir = install_dir();
-    let dst = dir.join("rs.exe");
+    let dst = dir.join("gd-rs.exe");
     let me = env::current_exe().map_err(|e| e.to_string())?;
     std::fs::create_dir_all(&dir).map_err(|e| winrust_common::tf!("{}: {e} (запустите от имени администратора)", "{}: {e} (run as admin)", ar: "{}: {e} (شغّل كمسؤول)", zh: "{}：{e}（请以管理员身份运行）", ja: "{}: {e}（管理者として実行してください）", pt: "{}: {e} (execute como administrador)", cs: "{}: {e} (spusťte jako správce)", de: "{}: {e} (als Administrator ausführen)", fr: "{} : {e} (exécutez en tant qu’administrateur)", tr: "{}: {e} (yönetici olarak çalıştırın)", ko: "{}: {e} (관리자 권한으로 실행하세요)", tw: "{}：{e}（請以系統管理員身分執行）", uk: "{}: {e} (запустіть від імені адміністратора)", es: "{}: {e} (ejecuta como administrador)", dir.display()))?;
     if me.canonicalize().ok() != dst.canonicalize().ok() {
@@ -114,8 +114,8 @@ mod tests {
 
     #[test]
     fn task_script_escapes_single_quotes_in_exe() {
-        let s = task_script(&['C'], r"C:\Program Files\O'Brien’s\rs.exe", "S-1-5-21-1-2-3-1001");
-        assert!(s.contains(r"-Execute 'C:\Program Files\O''Brien’’s\rs.exe'"), "{s}");
+        let s = task_script(&['C'], r"C:\Program Files\O'Brien’s\gd-rs.exe", "S-1-5-21-1-2-3-1001");
+        assert!(s.contains(r"-Execute 'C:\Program Files\O''Brien’’s\gd-rs.exe'"), "{s}");
     }
 
     #[test]
@@ -127,23 +127,23 @@ mod tests {
     #[test]
     #[should_panic(expected = "invalid drive letters")]
     fn task_script_rejects_non_letter_drive() {
-        let _ = task_script(&['C', '\''], r"C:\Program Files\rs-search\rs.exe", "S-1-5-21-1-2-3-1001");
+        let _ = task_script(&['C', '\''], r"C:\Program Files\gd-rs-search\gd-rs.exe", "S-1-5-21-1-2-3-1001");
     }
 
     #[test]
     #[should_panic(expected = "invalid SID")]
     fn task_script_rejects_invalid_sid() {
-        let _ = task_script(&['C'], r"C:\Program Files\rs-search\rs.exe", "S-1-5-21-1\"; calc");
+        let _ = task_script(&['C'], r"C:\Program Files\gd-rs-search\gd-rs.exe", "S-1-5-21-1\"; calc");
     }
 
     #[test]
     fn install_and_uninstall_scripts_cover_ntfs_and_refs_drives() {
-        let install = task_script(&['C', 'E'], r"C:\Program Files\rs-search\rs.exe", "S-1-5-21-1-2-3-1001");
+        let install = task_script(&['C', 'E'], r"C:\Program Files\gd-rs-search\gd-rs.exe", "S-1-5-21-1-2-3-1001");
         assert!(install.contains("foreach ($d in 'C','E')"), "{install}");
-        assert!(install.contains(r#"$n = "rs-search-$d""#), "{install}");
+        assert!(install.contains(r#"$n = "gd-rs-search-$d""#), "{install}");
         assert!(install.contains(r#"-Argument "-d $d --serve --allow S-1-5-21-1-2-3-1001""#), "{install}");
         let un = uninstall_script();
-        assert!(un.contains("Get-ScheduledTask -TaskName 'rs-search*'"), "{un}");
+        assert!(un.contains("Get-ScheduledTask -TaskName 'gd-rs-search*'"), "{un}");
         assert!(un.contains("Unregister-ScheduledTask"), "{un}");
     }
 
@@ -173,9 +173,9 @@ mod tests {
         }
         assert_eq!(std::env::var_os("ProgramFiles").as_deref(), Some(bogus_pf.as_os_str()));
         assert_eq!(std::env::var_os("SystemRoot").as_deref(), Some(bogus_win.as_os_str()));
-        assert_eq!(install_dir(), PathBuf::from(winrust_common::launch::program_files_dir()).join("rs-search"));
+        assert_eq!(install_dir(), PathBuf::from(winrust_common::launch::program_files_dir()).join("gd-rs-search"));
         assert!(!install_dir().starts_with(&bogus_pf));
-        assert_eq!(system_cache_dir(), PathBuf::from(winrust_common::launch::windows_dir()).join(r"System32\config\systemprofile\AppData\Local\rs-search"));
+        assert_eq!(system_cache_dir(), PathBuf::from(winrust_common::launch::windows_dir()).join(r"System32\config\systemprofile\AppData\Local\gd-rs-search"));
         assert!(!system_cache_dir().starts_with(&bogus_win));
     }
 }

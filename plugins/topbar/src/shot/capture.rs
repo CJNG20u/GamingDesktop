@@ -71,7 +71,7 @@ pub(crate) unsafe fn window_name(win: HWND) -> String {
 }
 
 pub(crate) fn cfg_file() -> PathBuf {
-    appdata_file("topbar-shot.txt")
+    appdata_file("gd-topbar-shot.txt")
 }
 
 pub(crate) fn cfg() -> shotcfg::Cfg {

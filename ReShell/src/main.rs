@@ -9,7 +9,7 @@ fn main() {
             // one watchdog per session: the copy in Program Files and the one in the user folder must not both run
             unsafe {
                 use windows_sys::Win32::{Foundation::{ERROR_ALREADY_EXISTS, GetLastError}, System::Threading::CreateMutexW};
-                let name: Vec<u16> = "Local\\reshell-hotkeys\0".encode_utf16().collect();
+                let name: Vec<u16> = "Local\\gd-reshell-hotkeys\0".encode_utf16().collect();
                 CreateMutexW(std::ptr::null(), 0, name.as_ptr());
                 if GetLastError() == ERROR_ALREADY_EXISTS { std::process::exit(0); }
             }
@@ -18,7 +18,7 @@ fn main() {
             0
         }
         _ => {
-            eprintln!("{}", winrust_common::t!("usage: reshell saver on|off | hotkeys (default)", "usage: reshell saver on|off | hotkeys (default)", ar: "الاستخدام: reshell saver on|off | hotkeys (الافتراضي)", tw: "用法：reshell saver on|off | hotkeys（預設）", uk: "використання: reshell saver on|off | hotkeys (типово)", es: "uso: reshell saver on|off | hotkeys (predeterminado)"));
+            eprintln!("{}", winrust_common::t!("usage: gd-reshell saver on|off | hotkeys (default)", "usage: gd-reshell saver on|off | hotkeys (default)", ar: "الاستخدام: gd-reshell saver on|off | hotkeys (الافتراضي)", tw: "用法：gd-reshell saver on|off | hotkeys（預設）", uk: "використання: gd-reshell saver on|off | hotkeys (типово)", es: "uso: gd-reshell saver on|off | hotkeys (predeterminado)"));
             2
         }
     };
@@ -27,7 +27,7 @@ fn main() {
 
 /// `%LOCALAPPDATA%\reshell`: the saver's saved refresh rate and the watchdog's log.
 fn data_dir() -> std::path::PathBuf {
-    let dir = std::path::PathBuf::from(std::env::var("LOCALAPPDATA").unwrap_or_default()).join("reshell");
+    let dir = std::path::PathBuf::from(std::env::var("LOCALAPPDATA").unwrap_or_default()).join("gd-reshell");
     let _ = std::fs::create_dir_all(&dir);
     dir
 }

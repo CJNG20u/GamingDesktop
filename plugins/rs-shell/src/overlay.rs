@@ -22,7 +22,7 @@ use winrust_common::reg;
 /// Run key, so it can live in a folder the user owns (Windows stopped starting our own shell at logon).
 /// The rust-explorer plugin's "replace Explorer" switch (HKCU\Software\rs-shell\ReplaceExplorer = 1).
 pub(crate) fn replace_on() -> bool {
-    winrust_common::reg::get_dword(r"HKCU\Software\rs-shell", "ReplaceExplorer") == Some(1)
+    winrust_common::reg::get_dword(r"HKCU\Software\gd-rs-shell", "ReplaceExplorer") == Some(1)
 }
 
 /// Wallpaper/desktop organisers need Explorer's actual shell, not a second Progman
@@ -78,7 +78,7 @@ pub(crate) fn overlay() {
         log("overlay already running: duplicate start skipped");
         return;
     }
-    let policy = DesktopPolicy::new(replace_on(), reg::get_dword(r"HKCU\Software\rs-shell", "NativeDesktop") == Some(1));
+    let policy = DesktopPolicy::new(replace_on(), reg::get_dword(r"HKCU\Software\gd-rs-shell", "NativeDesktop") == Some(1));
     let replace = policy.replace;
     log(&format!("overlay start (replace explorer: {replace}, native desktop: {})", !policy.custom_desktop));
     if !policy.custom_desktop && winrust_common::proc::shell_explorers().is_empty() {
@@ -98,10 +98,10 @@ pub(crate) fn overlay() {
     start_topbar_fast();
     // Win+I / Win+E / Win+D live in reshell: its Run entry may be missing (another account's HKCU), and without it Explorer's own Win+I
     // fails once the shell is gone. A second copy exits at once (one hook per session).
-    let hk = find_exe("reshell.exe");
-    if hk.exists() { log(&format!("reshell spawn -> {:?}", quiet(&hk).spawn().map(|_| ()))); }
+    let hk = find_exe("gd-reshell.exe");
+    if hk.exists() { log(&format!("gd-reshell spawn -> {:?}", quiet(&hk).spawn().map(|_| ()))); }
     let _ = wp.join(); // the BMP conversion (only on a fresh install or a new wallpaper) finishes before the desktop paints it
-    let desktop = find_explorer_exe().unwrap_or_else(|| dir().join("rust-explorer.exe"));
+    let desktop = find_explorer_exe().unwrap_or_else(|| dir().join("gd-rust-explorer.exe"));
     let up = || unsafe { !FindWindowW(wide("Progman").as_ptr(), wide("rs-desktop").as_ptr()).is_null() };
     if policy.custom_desktop && desktop.exists() && !up() {
         let ok = winrust_common::launch::executable_args(&desktop, &["--desktop"]);
@@ -157,7 +157,7 @@ fn overlay_watch(policy: DesktopPolicy, desktop: PathBuf, up: impl Fn() -> bool)
             // every missing entry itself right after the handover.
             if stable >= 3 {
                 let missing = missing_autostart(&expected, &seen_procs);
-                log(&format!("handoff to WinRust desktop (markers: {}, after {} s, not running: {:?})", startup_run(), began.elapsed().as_secs(), missing));
+                log(&format!("handoff to GamingDesktop desktop (markers: {}, after {} s, not running: {:?})", startup_run(), began.elapsed().as_secs(), missing));
                 kill_shell_explorer();
                 killed = true;
                 // Also with no Explorer to end: one that never became the shell ran no Run entry (#2954).
@@ -177,7 +177,7 @@ fn overlay_watch(policy: DesktopPolicy, desktop: PathBuf, up: impl Fn() -> bool)
                 let missing_cmds = fallback_commands(&list, &seen_procs, relaunch, include_untracked_startup);
                 mark_autostart_done();
                 mark_session_value("StartupHasBeenRun");
-                mark_session_value("WinRustAutostartDone");
+                mark_session_value("GamingDesktopAutostartDone");
                 if !pending.is_empty() {
                     start_app_runtime();
                     runtime_check = Some(Instant::now());
@@ -226,13 +226,13 @@ fn overlay_watch(policy: DesktopPolicy, desktop: PathBuf, up: impl Fn() -> bool)
             // the bar will not stay up: give the system's taskbar (and, if we ended it, Explorer) back and stop
             restore_and_exit(
                 replace,
-                || { let _ = quiet(find_exe("topbar.exe")).arg("--restore").creation_flags(NO_WINDOW).status(); },
+                || { let _ = quiet(find_exe("gd-topbar.exe")).arg("--restore").creation_flags(NO_WINDOW).status(); },
                 start_shell_explorer,
-                || log("overlay: topbar keeps dying, system shell restored"),
+                || log("overlay: gd-topbar keeps dying, system shell restored"),
                 std::process::exit,
             );
         }
-        log("topbar respawn via scheduled task"); // a failed start counts as one of the tries
+        log("gd-topbar respawn via scheduled task"); // a failed start counts as one of the tries
         start_topbar_fast();
         misses = 0;
     }
@@ -249,7 +249,7 @@ fn restore_and_exit<R>(replace: bool, restore_bar: impl FnOnce(), restore_shell:
 /// A missing copy or one that dies within 3 s (it started nothing yet) leaves false: the loader then does the job itself.
 pub(crate) fn bootstrap() -> bool {
     let Ok(base) = std::env::var("LOCALAPPDATA") else { return false };
-    let real = PathBuf::from(base).join(r"plugin-launcher\bin\rs-shell.exe");
+    let real = PathBuf::from(base).join(r"gd-plugin-launcher\bin\gd-rs-shell.exe");
     let me = std::env::current_exe().and_then(|p| p.canonicalize()).ok();
     let age = |p: &PathBuf| p.metadata().and_then(|m| m.modified()).ok();
     // an older user copy is a leftover (nothing writes there any more): the installed shell runs itself
@@ -280,13 +280,13 @@ mod tests {
         let steps = RefCell::new(Vec::new());
         let code = restore_and_exit(
             true,
-            || steps.borrow_mut().push("topbar"),
+            || steps.borrow_mut().push("gd-topbar"),
             || steps.borrow_mut().push("explorer"),
             || steps.borrow_mut().push("log"),
             |c| { steps.borrow_mut().push("exit"); c },
         );
         assert_eq!(code, 0);
-        assert_eq!(*steps.borrow(), vec!["topbar", "explorer", "log", "exit"]);
+        assert_eq!(*steps.borrow(), vec!["gd-topbar", "explorer", "log", "exit"]);
     }
 
     #[test]
@@ -294,13 +294,13 @@ mod tests {
         let steps = RefCell::new(Vec::new());
         let code = restore_and_exit(
             false,
-            || steps.borrow_mut().push("topbar"),
+            || steps.borrow_mut().push("gd-topbar"),
             || steps.borrow_mut().push("explorer"),
             || steps.borrow_mut().push("log"),
             |c| { steps.borrow_mut().push("exit"); c },
         );
         assert_eq!(code, 0);
-        assert_eq!(*steps.borrow(), vec!["topbar", "log", "exit"]);
+        assert_eq!(*steps.borrow(), vec!["gd-topbar", "log", "exit"]);
     }
 }
 

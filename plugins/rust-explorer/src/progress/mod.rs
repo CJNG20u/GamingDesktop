@@ -24,7 +24,7 @@ use windows_sys::Win32::{
     }},
 };
 
-const CLASS: &str = "RxProgress";
+const CLASS: &str = "GdRxProgress";
 const PROGRESS_STYLE: u32 = WS_OVERLAPPED | WS_CAPTION | WS_SYSMENU | WS_MINIMIZEBOX;
 const TIMER: usize = 1;
 const LINGER_MS: u64 = 250; // the completed state stays this long before the window closes itself

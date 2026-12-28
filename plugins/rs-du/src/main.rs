@@ -114,7 +114,7 @@ fn main() {
     let a: Vec<String> = winrust_common::launch::args().skip(1).collect();
     let flag = |f: &str| a.iter().any(|x| x == f);
     let Some((drive, top, depth)) = scan_args(a.iter().map(String::as_str)) else {
-        eprintln!("rs-du [X:] [--top N] [--depth N] [--logical] [--json] [--clean [--apply | --ask] [--all | --safe] | --restore | --purge | --purge-old]");
+        eprintln!("gd-rs-du [X:] [--top N] [--depth N] [--logical] [--json] [--clean [--apply | --ask] [--all | --safe] | --restore | --purge | --purge-old]");
         std::process::exit(2);
     };
     let (logical, json) = (flag("--logical"), flag("--json"));
@@ -177,14 +177,14 @@ mod tests {
 
     #[test]
     fn empty_quarantine_list_is_ignored() {
-        let d = env::temp_dir().join(format!("rs-du-test-qlist-{}", std::process::id()));
+        let d = env::temp_dir().join(format!("gd-rs-du-test-qlist-{}", std::process::id()));
         let _ = fs::remove_dir_all(&d);
         fs::create_dir_all(&d).unwrap();
         let missing = d.join("missing.tsv");
         let empty = d.join("empty.tsv");
         let filled = d.join("filled.tsv");
         fs::write(&empty, "").unwrap();
-        fs::write(&filled, "1\tC:\\a\tC:\\.rs-du-quarantine\\1\\a\n").unwrap();
+        fs::write(&filled, "1\tC:\\a\tC:\\.gd-rs-du-quarantine\\1\\a\n").unwrap();
         assert!(!clean::non_empty_list(&missing));
         assert!(!clean::non_empty_list(&empty));
         assert!(clean::non_empty_list(&filled));
@@ -257,7 +257,7 @@ mod tests {
 
     #[test]
     fn wipe_empties_dir_but_keeps_it() {
-        let d = env::temp_dir().join("rs-du-test-wipe");
+        let d = env::temp_dir().join("gd-rs-du-test-wipe");
         let _ = fs::remove_dir_all(&d);
         fs::create_dir_all(d.join("a/b")).unwrap();
         fs::write(d.join("a/b/f"), [0u8; 100]).unwrap();
@@ -273,7 +273,7 @@ mod tests {
     #[test]
     fn wipe_by_age_keeps_new_folders_and_takes_old_ones() {
         use std::os::windows::fs::{FileTimesExt, OpenOptionsExt};
-        let d = env::temp_dir().join(format!("rs-du-test-age-{}", std::process::id()));
+        let d = env::temp_dir().join(format!("gd-rs-du-test-age-{}", std::process::id()));
         for p in ["new/old", "old/deeper"] { fs::create_dir_all(d.join(p)).unwrap(); }
         let t = std::time::SystemTime::now() - std::time::Duration::from_secs(7200);
         for p in ["new/old", "old/deeper", "old"] {
@@ -298,7 +298,7 @@ mod tests {
                 let _ = fs::remove_dir_all(&self.0);
             }
         }
-        let d = env::temp_dir().join(format!("rs-du-test-older-unreadable-{}", std::process::id()));
+        let d = env::temp_dir().join(format!("gd-rs-du-test-older-unreadable-{}", std::process::id()));
         let locked = d.join("locked");
         let _ = fs::remove_dir_all(&d);
         fs::create_dir_all(locked.join("inner")).unwrap();

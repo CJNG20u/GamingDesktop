@@ -55,7 +55,7 @@ pub(super) fn our_folder_binding(sid: &str, verb: &str) -> Result<bool, String> 
     use folder_backup::RegistryString;
     let subkey = format!(r"{}\command", folder_subkey(sid, verb));
     let RegistryString::Text(command) = folder_string(&subkey, "")? else { return Ok(false) };
-    let executable = rx_dir().join("rust-explorer.exe");
+    let executable = rx_dir().join("gd-rust-explorer.exe");
     if !folder_backup::uses_executable(&command, &executable.to_string_lossy()) {
         return Ok(false);
     }
@@ -139,7 +139,7 @@ pub(super) fn export_sids() -> Vec<String> {
 
 pub(super) fn clear_user_switches(sid: &str) {
     let run_key = i18n::reg::for_user(RUN_KEY, sid);
-    let _ = run("reg", &["delete", &run_key, "/v", "rs-overlay", "/f"]);
+    let _ = run("reg", &["delete", &run_key, "/v", "gd-rs-overlay", "/f"]);
     // Only undo the installer-owned switch. NativeDesktop is a user preference that must survive a reinstall.
     let _ = winrust_common::reg::delete_value(&i18n::reg::for_user(RX_SWITCH, sid), "ReplaceExplorer");
 }

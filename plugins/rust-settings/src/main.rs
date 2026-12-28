@@ -99,7 +99,7 @@ fn start_page(arg: Option<&str>) -> Option<usize> {
 }
 
 fn main() {
-    winrust_common::crash::log_panics("rust-settings");
+    winrust_common::crash::log_panics("gd-rust-settings");
     let args: Vec<String> = winrust_common::launch::args().collect();
     if args.get(1).map(String::as_str) == Some("--sec") {
         std::process::exit(security::run_cli(&args[2..])); // elevated helper for system security writes
@@ -133,11 +133,11 @@ fn main() {
     }
     let arg1 = args.get(1).map(String::as_str);
     let start = start_page(arg1);
-    let class = wide("WinRustSettings");
+    let class = wide("GamingDesktopSettings");
     // Only a plain launch (the taskbar gear or Win+I) reuses a window. A page or update URI still runs its own action.
     let _home_instance = if start.is_none() {
         use std::os::windows::io::{FromRawHandle, OwnedHandle};
-        let name = wide(r"Local\WinRust.Settings.Home");
+        let name = wide(r"Local\GamingDesktop.Settings.Home");
         unsafe {
             let h = windows_sys::Win32::System::Threading::CreateMutexW(null(), 0, name.as_ptr());
             let starting = !h.is_null() && GetLastError() == ERROR_ALREADY_EXISTS;
@@ -324,12 +324,12 @@ mod tests {
         assert_eq!(gb(16 << 30), "16.0 GB");
         assert_eq!((page_for("ms-settings:about"), page_for("more"), page_for("ms-settings:display"), page_for("")), (ABOUT_PAGE, 0, 0, 0));
         assert_eq!(page_for_with("ms-settings:taskbar", true), TOPBAR_PAGE);
-        assert_eq!(page_for_with("topbar", true), TOPBAR_PAGE);
+        assert_eq!(page_for_with("gd-topbar", true), TOPBAR_PAGE);
         assert_eq!(page_for_with("ms-settings:taskbar", false), 0);
         assert_eq!(page_for_with("ms-settings:personalization-colors", true), PERSONAL_PAGE);
         assert_eq!(page_for_with("ms-settings:personalization-background", true), WALL_PAGE);
-        assert_eq!(page_for("ms-settings:winrust"), WINRUST_UPDATE_PAGE);
-        assert_eq!(page_for("winrust-update://apply/v0.8.8"), WINRUST_UPDATE_PAGE);
+        assert_eq!(page_for("ms-settings:gamingdesktop"), WINRUST_UPDATE_PAGE);
+        assert_eq!(page_for("gamingdesktop-update://apply/v0.8.8"), WINRUST_UPDATE_PAGE);
         assert_eq!(page_for("ms-settings:windowsupdate"), WU_PAGE);
         assert_eq!(page_for("ms-settings:windowsdefender"), SECURITY_PAGE);
         assert_eq!(page_for("ms-settings:shortcuts"), SHORTCUTS_PAGE);

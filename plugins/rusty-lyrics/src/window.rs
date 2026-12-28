@@ -19,7 +19,7 @@ use winrust_common::{fg, launch, msg, place, style};
 
 mod page; // what is in the window, and how it looks
 
-const CLASS: *const u16 = w!("rusty-lyrics-settings");
+const CLASS: *const u16 = w!("gd-rusty-lyrics-settings");
 const STYLE: u32 = WS_OVERLAPPED | WS_CAPTION | WS_SYSMENU | WS_MINIMIZEBOX;
 const LOOK: usize = 1; // timer: has the file changed?
 const WM_MOUSELEAVE: u32 = 0x02A3;

@@ -27,7 +27,7 @@ pub(crate) unsafe fn welcome() {
     if !crate::mac() || !i18n::style::welcome_due() {
         return;
     }
-    let Some(app) = std::env::current_exe().ok().map(|p| p.with_file_name("oxid-settings.exe")).filter(|p| p.exists()) else { return };
+    let Some(app) = std::env::current_exe().ok().map(|p| p.with_file_name("gd-oxid-settings.exe")).filter(|p| p.exists()) else { return };
     i18n::style::welcome_seen();
     i18n::launch::executable_args(&app, &["--welcome"]);
 }

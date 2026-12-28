@@ -14,7 +14,7 @@ use windows_sys::Win32::System::LibraryLoader::GetModuleHandleW;
 use windows_sys::Win32::UI::WindowsAndMessaging::*;
 use windows_sys::w;
 
-pub const CLASS: *const u16 = w!("rusty-lyrics"); // View Bar Spotify looks for the text by this class and title
+pub const CLASS: *const u16 = w!("gd-rusty-lyrics"); // View Bar Spotify looks for the text by this class and title
 const OPEN: Duration = ms(450); // the mouse stays this long before the card opens
 
 pub struct View {

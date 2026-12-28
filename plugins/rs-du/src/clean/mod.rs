@@ -201,7 +201,7 @@ pub fn clean(recs: &HashMap<u32, Rec>, tot: &HashMap<u32, u64>, drive: char, app
                 Risk::Ask => t!("ТОЛЬКО ПО ВАШЕМУ ВЫБОРУ: проверьте, что это вам не нужно", "YOUR CHOICE ONLY: make sure you do not need this", ar: "اختيارك فقط: تأكد أنك لا تحتاج هذا", ja: "ご自身で判断: 不要かどうか確認してください", pt: "SÓ VOCÊ DECIDE: confirme que você não precisa disso", zh: "仅由你决定：请确认你不需要此项", es: "SOLO SI TÚ LO DECIDES: asegúrate de que no lo necesitas", de: "NUR NACH IHRER WAHL: Stellen Sie sicher, dass Sie das nicht brauchen", fr: "À VOUS DE DÉCIDER : vérifiez que vous n’en avez pas besoin", tr: "YALNIZCA SENİN KARARIN: buna gerçekten ihtiyacın olmadığından emin ol", tw: "自行決定：請確認您不再需要此項目", uk: "ЛИШЕ НА ВАШ РОЗСУД: переконайтеся, що це вам не потрібно"),
             });
         }
-        let fate = match (i.risk, i.how) { (Risk::Ask, How::Quarantine) => t!(" Уйдёт в карантин на 30 дней, можно вернуть (rs-du --restore).", " It goes to quarantine for 30 days and can be restored (rs-du --restore).", ar: " يذهب إلى الحجر لمدة 30 يومًا ويمكن استعادته (rs-du --restore).", ja: "30 日間は隔離され、復元できます (rs-du --restore)。", pt: " Vai para a quarentena por 30 dias e pode ser restaurado (rs-du --restore).", zh: " 会进入隔离区保留 30 天，可以恢复（rs-du --restore）。", es: " Va a cuarentena durante 30 días y se puede restaurar (rs-du --restore).", de: " Es kommt für 30 Tage in die Quarantäne und kann wiederhergestellt werden (rs-du --restore).", fr: " Il est mis en quarantaine pendant 30 jours et peut être restauré (rs-du --restore).", tr: " 30 gün karantinada tutulur ve geri yüklenebilir (rs-du --restore).", tw: " 將移至隔離區保留 30 天，可透過 rs-du --restore 還原。", uk: " Переміститься до карантину на 30 днів, можна відновити (rs-du --restore)."), (Risk::Ask, How::Wipe | How::Remove) => t!(" Удалится навсегда.", " It is deleted permanently.", ar: " يُحذف نهائيًا.", ja: "完全に削除されます。", pt: " É excluído permanentemente.", zh: " 将永久删除。", es: " Se elimina de forma permanente.", de: " Es wird dauerhaft gelöscht.", fr: " Il est SUPPRIMÉ DÉFINITIVEMENT.", tr: " Kalıcı olarak silinir.", tw: " 將永久刪除。", uk: " Буде видалено назавжди."), _ => "" };
+        let fate = match (i.risk, i.how) { (Risk::Ask, How::Quarantine) => t!(" Уйдёт в карантин на 30 дней, можно вернуть (gd-rs-du --restore).", " It goes to quarantine for 30 days and can be restored (gd-rs-du --restore).", ar: " يذهب إلى الحجر لمدة 30 يومًا ويمكن استعادته (gd-rs-du --restore).", ja: "30 日間は隔離され、復元できます (gd-rs-du --restore)。", pt: " Vai para a quarentena por 30 dias e pode ser restaurado (gd-rs-du --restore).", zh: " 会进入隔离区保留 30 天，可以恢复（gd-rs-du --restore）。", es: " Va a cuarentena durante 30 días y se puede restaurar (gd-rs-du --restore).", de: " Es kommt für 30 Tage in die Quarantäne und kann wiederhergestellt werden (gd-rs-du --restore).", fr: " Il est mis en quarantaine pendant 30 jours et peut être restauré (gd-rs-du --restore).", tr: " 30 gün karantinada tutulur ve geri yüklenebilir (gd-rs-du --restore).", tw: " 將移至隔離區保留 30 天，可透過 gd-rs-du --restore 還原。", uk: " Переміститься до карантину на 30 днів, можна відновити (gd-rs-du --restore)."), (Risk::Ask, How::Wipe | How::Remove) => t!(" Удалится навсегда.", " It is deleted permanently.", ar: " يُحذف نهائيًا.", ja: "完全に削除されます。", pt: " É excluído permanentemente.", zh: " 将永久删除。", es: " Se elimina de forma permanente.", de: " Es wird dauerhaft gelöscht.", fr: " Il est SUPPRIMÉ DÉFINITIVEMENT.", tr: " Kalıcı olarak silinir.", tw: " 將永久刪除。", uk: " Буде видалено назавжди."), _ => "" };
         println!("{:>3}. {:>9}  {}\n{:>16}{}{fate}", n + 1, if i.how == How::Components { "?".into() } else { human(i.bytes) }, i.label, "", i.note);
     }
     let mut sel: Vec<bool> = items.iter().map(|i| all || if safe_only { i.risk == Risk::Safe } else { i.risk != Risk::Ask }).collect();
@@ -215,7 +215,7 @@ pub fn clean(recs: &HashMap<u32, Rec>, tot: &HashMap<u32, u64>, drive: char, app
     if !sel.contains(&true) { if ask { line(t!("Ничего не удалено. Нажмите Enter, чтобы закрыть.", "Nothing was deleted. Press Enter to close.", ja: "何も削除されませんでした。Enter キーを押すと閉じます。", pt: "Nada foi excluído. Pressione Enter para fechar.", zh: "未删除任何内容。按 Enter 关闭。", es: "No se eliminó nada. Pulsa Enter para cerrar.", de: "Es wurde nichts gelöscht. Drücken Sie Enter zum Schließen.", fr: "Aucun élément n’a été supprimé. Appuyez sur Entrée pour fermer.", tr: "Hiçbir şey silinmedi. Kapatmak için Enter'a basın.", tw: "未刪除任何項目。按 Enter 鍵關閉。", uk: "Нічого не видалено. Натисніть Enter, щоб закрити.", ar: "لم يُحذف شيء. اضغط Enter للإغلاق.")); } return; }
 
     purge(drive, false);
-    let log = env::var_os("LOCALAPPDATA").map(|l| PathBuf::from(l).join("rs-du")).unwrap_or_default();
+    let log = env::var_os("LOCALAPPDATA").map(|l| PathBuf::from(l).join("gd-rs-du")).unwrap_or_default();
     let _ = fs::create_dir_all(&log);
     if !linked(&log) && let Ok(mut f) = fs::File::create(log.join("clean-log.txt")) {
         for (i, _) in items.iter().zip(&sel).filter(|(_, s)| **s) { for p in &i.paths { let _ = writeln!(f, "{}\t{}", i.bytes, p.display()); } }
@@ -247,7 +247,7 @@ pub fn clean(recs: &HashMap<u32, Rec>, tot: &HashMap<u32, u64>, drive: char, app
         if i.how == How::Quarantine { held += gone } else { freed += gone }
         if left > 0 && i.how != How::Quarantine { println!("{}", tf!("частично осталось {} (занято программой или нет прав): {}", "partially left {} (in use by a program or no rights): {}", ar: "بقي جزئيًا {} (قيد الاستخدام من برنامج أو بلا صلاحيات): {}", ja: "{} が残りました (プログラムが使用中、または権限がありません): {}", pt: "{} restaram parcialmente (em uso por um programa ou sem permissão): {}", zh: "部分残留 {}（被程序占用或没有权限）：{}", es: "quedó en parte {} (en uso por un programa o sin permisos): {}", de: "teilweise übrig geblieben: {} (von einem Programm verwendet oder keine Rechte): {}", fr: "{} partiellement conservé (utilisé par un programme ou droits insuffisants) : {}", tr: "{} kısmen kaldı (program kullanıyor veya izin yok): {}", tw: "部分殘留 {}（正被程式使用中或權限不足）：{}", uk: "частково залишилося {} (зайнято програмою або немає прав): {}", human(left), i.label)); }
     }
-    println!("{}", tf!("\nОсвобождено: {}. В карантине: {} (место вернётся через {QUAR_DAYS} дней или после rs-du --purge).", "\nFreed: {}. In quarantine: {} (the space returns in {QUAR_DAYS} days or after rs-du --purge).", ja: "\n解放: {}。隔離中: {} ({QUAR_DAYS} 日後、または rs-du --purge の後に容量が戻ります)。", pt: "\nLiberado: {}. Em quarentena: {} (o espaço volta em {QUAR_DAYS} dias ou após rs-du --purge).", zh: "已释放：{}。隔离区中：{}（这部分空间将在 {QUAR_DAYS} 天后或执行 rs-du --purge 后收回）。", es: "\nLiberado: {}. En cuarentena: {} (el espacio vuelve en {QUAR_DAYS} días o tras rs-du --purge).", de: "\nFreigegeben: {}. In Quarantäne: {} (der Platz wird in {QUAR_DAYS} Tagen oder nach rs-du --purge frei).", fr: "\nEspace libéré : {}. En quarantaine : {} (l’espace sera récupéré dans {QUAR_DAYS} jours ou après rs-du --purge).", tr: "\nAçılan alan: {}. Karantinada: {} (alan {QUAR_DAYS} gün sonra veya rs-du --purge ile geri alınır).", tw: "\n已釋放：{}。隔離區中：{}（空間將於 {QUAR_DAYS} 天後或執行 rs-du --purge 後釋出）。", uk: "\nЗвільнено: {}. У карантині: {} (місце повернеться через {QUAR_DAYS} днів або після rs-du --purge).", ar: "\nحُرّرت: {}. في الحجر: {} (تعود المساحة بعد {QUAR_DAYS} يومًا أو بعد rs-du --purge).", human(freed), human(held)));
+    println!("{}", tf!("\nОсвобождено: {}. В карантине: {} (место вернётся через {QUAR_DAYS} дней или после gd-rs-du --purge).", "\nFreed: {}. In quarantine: {} (the space returns in {QUAR_DAYS} days or after gd-rs-du --purge).", ja: "\n解放: {}。隔離中: {} ({QUAR_DAYS} 日後、または gd-rs-du --purge の後に容量が戻ります)。", pt: "\nLiberado: {}. Em quarentena: {} (o espaço volta em {QUAR_DAYS} dias ou após gd-rs-du --purge).", zh: "已释放：{}。隔离区中：{}（这部分空间将在 {QUAR_DAYS} 天后或执行 gd-rs-du --purge 后收回）。", es: "\nLiberado: {}. En cuarentena: {} (el espacio vuelve en {QUAR_DAYS} días o tras gd-rs-du --purge).", de: "\nFreigegeben: {}. In Quarantäne: {} (der Platz wird in {QUAR_DAYS} Tagen oder nach gd-rs-du --purge frei).", fr: "\nEspace libéré : {}. En quarantaine : {} (l’espace sera récupéré dans {QUAR_DAYS} jours ou après gd-rs-du --purge).", tr: "\nAçılan alan: {}. Karantinada: {} (alan {QUAR_DAYS} gün sonra veya gd-rs-du --purge ile geri alınır).", tw: "\n已釋放：{}。隔離區中：{}（空間將於 {QUAR_DAYS} 天後或執行 gd-rs-du --purge 後釋出）。", uk: "\nЗвільнено: {}. У карантині: {} (місце повернеться через {QUAR_DAYS} днів або після gd-rs-du --purge).", ar: "\nحُرّرت: {}. في الحجر: {} (تعود المساحة بعد {QUAR_DAYS} يومًا أو بعد gd-rs-du --purge).", human(freed), human(held)));
     println!("{}", tf!("Список: {}", "List: {}", ja: "一覧: {}", pt: "Lista: {}", zh: "列表：{}", es: "Lista: {}", de: "Liste: {}", fr: "Liste : {}", tr: "Liste: {}", tw: "清單：{}", uk: "Список: {}", ar: "القائمة: {}", log.join("clean-log.txt").display()));
     if ask { line(t!("Нажмите Enter, чтобы закрыть.", "Press Enter to close.", ja: "Enter キーを押すと閉じます。", pt: "Pressione Enter para fechar.", zh: "按 Enter 关闭。", es: "Pulsa Enter para cerrar.", de: "Drücken Sie Enter zum Schließen.", fr: "Appuyez sur Entrée pour fermer.", tr: "Kapatmak için Enter'a basın.", tw: "按 Enter 鍵關閉。", uk: "Натисніть Enter, щоб закрити.", ar: "اضغط Enter للإغلاق.")); }
 }
@@ -269,7 +269,7 @@ mod tests {
 
     #[test]
     fn filter_items_scopes_clean_items_to_target_drive() {
-        let d = env::temp_dir().join(format!("rs-du-test-drive-filter-{}", std::process::id()));
+        let d = env::temp_dir().join(format!("gd-rs-du-test-drive-filter-{}", std::process::id()));
         let _ = fs::remove_dir_all(&d);
         let cache = d.join("cache");
         let winsxs = d.join("WinSxS");
@@ -323,17 +323,17 @@ mod tests {
 
     #[test]
     fn manifest_round_trip() {
-        let d = env::temp_dir().join("rs-du-test-manifest");
+        let d = env::temp_dir().join("gd-rs-du-test-manifest");
         let _ = fs::create_dir_all(&d);
         let m = d.join("manifest.tsv");
-        save(&m, &[(5, r"C:\a".into(), r"C:\.rs-du-quarantine\5\1_a".into())]);
-        assert_eq!(parse(&fs::read_to_string(&m).unwrap(), 'c'), vec![(5, PathBuf::from(r"C:\a"), PathBuf::from(r"C:\.rs-du-quarantine\5\1_a"))]);
+        save(&m, &[(5, r"C:\a".into(), r"C:\.gd-rs-du-quarantine\5\1_a".into())]);
+        assert_eq!(parse(&fs::read_to_string(&m).unwrap(), 'c'), vec![(5, PathBuf::from(r"C:\a"), PathBuf::from(r"C:\.gd-rs-du-quarantine\5\1_a"))]);
         let _ = fs::remove_dir_all(&d);
     }
 
     #[test]
     fn manifest_rows_outside_the_quarantine_are_dropped() {
-        let t = [r"C:\Windows\System32", r"C:\.rs-du-quarantine\..\Windows", r"D:\.rs-du-quarantine\1\a"].map(|q| format!("0\tC:\\x\t{q}")).join("\n");
+        let t = [r"C:\Windows\System32", r"C:\.gd-rs-du-quarantine\..\Windows", r"D:\.gd-rs-du-quarantine\1\a"].map(|q| format!("0\tC:\\x\t{q}")).join("\n");
         assert!(parse(&t, 'C').is_empty());
     }
 }

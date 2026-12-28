@@ -4,9 +4,9 @@ use winrust_common::{Lang, lang, reload_lang, shortcuts::Action, tables};
 
 #[test]
 fn language_switch_activates_ukrainian() {
-    let root = env::temp_dir().join(format!("winrust-uk-{}", std::process::id()));
+    let root = env::temp_dir().join(format!("gamingdesktop-uk-{}", std::process::id()));
     fs::create_dir(&root).unwrap();
-    let dir = root.join("WinRust");
+    let dir = root.join("GamingDesktop");
     fs::create_dir(&dir).unwrap();
     let status = Command::new(env::current_exe().unwrap())
         .args(["--ignored", "--exact", "isolated_switch"])
@@ -29,7 +29,7 @@ fn isolated_switch() {
         ("uk_UA", Lang::Uk, "Відкрити пошук"),
         ("invalid", Lang::En, "Open search"),
     ] {
-        fs::write(root.join("WinRust/lang.txt"), tag).unwrap();
+        fs::write(root.join("GamingDesktop/lang.txt"), tag).unwrap();
         reload_lang();
         assert_eq!(lang(), want);
         assert_eq!(Action::SearchOpen.label(), label);
@@ -37,7 +37,7 @@ fn isolated_switch() {
         if want == Lang::Uk {
             assert_eq!(tables::extra("Text file", "Text file"), "Текстовий файл");
             assert_eq!(tables::extra("Media file", "Media file"), "Медіафайл");
-            assert_eq!(tables::extra("WinRust Notepad", "WinRust Notepad"), "WinRust Блокнот");
+            assert_eq!(tables::extra("GamingDesktop Notepad", "GamingDesktop Notepad"), "GamingDesktop Блокнот");
             assert_eq!(tables::extra("File search", "File search"), "Пошук файлів");
         }
     }

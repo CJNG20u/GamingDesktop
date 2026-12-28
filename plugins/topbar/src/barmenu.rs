@@ -14,7 +14,7 @@ use super::*;
 pub(crate) use winrust_common::barmenu::{CATALOG, Entry, Item, default_order, divided, has_divider_above, parse, serialize, shifted, shown};
 
 pub(crate) fn file() -> PathBuf {
-    appdata_file("topbar-barmenu.txt")
+    appdata_file("gd-topbar-barmenu.txt")
 }
 
 pub(crate) fn order() -> Vec<Entry> {

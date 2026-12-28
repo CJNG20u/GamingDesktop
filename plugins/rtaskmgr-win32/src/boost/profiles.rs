@@ -38,7 +38,7 @@ pub(super) const WORK_PROCS: &[ProcSpec] = &[
 ];
 
 fn profile_file() -> PathBuf {
-    program_data().join(r"WinRust\profile.txt")
+    program_data().join(r"GamingDesktop\profile.txt")
 }
 
 /// Файл профиля: первая строка game/work, дальше `svc|<имя>` (остановлено нами) и `run|<команда>` (закрыто нами).
@@ -244,7 +244,7 @@ mod tests {
     use super::*;
 
     fn temp_dir(name: &str) -> PathBuf {
-        let dir = std::env::temp_dir().join(format!("rtaskmgr-boost-{name}-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("gd-rtaskmgr-boost-{name}-{}", std::process::id()));
         let _ = fs::remove_dir_all(&dir);
         fs::create_dir_all(&dir).unwrap();
         dir

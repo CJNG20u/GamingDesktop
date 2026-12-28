@@ -228,7 +228,7 @@ pub fn msg() -> u32 {
     static M: AtomicU32 = AtomicU32::new(0);
     match M.load(Relaxed) {
         0 => {
-            let n: Vec<u16> = "WinRustStyleChanged\0".encode_utf16().collect();
+            let n: Vec<u16> = "GamingDesktopStyleChanged\0".encode_utf16().collect();
             let m = unsafe { RegisterWindowMessageW(n.as_ptr()) };
             M.store(m, Relaxed);
             m
@@ -240,7 +240,7 @@ pub fn msg() -> u32 {
 /// The message that opens the bar's settings window, for WinRust Settings (#2177). 0 when Windows gave none.
 pub fn bar_settings_msg() -> u32 {
     static M: std::sync::OnceLock<u32> = std::sync::OnceLock::new();
-    *M.get_or_init(|| unsafe { RegisterWindowMessageW("WinRustBarSettings\0".encode_utf16().collect::<Vec<u16>>().as_ptr()) })
+    *M.get_or_init(|| unsafe { RegisterWindowMessageW("GamingDesktopBarSettings\0".encode_utf16().collect::<Vec<u16>>().as_ptr()) })
 }
 
 #[cfg(test)]
@@ -412,7 +412,7 @@ mod tests {
 
     #[test]
     fn cached_flag_and_u8_round_trip_invalidate_and_propagate_errors() {
-        let dir = std::env::temp_dir().join(format!("winrust-style-test-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("gamingdesktop-style-test-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&dir);
         let flag = Flag::new("test-flag.txt");
         assert!(!flag.get_in(Some(&dir), || false));
@@ -466,7 +466,7 @@ mod tests {
 
     #[test]
     fn a_font_change_leaves_an_unreadable_glass_file_alone() {
-        let dir = std::env::temp_dir().join(format!("winrust-style-glass-unreadable-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("gamingdesktop-style-glass-unreadable-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&dir);
         std::fs::create_dir_all(&dir).unwrap();
         let other = b"\xff\xfel\0"; // UTF-16
@@ -482,7 +482,7 @@ mod tests {
 
     #[test]
     fn cached_and_custom_ui_font_sync_glass_and_leave_no_temp_files() {
-        let dir = std::env::temp_dir().join(format!("winrust-style-font-test-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("gamingdesktop-style-font-test-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&dir);
         let font_cache = Cached::new("ui-font.txt", None);
         let glass_cache = Cached::new("glass.txt", GLASS_DEFAULT);
@@ -548,7 +548,7 @@ mod tests {
             for bad in ["C:\\", "sub\\dir\\", "dir\\."] {
                 assert_eq!(write_atomic_bytes(Path::new(bad), b"x").unwrap_err().kind(), io::ErrorKind::InvalidInput, "bad={bad:?}");
             }
-            let dir = std::env::temp_dir().join(format!("winrust-atomic-nonutf8-{}", std::process::id()));
+            let dir = std::env::temp_dir().join(format!("gamingdesktop-atomic-nonutf8-{}", std::process::id()));
             let _ = std::fs::remove_dir_all(&dir);
             let name = std::ffi::OsString::from_wide(&[b'a' as u16, 0xD800, b'.' as u16, b't' as u16, b'x' as u16, b't' as u16]);
             let target = dir.join(&name);

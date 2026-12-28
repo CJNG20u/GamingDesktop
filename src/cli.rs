@@ -6,7 +6,7 @@ mod preview;
 mod wintools;
 
 fn preview_usage() -> &'static str {
-    t!("Usage: plugin-launcher install <plugin>...|all [--wintools <list>] --dry-run --json", "Usage: plugin-launcher install <plugin>...|all [--wintools <list>] --dry-run --json", tw: "用法：plugin-launcher install <外掛程式>...|all [--wintools <清單>] --dry-run --json", uk: "Використання: plugin-launcher install <plugin>...|all [--wintools <list>] --dry-run --json", es: "Uso: plugin-launcher install <plugin>...|all [--wintools <lista>] --dry-run --json")
+    t!("Usage: gd-plugin-launcher install <plugin>...|all [--wintools <list>] --dry-run --json", "Usage: gd-plugin-launcher install <plugin>...|all [--wintools <list>] --dry-run --json", tw: "用法：gd-plugin-launcher install <外掛程式>...|all [--wintools <清單>] --dry-run --json", uk: "Використання: gd-plugin-launcher install <plugin>...|all [--wintools <list>] --dry-run --json", es: "Uso: gd-plugin-launcher install <plugin>...|all [--wintools <lista>] --dry-run --json")
 }
 
 fn plugin_index(name: &str) -> Option<usize> {
@@ -134,7 +134,7 @@ pub(crate) fn cli(args: &[String]) -> i32 {
         i18n::set_lang(l);
         say(&tf!("Язык: {}", "Language: {}", ar: "اللغة: {}", ja: "言語: {}", pt: "Idioma: {}", zh: "语言：{}", es: "Idioma: {}", de: "Sprache: {}", fr: "Langue\u{00a0}: {}", tr: "Dil: {}", tw: "語言：{}", ko: "언어: {}", uk: "Мова: {}", l.name()));
     }
-    let usage = t!("использование: plugin-launcher list | install <плагин>...|all [--wintools <список>] --yes | update <плагин>|all [--wintools <список>] | uninstall <плагин> | rollback --yes | try [минут] [--lang en|ru|ja|pt|zh|cs|es|de|fr|tr|zh-TW|ko|uk|ar]", "usage: plugin-launcher list | install <plugin>...|all [--wintools <list>] --yes | update <plugin>|all [--wintools <list>] | uninstall <plugin> | rollback --yes | try [minutes] [--lang en|ru|ja|pt|zh|cs|es|de|fr|tr|zh-TW|ko|uk|ar]", ar: "الاستخدام: plugin-launcher list | install <plugin>...|all [--wintools <list>] --yes | update <plugin>|all [--wintools <list>] | uninstall <plugin> | rollback --yes | try [minutes] [--lang en|ru|ja|pt|zh|cs|es|de|fr|tr|zh-TW|ko|uk|ar]", ja: "使い方: plugin-launcher list | install <プラグイン>...|all [--wintools <一覧>] --yes | update <プラグイン>|all | uninstall <プラグイン> | rollback --yes [--lang en|ru|ja|pt|zh|cs|es|de|fr|tr|zh-TW|ko|uk|ar]", pt: "uso: plugin-launcher list | install <plugin>...|all [--wintools <lista>] --yes | update <plugin>|all | uninstall <plugin> | rollback --yes [--lang en|ru|ja|pt|zh|cs|es|de|fr|tr|zh-TW|ko|uk|ar]", zh: "用法：plugin-launcher list | install <插件>...|all [--wintools <列表>] --yes | update <插件>|all | uninstall <插件> | rollback --yes [--lang en|ru|ja|pt|zh|cs|es|de|fr|tr|zh-TW|ko|uk|ar]", es: "uso: plugin-launcher list | install <plugin>...|all [--wintools <lista>] --yes | update <plugin>|all | uninstall <plugin> | rollback --yes | try [minutos] [--lang en|ru|ja|pt|zh|cs|es|uk|ar]", de: "Verwendung: plugin-launcher list | install <Plugin>...|all [--wintools <Liste>] --yes | update <Plugin>|all | uninstall <Plugin> | rollback --yes | try [Minuten] [--lang en|ru|ja|pt|zh|de|uk|ar]", tw: "用法：plugin-launcher list | install <外掛程式>...|all [--wintools <清單>] --yes | update <外掛程式>|all [--wintools <清單>] | uninstall <外掛程式> | rollback --yes | try [分鐘] [--lang en|ru|ja|pt|zh|cs|es|de|fr|tr|zh-TW|ko|uk|ar]", uk: "використання: plugin-launcher list | install <плагін>...|all [--wintools <список>] --yes | update <плагін>|all [--wintools <список>] | uninstall <плагін> | rollback --yes | try [хвилин] [--lang en|ru|ja|pt|zh|cs|es|de|fr|tr|zh-TW|ko|uk|ar]");
+    let usage = t!("использование: gd-plugin-launcher list | install <плагин>...|all [--wintools <список>] --yes | update <плагин>|all [--wintools <список>] | uninstall <плагин> | rollback --yes | try [минут] [--lang en|ru|ja|pt|zh|cs|es|de|fr|tr|zh-TW|ko|uk|ar]", "usage: gd-plugin-launcher list | install <plugin>...|all [--wintools <list>] --yes | update <plugin>|all [--wintools <list>] | uninstall <plugin> | rollback --yes | try [minutes] [--lang en|ru|ja|pt|zh|cs|es|de|fr|tr|zh-TW|ko|uk|ar]", ar: "الاستخدام: gd-plugin-launcher list | install <plugin>...|all [--wintools <list>] --yes | update <plugin>|all [--wintools <list>] | uninstall <plugin> | rollback --yes | try [minutes] [--lang en|ru|ja|pt|zh|cs|es|de|fr|tr|zh-TW|ko|uk|ar]", ja: "使い方: gd-plugin-launcher list | install <プラグイン>...|all [--wintools <一覧>] --yes | update <プラグイン>|all | uninstall <プラグイン> | rollback --yes [--lang en|ru|ja|pt|zh|cs|es|de|fr|tr|zh-TW|ko|uk|ar]", pt: "uso: gd-plugin-launcher list | install <plugin>...|all [--wintools <lista>] --yes | update <plugin>|all | uninstall <plugin> | rollback --yes [--lang en|ru|ja|pt|zh|cs|es|de|fr|tr|zh-TW|ko|uk|ar]", zh: "用法：gd-plugin-launcher list | install <插件>...|all [--wintools <列表>] --yes | update <插件>|all | uninstall <插件> | rollback --yes [--lang en|ru|ja|pt|zh|cs|es|de|fr|tr|zh-TW|ko|uk|ar]", es: "uso: gd-plugin-launcher list | install <plugin>...|all [--wintools <lista>] --yes | update <plugin>|all | uninstall <plugin> | rollback --yes | try [minutos] [--lang en|ru|ja|pt|zh|cs|es|uk|ar]", de: "Verwendung: gd-plugin-launcher list | install <Plugin>...|all [--wintools <Liste>] --yes | update <Plugin>|all | uninstall <Plugin> | rollback --yes | try [Minuten] [--lang en|ru|ja|pt|zh|de|uk|ar]", tw: "用法：gd-plugin-launcher list | install <外掛程式>...|all [--wintools <清單>] --yes | update <外掛程式>|all [--wintools <清單>] | uninstall <外掛程式> | rollback --yes | try [分鐘] [--lang en|ru|ja|pt|zh|cs|es|de|fr|tr|zh-TW|ko|uk|ar]", uk: "використання: gd-plugin-launcher list | install <плагін>...|all [--wintools <список>] --yes | update <плагін>|all [--wintools <список>] | uninstall <плагін> | rollback --yes | try [хвилин] [--lang en|ru|ja|pt|zh|cs|es|de|fr|tr|zh-TW|ko|uk|ar]");
     let result = match words.as_slice() {
         ["list"] => {
             let rows: Vec<(&str, &str)> = PLUGINS.iter().map(|p| {
@@ -215,8 +215,8 @@ pub(crate) fn cli(args: &[String]) -> i32 {
                     say(&format!("{}: {}", PLUGINS[i].name, warn));
                     return { say(t!("Ничего не изменено. Повторите с --yes, чтобы обновить.", "Nothing changed. Repeat with --yes to update.", ar: "لم يتغير شيء. كرر الأمر مع --yes للتحديث.", ja: "何も変更していません。--yes を付けてやり直してください。", pt: "Nada foi alterado. Repita com --yes para atualizar.", zh: "没有任何更改。请加上 --yes 重新执行以更新。", es: "No se cambió nada. Repite con --yes para actualizar.", de: "Nichts geändert. Zum Aktualisieren mit --yes wiederholen.", fr: "Aucune modification. Relancez avec --yes pour mettre à jour.", tr: "Hiçbir şey değiştirilmedi. Güncellemek için --yes ile tekrar deneyin.", tw: "沒有任何變更。請加上 --yes 重新執行以更新。", uk: "Нічого не змінено. Повторіть із --yes, щоб оновити.")); 2 };
                 }
-                UpdateAction::RefreshPurge => tool_install("purge.exe", &pu_dir(), None).map(|_| n.to_string()),
-                UpdateAction::RefreshDebloat => tool_install("debloat.exe", &db_dir(), None).map(|_| n.to_string()),
+                UpdateAction::RefreshPurge => tool_install("gd-purge.exe", &pu_dir(), None).map(|_| n.to_string()),
+                UpdateAction::RefreshDebloat => tool_install("gd-debloat.exe", &db_dir(), None).map(|_| n.to_string()),
                 UpdateAction::Install => install_plugin(i),
             },
         },
@@ -263,8 +263,8 @@ pub(crate) fn cli(args: &[String]) -> i32 {
         ["autoupdate", "now"] => {
             let r = manual_check(|new| {
                 let old = current();
-                let prompt = tf!("Установить WinRust {new} вместо {old}? Локальные изменения будут заменены.", "Install WinRust {new} over {old}? This replaces local builds.", ar: "هل تريد تثبيت WinRust {new} فوق {old}؟ سيستبدل هذا الإصدارات المحلية.", tw: "要將 WinRust 從 {old} 更新到 {new} 嗎？更新會覆蓋目前的客製版本。", uk: "Установити WinRust {new} замість {old}? Локальні збірки буде замінено.", es: "¿Instalar WinRust {new} sobre {old}? Esto reemplaza las compilaciones locales.");
-                unsafe { MessageBoxW(std::ptr::null_mut(), wide(&prompt).as_ptr(), wide("WinRust").as_ptr(), MB_YESNO | MB_DEFBUTTON2 | MB_ICONQUESTION) == IDYES }
+                let prompt = tf!("Установить GamingDesktop {new} вместо {old}? Локальные изменения будут заменены.", "Install GamingDesktop {new} over {old}? This replaces local builds.", ar: "هل تريد تثبيت GamingDesktop {new} فوق {old}؟ سيستبدل هذا الإصدارات المحلية.", tw: "要將 GamingDesktop 從 {old} 更新到 {new} 嗎？更新會覆蓋目前的客製版本。", uk: "Установити GamingDesktop {new} замість {old}? Локальні збірки буде замінено.", es: "¿Instalar GamingDesktop {new} sobre {old}? Esto reemplaza las compilaciones locales.");
+                unsafe { MessageBoxW(std::ptr::null_mut(), wide(&prompt).as_ptr(), wide("GamingDesktop").as_ptr(), MB_YESNO | MB_DEFBUTTON2 | MB_ICONQUESTION) == IDYES }
             });
             let text = match &r {
                 Ok(m) if m.is_empty() => t!("Всё актуально", "Up to date", ar: "محدّث", ja: "最新です", pt: "Atualizado", zh: "已是最新", es: "Al día", de: "Auf dem neuesten Stand", fr: "À jour", tr: "Güncel", tw: "已是最新版本", ko: "최신 상태입니다", uk: "Усе актуально").to_string(),
@@ -272,7 +272,7 @@ pub(crate) fn cli(args: &[String]) -> i32 {
             };
             let wide = |s: &str| s.encode_utf16().chain([0]).collect::<Vec<u16>>();
             let icon = if r.is_ok() { MB_ICONINFORMATION } else { MB_ICONWARNING };
-            unsafe { MessageBoxW(std::ptr::null_mut(), wide(&text).as_ptr(), wide("WinRust").as_ptr(), icon) };
+            unsafe { MessageBoxW(std::ptr::null_mut(), wide(&text).as_ptr(), wide("GamingDesktop").as_ptr(), icon) };
             r
         }
         ["autoupdate", "on"] => set_autoupdate(true),

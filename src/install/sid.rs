@@ -168,21 +168,21 @@ mod tests {
     #[test]
     fn shell_selection_is_independent_of_enumeration_order() {
         // Same session with all four shell ranks: explorer.exe (0) always wins in all 24 permutations.
-        let mut all_same = [(0, true, "S-explorer"), (1, true, "S-topbar"), (2, true, "S-rust-explorer"), (3, true, "S-rs-shell")];
+        let mut all_same = [(0, true, "S-explorer"), (1, true, "S-gd-topbar"), (2, true, "S-gd-rust-explorer"), (3, true, "S-gd-rs-shell")];
         for_each_permutation(&mut all_same, 0, &mut |perm| {
             assert_eq!(pick_shell(perm), Some("S-explorer"));
         });
 
         // Same-session rs-shell (3) always beats other-session explorer (0) and topbar (1).
-        let mut mixed = [(0, false, "S-other-explorer"), (1, false, "S-other-topbar"), (3, true, "S-same-rs-shell")];
+        let mut mixed = [(0, false, "S-other-explorer"), (1, false, "S-other-gd-topbar"), (3, true, "S-same-gd-rs-shell")];
         for_each_permutation(&mut mixed, 0, &mut |perm| {
-            assert_eq!(pick_shell(perm), Some("S-same-rs-shell"));
+            assert_eq!(pick_shell(perm), Some("S-same-gd-rs-shell"));
         });
 
         // When no same-session shell exists, lowest rank among other sessions always wins.
-        let mut other_only = [(1, false, "S-topbar"), (2, false, "S-rust-explorer"), (3, false, "S-rs-shell")];
+        let mut other_only = [(1, false, "S-gd-topbar"), (2, false, "S-gd-rust-explorer"), (3, false, "S-gd-rs-shell")];
         for_each_permutation(&mut other_only, 0, &mut |perm| {
-            assert_eq!(pick_shell(perm), Some("S-topbar"));
+            assert_eq!(pick_shell(perm), Some("S-gd-topbar"));
         });
     }
 }

@@ -389,7 +389,7 @@ mod tests {
         assert!(std::path::Path::new(&e).is_file(), "{e}");
         assert_eq!(std::path::Path::new(&e).parent().and_then(|p| p.to_str()).map(str::to_lowercase), Some(windows_dir().to_lowercase()), "{e}");
         assert_eq!(exe_target(r"C:\Windows\System32\taskmgr.exe"), r"C:\Windows\System32\taskmgr.exe");
-        assert_eq!(exe_target("no-such-winrust-tool.exe"), "no-such-winrust-tool.exe");
+        assert_eq!(exe_target("no-such-gamingdesktop-tool.exe"), "no-such-gamingdesktop-tool.exe");
     }
 
     #[test]
@@ -437,7 +437,7 @@ mod tests {
         assert_eq!(explorer_select_arg(r"C:\Program Files\My App\app.exe").as_deref(), Some(r#"/select,"C:\Program Files\My App\app.exe""#));
         assert_eq!(explorer_select_arg(r"C:\Users\Alice\a, b\file.txt").as_deref(), Some(r#"/select,"C:\Users\Alice\a, b\file.txt""#));
         assert_eq!(explorer_select_arg(r"C:\Users\Alice\My Folder\").as_deref(), Some(r#"/select,"C:\Users\Alice\My Folder""#));
-        assert_eq!(explorer_select_arg(r"D:\Projects\WinRust\\\").as_deref(), Some(r#"/select,"D:\Projects\WinRust""#));
+        assert_eq!(explorer_select_arg(r"D:\Projects\GamingDesktop\\\").as_deref(), Some(r#"/select,"D:\Projects\GamingDesktop""#));
         assert_eq!(explorer_select_arg(r"C:\").as_deref(), Some(r"/select,C:\"));
         assert_eq!(explorer_select_arg(r"C:\\").as_deref(), Some(r"/select,C:\"));
         assert_eq!(explorer_select_arg(r"\\?\C:\").as_deref(), Some(r"/select,\\?\C:\"));
@@ -453,22 +453,22 @@ mod tests {
 
     #[test]
     fn args_cmdline_quotes_rust_explorer_select_targets() {
-        let rx = Path::new(r"C:\Program Files\rust-explorer\rust-explorer.exe");
+        let rx = Path::new(r"C:\Program Files\gd-rust-explorer\gd-rust-explorer.exe");
         assert_eq!(
             args_cmdline(rx, &["--select", r"C:\Program Files\My App\app.exe"]),
-            r#""C:\Program Files\rust-explorer\rust-explorer.exe" "--select" "C:\Program Files\My App\app.exe""#
+            r#""C:\Program Files\gd-rust-explorer\gd-rust-explorer.exe" "--select" "C:\Program Files\My App\app.exe""#
         );
         assert_eq!(
             args_cmdline(rx, &["--select", r"C:\Users\Alice\My Folder\"]),
-            r#""C:\Program Files\rust-explorer\rust-explorer.exe" "--select" "C:\Users\Alice\My Folder\\""#
+            r#""C:\Program Files\gd-rust-explorer\gd-rust-explorer.exe" "--select" "C:\Users\Alice\My Folder\\""#
         );
         assert_eq!(
             args_cmdline(rx, &["--select", r"C:\"]),
-            r#""C:\Program Files\rust-explorer\rust-explorer.exe" "--select" "C:\\""#
+            r#""C:\Program Files\gd-rust-explorer\gd-rust-explorer.exe" "--select" "C:\\""#
         );
         assert_eq!(
             args_cmdline(rx, &["--select", r#"C:\Users\Alice\a"b\file.txt"#]),
-            r#""C:\Program Files\rust-explorer\rust-explorer.exe" "--select" "C:\Users\Alice\a\"b\file.txt""#
+            r#""C:\Program Files\gd-rust-explorer\gd-rust-explorer.exe" "--select" "C:\Users\Alice\a\"b\file.txt""#
         );
     }
 

@@ -6,7 +6,7 @@ const COLORS: [u32; 8] = [
     rgb(22, 126, 247), rgb(164, 83, 234), rgb(25, 25, 25), rgb(255, 255, 255),
 ];
 const WIDTHS: [f32; 3] = [1.5, 2.5, 5.0];
-const FILE: &str = "topbar-snip-ink.txt";
+const FILE: &str = "gd-topbar-snip-ink.txt";
 
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub(super) struct Ink {

@@ -163,7 +163,7 @@ pub(super) use paste::*;
 pub(super) fn in_zip() -> bool { zipx::split_zip(&cur_dir()).is_some() }
 
 pub(super) fn warn(h: HWND, text: &str) {
-    unsafe { MessageBoxW(h, w(text).as_ptr(), w("WinRust Explorer").as_ptr(), MB_ICONWARNING) };
+    unsafe { MessageBoxW(h, w(text).as_ptr(), w("GamingDesktop Explorer").as_ptr(), MB_ICONWARNING) };
 }
 
 /// What to say when `path` did not open; `why`: Windows' own words, if there are any.
@@ -211,7 +211,7 @@ pub(super) unsafe fn activate(h: HWND, p: PathBuf, is_dir: bool) {
     else if is_dir { go(h, p) }
     else if sh::is_portable(&p) { let _ = sh::open_portable(h, &p); } // a file on a phone: the shell copies it out and opens it
     else if zip == Some(ZipOpen::Viewer) { load(h, p) } // a zip opens like a folder (on the desktop: in its own window, above, #738); "Extract here" is in its menu
-    else if let Some(exe) = tool("photoview").filter(|_| is_pic(&p)) { let _ = std::process::Command::new(exe).arg(&p).spawn(); }
+    else if let Some(exe) = tool("gd-photoview").filter(|_| is_pic(&p)) { let _ = std::process::Command::new(exe).arg(&p).spawn(); }
     else { shell_open(h, p); }
 }
 

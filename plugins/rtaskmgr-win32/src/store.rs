@@ -83,7 +83,7 @@ impl Default for Settings {
 
 pub fn dir() -> PathBuf {
     let base = std::env::var_os("APPDATA").map(PathBuf::from).unwrap_or_else(std::env::temp_dir);
-    base.join("rtaskmgr")
+    base.join("gd-rtaskmgr")
 }
 
 pub fn render(s: &Settings) -> String {
@@ -252,7 +252,7 @@ mod tests {
     #[test]
     fn saving_replaces_the_file_and_never_empties_it() {
         use std::io::Read;
-        let dir = std::env::temp_dir().join(format!("rtaskmgr-store-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("gd-rtaskmgr-store-{}", std::process::id()));
         let f = dir.join("settings.ini");
         replace(&f, "view=1\n").unwrap(); // makes the folder too
         let mut before = fs::File::open(&f).unwrap();

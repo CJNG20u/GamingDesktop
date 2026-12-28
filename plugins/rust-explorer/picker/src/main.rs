@@ -77,7 +77,7 @@ struct Dialog {
 unsafe fn identify(h:HWND, initial:bool) -> Option<Dialog> {
     if !class(h,"#32770") || (initial && IsWindowVisible(h)==0) || IsWindowEnabled(h)==0 { return None; }
     let owner=GetWindow(h,GW_OWNER);
-    if !owner.is_null() && !GetPropW(owner,w!("WinRust.DirectPicker")).is_null() { return None; }
+    if !owner.is_null() && !GetPropW(owner,w!("GamingDesktop.DirectPicker")).is_null() { return None; }
     let ok=GetDlgItem(h,IDOK);
     let combo=GetDlgItem(h,0x47c);
     let types=GetDlgItem(h,0x470);
@@ -103,7 +103,7 @@ unsafe fn identify(h:HWND, initial:bool) -> Option<Dialog> {
 }
 
 // The property belongs to this window instance and disappears if the HWND is reused.
-const MARK: windows_sys::core::PCWSTR = w!("WinRust.HiddenOpen");
+const MARK: windows_sys::core::PCWSTR = w!("GamingDesktop.HiddenOpen");
 
 unsafe fn restore(h:HWND, token:HANDLE) {
     if GetPropW(h,MARK)!=token { return; }
@@ -223,7 +223,7 @@ fn main() {
     unsafe {
         // A second invocation with --stop signals this desktop companion. No
         // changes to application registrations, DLL loading or shell settings.
-        let stop=CreateEventW(null(),1,0,w!("Local\\WinRust.OpenPicker.Stop"));
+        let stop=CreateEventW(null(),1,0,w!("Local\\GamingDesktop.OpenPicker.Stop"));
         if stop.is_null() { return; }
         let running=GetLastError()==ERROR_ALREADY_EXISTS;
         if command.as_deref()==Some("--stop") {
@@ -340,7 +340,7 @@ mod tests {
     fn restore_only_the_marked_window() {
         use windows_sys::Win32::System::StationsAndDesktops::*;
         unsafe {
-            let name:Vec<u16>=format!("WinRustRecovery{}\0",std::process::id()).encode_utf16().collect();
+            let name:Vec<u16>=format!("GamingDesktopRecovery{}\0",std::process::id()).encode_utf16().collect();
             let desktop=CreateDesktopW(name.as_ptr(),null(),null(),0,GENERIC_ALL,null());
             assert!(!desktop.is_null());
             let saved=GetThreadDesktop(GetCurrentThreadId());

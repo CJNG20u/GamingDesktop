@@ -32,7 +32,7 @@ mod tests {
     use std::path::PathBuf;
 
     fn dir(n: &str) -> PathBuf {
-        let d = std::env::temp_dir().join(format!("winrust-put-{n}-{}", std::process::id()));
+        let d = std::env::temp_dir().join(format!("gamingdesktop-put-{n}-{}", std::process::id()));
         let _ = fs::remove_dir_all(&d);
         fs::create_dir_all(&d).unwrap();
         d
@@ -52,7 +52,7 @@ mod tests {
     #[test]
     fn a_missing_source_is_named_not_the_installed_copy() {
         let d = dir("gone");
-        let (src, dst) = (d.join("plugin-launcher-tmp-1").join("rust-explorer.exe"), d.join("rust-explorer.exe"));
+        let (src, dst) = (d.join("gd-plugin-launcher-tmp-1").join("gd-rust-explorer.exe"), d.join("gd-rust-explorer.exe"));
         fs::write(&dst, b"old").unwrap();
         let e = put(&src, &dst).unwrap_err();
         assert!(e.starts_with(&src.display().to_string()), "{e}");

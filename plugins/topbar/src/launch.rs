@@ -5,19 +5,19 @@ use super::*;
 
 /// The junk remover (purge, installed on request): lists what it would delete and asks for YES in its own elevated console.
 pub(crate) fn purge_installed() -> bool {
-    std::env::var_os("ProgramFiles").is_some_and(|pf| PathBuf::from(pf).join(r"purge\purge.exe").is_file())
+    std::env::var_os("ProgramFiles").is_some_and(|pf| PathBuf::from(pf).join(r"gd-purge\gd-purge.exe").is_file())
 }
 
 pub(super) unsafe fn open_purge() {
     if let Some(pf) = std::env::var_os("ProgramFiles") {
-        let exe = PathBuf::from(pf).join(r"purge\purge.exe");
+        let exe = PathBuf::from(pf).join(r"gd-purge\gd-purge.exe");
         ShellExecuteW(null_mut(), wide("runas").as_ptr(), wide(&exe.to_string_lossy()).as_ptr(), wide("--ask").as_ptr(), null(), SW_SHOWNORMAL);
     }
 }
 
 pub(super) unsafe fn open_cleaner() {
     let Some(pf) = std::env::var_os("ProgramFiles") else { return };
-    let exe = PathBuf::from(pf).join(r"rtaskmgr\rs-du.exe");
+    let exe = PathBuf::from(pf).join(r"gd-rtaskmgr\gd-rs-du.exe");
     if exe.is_file() {
         ShellExecuteW(null_mut(), wide("runas").as_ptr(), wide(&exe.to_string_lossy()).as_ptr(), wide("C: --clean --ask").as_ptr(), null(), SW_SHOWNORMAL);
     }
@@ -111,11 +111,11 @@ pub(super) unsafe fn start_menu(cx: i32) {
 }
 
 pub(crate) fn winrust_settings() -> Option<PathBuf> {
-    std::env::var_os("ProgramFiles").map(|p| PathBuf::from(p).join(r"rust-settings\rust-settings.exe")).filter(|p| p.is_file())
+    std::env::var_os("ProgramFiles").map(|p| PathBuf::from(p).join(r"gd-rust-settings\gd-rust-settings.exe")).filter(|p| p.is_file())
 }
 /// Redirects "Bar settings" to WinRust Settings' Topbar page when installed; falls back to the built-in window.
 pub(crate) unsafe fn open_bar_settings() {
-    if !winrust_settings().is_some_and(|exe| winrust_common::launch::executable_args(&exe, &["topbar"])) {
+    if !winrust_settings().is_some_and(|exe| winrust_common::launch::executable_args(&exe, &["gd-topbar"])) {
         bar_settings();
     }
 }
@@ -143,7 +143,7 @@ pub(crate) fn files_shortcut_replacement(replacement: Option<PathBuf>, has_custo
 pub(crate) unsafe fn open_files_shortcut() {
     let custom = std::env::var_os("APPDATA")
         .filter(|v| !v.is_empty())
-        .map(|a| PathBuf::from(a).join(r"rust-explorer\start-dir.txt"))
+        .map(|a| PathBuf::from(a).join(r"gd-rust-explorer\start-dir.txt"))
         .is_some_and(|p| has_custom_start_dir(&p));
     if let Some(rx) = files_shortcut_replacement(i18n::replacement_file_manager(), custom) {
         open_file_manager(&rx, false);
@@ -183,7 +183,7 @@ mod tests {
 
     #[test]
     fn custom_start_dir_detection_ignores_missing_and_blank_files() {
-        let dir = std::env::temp_dir().join(format!("topbar-start-dir-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("gd-topbar-start-dir-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&dir);
         std::fs::create_dir_all(&dir).unwrap();
         let file = dir.join("start-dir.txt");
@@ -199,7 +199,7 @@ mod tests {
         std::fs::write(&file, winrust_common::THIS_PC).unwrap();
         assert!(has_custom_start_dir(&file));
 
-        let rx = PathBuf::from(r"C:\Program Files\rust-explorer\rust-explorer.exe");
+        let rx = PathBuf::from(r"C:\Program Files\gd-rust-explorer\gd-rust-explorer.exe");
         assert_eq!(files_shortcut_replacement(Some(rx.clone()), true), Some(rx.clone()));
         assert_eq!(files_shortcut_replacement(Some(rx), false), None);
         assert_eq!(files_shortcut_replacement(None, true), None);

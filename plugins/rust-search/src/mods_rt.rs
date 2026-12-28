@@ -271,7 +271,7 @@ mod tests {
     #[test]
     fn search_rows_enforces_may_open_for() {
         use crate::script;
-        let dir = std::env::temp_dir().join(format!("winrust-search-rows-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("gamingdesktop-search-rows-{}", std::process::id()));
         let mk = |name: &str, src: &str| {
             let ctx = script::Ctx { name: name.into(), dir: dir.clone() };
             Some(std::sync::Arc::new(script::load(src, std::sync::Arc::new(script::NullHost), ctx).unwrap()))

@@ -308,7 +308,7 @@ mod tests {
 
     #[test]
     fn walk_dir_reads_names_parents_and_logical_sizes() {
-        let d = std::env::temp_dir().join(format!("winrust-mft-tree-{}", std::process::id()));
+        let d = std::env::temp_dir().join(format!("gamingdesktop-mft-tree-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&d);
         std::fs::create_dir_all(d.join("a/b")).unwrap();
         std::fs::write(d.join("a/f.bin"), [0u8; 10]).unwrap();
@@ -347,7 +347,7 @@ mod tests {
 
     #[test]
     fn walk_dir_on_an_empty_folder_returns_only_the_root() {
-        let d = std::env::temp_dir().join(format!("winrust-mft-tree-empty-{}", std::process::id()));
+        let d = std::env::temp_dir().join(format!("gamingdesktop-mft-tree-empty-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&d);
         std::fs::create_dir_all(&d).unwrap();
         let mut root: Vec<u16> = "\\\\?\\".encode_utf16().collect();
@@ -361,7 +361,7 @@ mod tests {
 
     #[test]
     fn walk_dir_accepts_a_root_without_trailing_slash_and_a_minimum_buffer() {
-        let d = std::env::temp_dir().join(format!("winrust-mft-tree-min-{}", std::process::id()));
+        let d = std::env::temp_dir().join(format!("gamingdesktop-mft-tree-min-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&d);
         std::fs::create_dir_all(&d).unwrap();
         std::fs::write(d.join("a.bin"), [4u8; 17]).unwrap();
@@ -379,7 +379,7 @@ mod tests {
 
     #[test]
     fn walk_dir_rejects_a_file_as_root() {
-        let f = std::env::temp_dir().join(format!("winrust-mft-tree-file-{}", std::process::id()));
+        let f = std::env::temp_dir().join(format!("gamingdesktop-mft-tree-file-{}", std::process::id()));
         let _ = std::fs::remove_file(&f);
         std::fs::write(&f, b"not a directory").unwrap();
         let mut root: Vec<u16> = "\\\\?\\".encode_utf16().collect();
@@ -393,7 +393,7 @@ mod tests {
 
     #[test]
     fn walk_dir_parallel_matches_sequential() {
-        let d = std::env::temp_dir().join(format!("winrust-mft-tree-par-{}", std::process::id()));
+        let d = std::env::temp_dir().join(format!("gamingdesktop-mft-tree-par-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&d);
         for n in 0..8 {
             std::fs::create_dir_all(d.join(format!("a{n}/b/c"))).unwrap();
@@ -519,7 +519,7 @@ mod tests {
 
     #[test]
     fn walk_dir_reads_long_paths_and_fills_multiple_buffers() {
-        let d = std::env::temp_dir().join(format!("winrust-mft-tree-long-{}", std::process::id()));
+        let d = std::env::temp_dir().join(format!("gamingdesktop-mft-tree-long-{}", std::process::id()));
         let vroot = std::path::PathBuf::from(format!("\\\\?\\{}", d.display()));
         let _ = std::fs::remove_dir_all(&vroot);
         let mut deep = vroot.join("deep");
@@ -553,7 +553,7 @@ mod tests {
 
     #[test]
     fn walk_dir_does_not_follow_junctions() {
-        let d = std::env::temp_dir().join(format!("winrust-mft-tree-junction-{}", std::process::id()));
+        let d = std::env::temp_dir().join(format!("gamingdesktop-mft-tree-junction-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&d);
         let target = d.join("target");
         std::fs::create_dir_all(target.join("sub")).unwrap();
@@ -584,7 +584,7 @@ mod tests {
             println!("set WINRUST_REFS_CHECK_DIR to a folder on a ReFS volume");
             return;
         };
-        let dir = std::path::PathBuf::from(base).join(format!("winrust-refs-check-{}", std::process::id()));
+        let dir = std::path::PathBuf::from(base).join(format!("gamingdesktop-refs-check-{}", std::process::id()));
         let vroot = std::path::PathBuf::from(format!("\\\\?\\{}", dir.display()));
         let _ = std::fs::remove_dir_all(&vroot);
         std::fs::create_dir_all(&vroot).unwrap();

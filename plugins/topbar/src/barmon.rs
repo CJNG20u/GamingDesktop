@@ -8,7 +8,7 @@ thread_local! {
 }
 
 pub(crate) fn file() -> PathBuf {
-    appdata_file("topbar-bar-monitor.txt")
+    appdata_file("gd-topbar-bar-monitor.txt")
 }
 
 /// The display name stored for the main bar; None means the primary monitor.

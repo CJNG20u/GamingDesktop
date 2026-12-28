@@ -48,14 +48,14 @@ impl WtTool {
     /// Shortcut `(ru, en)` names matching `WT_LINKS` and `common/src/tables.rs`.
     pub const fn ru_en(self) -> (&'static str, &'static str) {
         match self {
-            Self::Notepad => ("Блокнот WinRust", "WinRust Notepad"),
-            Self::Calc => ("Калькулятор WinRust", "WinRust Calculator"),
-            Self::Regedit => ("Редактор реестра WinRust", "WinRust Registry Editor"),
-            Self::Events => ("Просмотр событий WinRust", "WinRust Event Viewer"),
-            Self::Devices => ("Диспетчер устройств WinRust", "WinRust Device Manager"),
-            Self::Disks => ("Управление дисками WinRust", "WinRust Disk Management"),
-            Self::Player => ("Плеер WinRust", "WinRust Player"),
-            Self::Notify => ("Уведомления WinRust", "WinRust Notifications"),
+            Self::Notepad => ("Блокнот GamingDesktop", "GamingDesktop Notepad"),
+            Self::Calc => ("Калькулятор GamingDesktop", "GamingDesktop Calculator"),
+            Self::Regedit => ("Редактор реестра GamingDesktop", "GamingDesktop Registry Editor"),
+            Self::Events => ("Просмотр событий GamingDesktop", "GamingDesktop Event Viewer"),
+            Self::Devices => ("Диспетчер устройств GamingDesktop", "GamingDesktop Device Manager"),
+            Self::Disks => ("Управление дисками GamingDesktop", "GamingDesktop Disk Management"),
+            Self::Player => ("Плеер GamingDesktop", "GamingDesktop Player"),
+            Self::Notify => ("Уведомления GamingDesktop", "GamingDesktop Notifications"),
         }
     }
 
@@ -102,7 +102,7 @@ impl WtTool {
 }
 
 fn strip_brand(name: &str) -> &str {
-    name.strip_prefix("WinRust ").or_else(|| name.strip_suffix(" WinRust")).unwrap_or(name)
+    name.strip_prefix("GamingDesktop ").or_else(|| name.strip_suffix(" GamingDesktop")).unwrap_or(name)
 }
 
 /// Bitmask of enabled apps inside `wintools`. Default is all 8 enabled.
@@ -338,7 +338,7 @@ mod tests {
 
     #[test]
     fn missing_file_defaults_to_all_and_save_round_trips() {
-        let dir = std::env::temp_dir().join(format!("winrust-wt-sel-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("gamingdesktop-wt-sel-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&dir);
         let path = dir.join(SELECTION_FILE);
 
@@ -358,7 +358,7 @@ mod tests {
             for tool in WtTool::ALL {
                 let label = tool.label_in(lang);
                 assert!(!label.is_empty(), "{tool:?} empty in {lang:?}");
-                assert!(!label.contains("WinRust"), "{tool:?} still has brand in {lang:?}: {label}");
+                assert!(!label.contains("GamingDesktop"), "{tool:?} still has brand in {lang:?}: {label}");
             }
             lang = lang.next();
             if lang == Lang::En { break; }

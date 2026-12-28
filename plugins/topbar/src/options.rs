@@ -198,7 +198,7 @@ pub(super) fn last_used(name: &str) -> u64 {
     RECENT
         .lock()
         .unwrap()
-        .get_or_insert_with(|| std::fs::read_to_string(appdata_file("topbar-recent.txt")).unwrap_or_default().lines().filter_map(|l| l.rsplit_once('\t')).filter_map(|(k, n)| Some((k.to_string(), n.parse().ok()?))).collect())
+        .get_or_insert_with(|| std::fs::read_to_string(appdata_file("gd-topbar-recent.txt")).unwrap_or_default().lines().filter_map(|l| l.rsplit_once('\t')).filter_map(|(k, n)| Some((k.to_string(), n.parse().ok()?))).collect())
         .get(name)
         .copied()
         .unwrap_or(0)
@@ -221,7 +221,7 @@ pub(super) fn stamp(name: &str) {
         all.truncate(200);
         m.extend(all);
     }
-    let _ = std::fs::write(appdata_file("topbar-recent.txt"), m.iter().map(|(k, n)| format!("{k}\t{n}\n")).collect::<String>());
+    let _ = std::fs::write(appdata_file("gd-topbar-recent.txt"), m.iter().map(|(k, n)| format!("{k}\t{n}\n")).collect::<String>());
     RECENT_GEN.fetch_add(1, Relaxed);
 }
 

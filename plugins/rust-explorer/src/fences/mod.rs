@@ -27,7 +27,7 @@ const MAX_SHEETS: usize = 32; // a sane cap per fence, like the pins'
 const FILE: &str = "fences.txt";
 const WM_RENAME_TAB: u32 = crate::wm::WM_FENCE_RENAME; // the menu's "Rename this sheet": open the inline name box
 const WM_EDIT_KILL: u32 = crate::wm::WM_FENCE_EDIT_KILL; // the name box lost the focus: commit on the next message-loop turn
-const PROP_OLD_PROC: &str = "WinRustFenceEditOldProc";
+const PROP_OLD_PROC: &str = "GamingDesktopFenceEditOldProc";
 // the inline sheet-name box: the EDIT popup and the window procedure it replaced (the window procedure of the control)
 static TAB_EDIT: Mutex<(isize, isize, isize)> = Mutex::new((0, 0, 0)); // (edit hwnd, old wndproc, fence index)
 thread_local! { static EDIT_BRUSH: std::cell::Cell<HBRUSH> = const { std::cell::Cell::new(ptr::null_mut()) }; } // the name box's background, deleted with the box
@@ -118,7 +118,7 @@ pub(super) fn start_hang_watchdog(chrome: isize) {
             if dumped >= 3 { continue; } // three dumps per instance are plenty
             dumped += 1;
             let Some(dir) = env::var_os("APPDATA") else { continue };
-            let path = PathBuf::from(dir).join(format!(r"WinRust\selfhang-{}.dmp", dumped));
+            let path = PathBuf::from(dir).join(format!(r"GamingDesktop\selfhang-{}.dmp", dumped));
             use windows::Win32::Storage::FileSystem::{CreateFileW, FILE_FLAG_WRITE_THROUGH};
             let hfile = CreateFileW(windows::core::PCWSTR(w(&path.to_string_lossy()).as_ptr()), 0x40000000, windows::Win32::Storage::FileSystem::FILE_SHARE_READ, None, windows::Win32::Storage::FileSystem::CREATE_ALWAYS, FILE_FLAG_WRITE_THROUGH, None);
             match hfile {
@@ -142,7 +142,7 @@ pub(crate) fn trace(msg: &str) {
     let ms = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map(|d| d.as_millis()).unwrap_or(0);
     let line = format!("{ms} {msg}\n");
     if let Some(dir) = env::var_os("APPDATA") {
-        if let Ok(mut f) = std::fs::OpenOptions::new().create(true).append(true).open(PathBuf::from(dir).join(r"WinRust\fence-trace.log")) {
+        if let Ok(mut f) = std::fs::OpenOptions::new().create(true).append(true).open(PathBuf::from(dir).join(r"GamingDesktop\fence-trace.log")) {
             use std::io::Write as _;
             let _ = f.write_all(line.as_bytes());
         }

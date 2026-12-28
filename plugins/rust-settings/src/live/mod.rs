@@ -19,7 +19,7 @@ pub use remove::remove;
 pub(crate) use remove::{in_own, remove_hit};
 
 pub(super) use winrust_common::startup::RUN_KEY as RUN;
-pub(super) const RUN_NAME: &str = "WinRustWallpaper";
+pub(super) const RUN_NAME: &str = "GamingDesktopWallpaper";
 const VOLUMES: [u32; 5] = [0, 25, 50, 75, 100];
 const SPEEDS: [u32; 6] = [50, 75, 100, 125, 150, 200];
 /// What Media Foundation plays without extra codecs.
@@ -53,7 +53,7 @@ fn known_videos() -> Option<PathBuf> {
         let p = SHGetKnownFolderPath(&FOLDERID_Videos, KF_FLAG_DEFAULT, None).ok()?;
         let dir = p.to_string().ok().map(PathBuf::from);
         windows::Win32::System::Com::CoTaskMemFree(Some(p.0 as _));
-        Some(dir?.join("WinRust Wallpapers"))
+        Some(dir?.join("GamingDesktop Wallpapers"))
     }
 }
 
@@ -193,9 +193,9 @@ pub fn play(video: Option<&str>) -> Result<(), String> {
         engine_play(&exe, video);
         return Ok(());
     }
-    let exe = std::env::current_exe().map_err(|e| e.to_string())?.with_file_name("rs-wallpaper.exe");
+    let exe = std::env::current_exe().map_err(|e| e.to_string())?.with_file_name("gd-rs-wallpaper.exe");
     if video.is_some() && !exe.is_file() {
-        return Err(t!("Нет rs-wallpaper.exe: переустановите «Параметры» через WinRust", "rs-wallpaper.exe is missing: reinstall Settings with WinRust", ar: "الملف rs-wallpaper.exe مفقود: أعد تثبيت الإعدادات مع WinRust", ja: "rs-wallpaper.exe がありません。WinRust で設定を再インストールしてください", pt: "Falta rs-wallpaper.exe: reinstale as Configurações pelo WinRust", zh: "缺少 rs-wallpaper.exe：请用 WinRust 重新安装“设置”", es: "Falta rs-wallpaper.exe: reinstala Configuración con WinRust", de: "rs-wallpaper.exe fehlt: Einstellungen mit WinRust neu installieren", fr: "rs-wallpaper.exe est absent : réinstallez Paramètres avec WinRust", tr: "rs-wallpaper.exe yok: Ayarlar’ı WinRust ile yeniden kurun", tw: "缺少 rs-wallpaper.exe：請用 WinRust 重新安裝「設定」", ko: "rs-wallpaper.exe가 없습니다. WinRust로 설정을 다시 설치하세요", uk: "Немає rs-wallpaper.exe: перевстановіть «Параметри» через WinRust").into());
+        return Err(t!("Нет gd-rs-wallpaper.exe: переустановите «Параметры» через GamingDesktop", "gd-rs-wallpaper.exe is missing: reinstall Settings with GamingDesktop", ar: "الملف gd-rs-wallpaper.exe مفقود: أعد تثبيت الإعدادات مع GamingDesktop", ja: "gd-rs-wallpaper.exe がありません。GamingDesktop で設定を再インストールしてください", pt: "Falta gd-rs-wallpaper.exe: reinstale as Configurações pelo GamingDesktop", zh: "缺少 gd-rs-wallpaper.exe：请用 GamingDesktop 重新安装“设置”", es: "Falta gd-rs-wallpaper.exe: reinstala Configuración con GamingDesktop", de: "gd-rs-wallpaper.exe fehlt: Einstellungen mit GamingDesktop neu installieren", fr: "gd-rs-wallpaper.exe est absent : réinstallez Paramètres avec GamingDesktop", tr: "gd-rs-wallpaper.exe yok: Ayarlar’ı GamingDesktop ile yeniden kurun", tw: "缺少 gd-rs-wallpaper.exe：請用 GamingDesktop 重新安裝「設定」", ko: "gd-rs-wallpaper.exe가 없습니다. GamingDesktop로 설정을 다시 설치하세요", uk: "Немає gd-rs-wallpaper.exe: перевстановіть «Параметри» через GamingDesktop").into());
     }
     let mut live = Live::load();
     live.set_video(screen().as_deref(), video.unwrap_or_default());
@@ -299,7 +299,7 @@ pub(super) fn rows() -> Vec<Row> {
 mod tests {
     #[test]
     fn remove_in_deletes_only_direct_videos_and_clears_active_entries() {
-        let base = std::env::temp_dir().join(format!("winrust-live-rm-{}", std::process::id()));
+        let base = std::env::temp_dir().join(format!("gamingdesktop-live-rm-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&base);
         let (own, outside, nested) = (base.join("own"), base.join("outside"), base.join("own").join("sub"));
         std::fs::create_dir_all(&nested).unwrap();
@@ -361,7 +361,7 @@ mod tests {
 
     #[test]
     fn own_videos_are_kept_once_and_listed_by_name() {
-        let base = std::env::temp_dir().join(format!("winrust-own-{}", std::process::id()));
+        let base = std::env::temp_dir().join(format!("gamingdesktop-own-{}", std::process::id()));
         let (from, to) = (base.join("from"), base.join("to"));
         std::fs::create_dir_all(&from).unwrap();
         std::fs::write(from.join("Rain.MP4"), b"a").unwrap();
@@ -376,7 +376,7 @@ mod tests {
 
     #[test]
     fn same_file_compares_by_path_length_and_streaming_chunks() {
-        let base = std::env::temp_dir().join(format!("winrust-same-file-{}", std::process::id()));
+        let base = std::env::temp_dir().join(format!("gamingdesktop-same-file-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&base);
         let (from, to) = (base.join("from"), base.join("to"));
         std::fs::create_dir_all(&from).unwrap();
@@ -445,7 +445,7 @@ mod tests {
 
     #[test]
     fn every_kind_of_project_is_listed_with_a_preview_inside_its_folder() {
-        let dir = std::env::temp_dir().join(format!("winrust-we-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("gamingdesktop-we-{}", std::process::id()));
         std::fs::create_dir_all(&dir).unwrap();
         std::fs::write(dir.join("p.jpg"), b"x").unwrap();
         let project = |t: &str, preview: &str, title: &str| std::fs::write(dir.join("project.json"), format!(r#"{{"general":{{"properties":{{"type":"color"}}}},"type":"{t}","file":"scene.json","preview":"{preview}","title":"{title}"}}"#)).unwrap();
@@ -457,7 +457,7 @@ mod tests {
         }
         project("scene", "..\\\\p.jpg", ""); // a preview outside the folder is not used; no title: the folder's name
         let p = super::engine::project(&dir).unwrap();
-        assert!(p.preview.is_none() && p.title.starts_with("winrust-we-"));
+        assert!(p.preview.is_none() && p.title.starts_with("gamingdesktop-we-"));
         project("", "p.jpg", "T"); // a preset, not a wallpaper
         assert!(super::engine::project(&dir).is_none());
         let _ = std::fs::remove_dir_all(dir);
@@ -481,9 +481,9 @@ mod tests {
         assert!(super::same(item, "D:/SteamLibrary/steamapps/workshop/content/431960/2722810197/project.json"));
         assert!(super::same(item, "d:/steamlibrary/steamapps/workshop/content/431960/2722810197/scene.pkg"));
         assert!(!super::same(item, "D:/SteamLibrary/steamapps/workshop/content/431960/27228101970/scene.pkg"));
-        assert!(super::same(r"C:\Users\a\Videos\WinRust Wallpapers\Rain.mp4", "C:/Users/a/Videos/WinRust Wallpapers/Rain.mp4"));
-        assert!(super::same(r"\\?\C:\Users\a\Videos\WinRust Wallpapers\Rain.mp4", "C:/Users/a/Videos/WinRust Wallpapers/Rain.mp4"));
+        assert!(super::same(r"C:\Users\a\Videos\GamingDesktop Wallpapers\Rain.mp4", "C:/Users/a/Videos/GamingDesktop Wallpapers/Rain.mp4"));
+        assert!(super::same(r"\\?\C:\Users\a\Videos\GamingDesktop Wallpapers\Rain.mp4", "C:/Users/a/Videos/GamingDesktop Wallpapers/Rain.mp4"));
         assert!(super::same(r"\\?\UNC\server\share\Rain.mp4", "//server/share/Rain.mp4"));
-        assert!(!super::same(r"C:\Users\a\Videos\WinRust Wallpapers\Rain.mp4", "C:/Users/a/Videos/WinRust Wallpapers/Rain (2).mp4"));
+        assert!(!super::same(r"C:\Users\a\Videos\GamingDesktop Wallpapers\Rain.mp4", "C:/Users/a/Videos/GamingDesktop Wallpapers/Rain (2).mp4"));
     }
 }

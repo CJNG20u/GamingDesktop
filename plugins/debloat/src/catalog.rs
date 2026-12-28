@@ -83,12 +83,12 @@ pub(crate) const UPD_TASKS: &[&str] = &[
     r"\ZoomUpdateTask",
 ];
 
-pub(crate) const WINGET_TASK: &str = r"\WinRust\Update apps";
+pub(crate) const WINGET_TASK: &str = r"\GamingDesktop\Update apps";
 
 pub(crate) const DEF_PROCS: &[&str] = &["cargo.exe", "rustc.exe"];
 
-pub(crate) const HOSTS_BEGIN: &str = "# >>> WinRust DNS block >>>";
-pub(crate) const HOSTS_END: &str = "# <<< WinRust DNS block <<<";
+pub(crate) const HOSTS_BEGIN: &str = "# >>> GamingDesktop DNS block >>>";
+pub(crate) const HOSTS_END: &str = "# <<< GamingDesktop DNS block <<<";
 
 /// Ad and tracker hosts. No Microsoft domains: Defender reports hosts entries for them as SettingsModifier:Win32/HostsFileHijack.
 pub(crate) const BLOCK: &[&str] = &[

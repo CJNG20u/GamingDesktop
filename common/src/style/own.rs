@@ -37,7 +37,7 @@ impl OwnStyle {
 
 /// %APPDATA%\WinRust\tools-style.txt: the look of Notepad and the other wintools, picked in rust-settings (#2698).
 fn tools_file() -> Option<PathBuf> {
-    std::env::var_os("APPDATA").filter(|a| !a.is_empty()).map(|a| PathBuf::from(a).join(r"WinRust\tools-style.txt"))
+    std::env::var_os("APPDATA").filter(|a| !a.is_empty()).map(|a| PathBuf::from(a).join(r"GamingDesktop\tools-style.txt"))
 }
 
 /// The saved look of the tools, the shared one until the user picks another.

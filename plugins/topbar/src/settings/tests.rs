@@ -211,7 +211,7 @@ fn system_icon_choices_are_in_persisted_order() {
     let row = page.iter().find(|r| r.label == "Системные значки").unwrap();
     let Kind::Choice(values, _) = &row.kind else { panic!("expected system icon themes") };
     assert_eq!(values, &["Classic", "Lucide", "Fluent", "Rounded", "ItsHover", "Compact"]);
-    assert_eq!(crate::OPTS[Opt::SystemIcons as usize].1, "topbar-system-icons.txt");
+    assert_eq!(crate::OPTS[Opt::SystemIcons as usize].1, "gd-topbar-system-icons.txt");
 }
 
 #[test]
@@ -223,7 +223,7 @@ fn start_power_visibility_toggles_appear_in_buttons_section() {
         let row = page.iter().find(|r| r.label == label && matches!(r.kind, Kind::Toggle(_)));
         assert!(row.is_some(), "missing Start power toggle for id {id} ({label})");
     }
-    assert_eq!(crate::OPTS[Opt::HideStartPower as usize].1, "topbar-hide-start-power.txt");
+    assert_eq!(crate::OPTS[Opt::HideStartPower as usize].1, "gd-topbar-hide-start-power.txt");
 }
 
 #[test]
@@ -232,12 +232,12 @@ fn hide_slide_row_offers_normal_fast_and_off() {
     assert_eq!(row.label, "Анимация выдвижения");
     let Kind::Choice(values, _) = &row.kind else { panic!("expected slide speed choices") };
     assert_eq!(values, &["Обычная", "Быстрая", "Выкл."]);
-    assert_eq!(crate::OPTS[Opt::HideSlide as usize].1, "topbar-hide-slide.txt");
+    assert_eq!(crate::OPTS[Opt::HideSlide as usize].1, "gd-topbar-hide-slide.txt");
 }
 
 #[test]
 fn start_logo_option_and_choices_stay_consistent() {
-    assert_eq!(crate::OPTS[Opt::StartLogo as usize].1, "topbar-start-icon.txt");
+    assert_eq!(crate::OPTS[Opt::StartLogo as usize].1, "gd-topbar-start-icon.txt");
     let page = unsafe { rows(2) };
     let row = page.iter().find(|r| r.label == "Логотип кнопки «Пуск»").expect("start logo picker");
     let Kind::Choice(values, selected) = &row.kind else { panic!("expected start logo choices") };
@@ -247,10 +247,10 @@ fn start_logo_option_and_choices_stay_consistent() {
 
 #[test]
 fn classic_flyout_and_calendar_options_have_stable_filenames_and_settings_rows() {
-    assert_eq!(crate::OPTS[Opt::ClassicFlyouts as usize].1, "topbar-classic-flyouts.txt");
-    assert_eq!(crate::OPTS[Opt::CalClock as usize].1, "topbar-cal-clock.txt");
-    assert_eq!(crate::OPTS[Opt::CalNoReminders as usize].1, "topbar-cal-no-reminders.txt");
-    assert_eq!(crate::OPTS[Opt::CalNoNotifs as usize].1, "topbar-cal-no-notifs.txt");
+    assert_eq!(crate::OPTS[Opt::ClassicFlyouts as usize].1, "gd-topbar-classic-flyouts.txt");
+    assert_eq!(crate::OPTS[Opt::CalClock as usize].1, "gd-topbar-cal-clock.txt");
+    assert_eq!(crate::OPTS[Opt::CalNoReminders as usize].1, "gd-topbar-cal-no-reminders.txt");
+    assert_eq!(crate::OPTS[Opt::CalNoNotifs as usize].1, "gd-topbar-cal-no-notifs.txt");
     let tray_page = unsafe { rows(3) };
     assert!(tray_page.iter().any(|r| r.label == "Отдельные всплывающие панели звука и сети (Windows 10)" && matches!(r.kind, Kind::Toggle(_))));
     let clock_page = unsafe { rows(10) };

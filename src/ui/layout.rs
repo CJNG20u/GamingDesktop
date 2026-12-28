@@ -12,14 +12,14 @@ const _: () = assert!(SAY_T < BAR_T && BAR_T < DESK_H);
 /// A component's window on the desktop: left, top, right, bottom. None = the taskbar (topbar), or a component nobody placed.
 pub(crate) fn place(name: &str) -> Option<[f32; 4]> {
     let (l, t, w, h) = match name {
-        "rust-settings" => (20.0, 20.0, 190.0, 130.0),
-        "rust-shortcuts" => (20.0, 164.0, 190.0, 126.0),
+        "gd-rust-settings" => (20.0, 20.0, 190.0, 130.0),
+        "gd-rust-shortcuts" => (20.0, 164.0, 190.0, 126.0),
         "wintools" => (20.0, 304.0, 190.0, 140.0),
-        "rust-explorer" => (226.0, 20.0, 262.0, 190.0),
-        "rust-explorer-app" => (226.0, 224.0, 172.0, 140.0),
+        "gd-rust-explorer" => (226.0, 20.0, 262.0, 190.0),
+        "gd-rust-explorer-app" => (226.0, 224.0, 172.0, 140.0),
         "rust-search" => (414.0, 224.0, 200.0, 156.0),
-        "rtaskmgr-win32" => (504.0, 20.0, 210.0, 190.0),
-        "photoview" => (730.0, 20.0, 230.0, 160.0),
+        "gd-rtaskmgr-win32" => (504.0, 20.0, 210.0, 190.0),
+        "gd-photoview" => (730.0, 20.0, 230.0, 160.0),
         "wiztree" => (630.0, 224.0, 180.0, 156.0),
         "debloat" => (826.0, 194.0, 134.0, 122.0),
         "purge" => (826.0, 330.0, 134.0, 118.0),
@@ -36,17 +36,17 @@ mod tests {
     fn plugin_names() -> Vec<&'static str> {
         let table = include_str!("../main.rs").split_once("const PLUGINS").unwrap().1;
         let names: Vec<&str> = table.lines().filter_map(|l| l.trim().strip_prefix("name: ")).map(|n| match n.split(',').next().unwrap() {
-            "RUST_EXPLORER" => "rust-explorer",
+            "RUST_EXPLORER" => "gd-rust-explorer",
             quoted => quoted.trim_matches('"'),
         }).collect();
-        assert!(names.contains(&"topbar") && names.len() >= 12, "the PLUGINS table was not read: {names:?}");
+        assert!(names.contains(&"gd-topbar") && names.len() >= 12, "the PLUGINS table was not read: {names:?}");
         names
     }
 
     #[test]
     fn every_component_has_a_window() {
         for n in plugin_names() {
-            assert!(n == "topbar" || place(n).is_some(), "{n} has no place on the installer's desktop: the window could not install it");
+            assert!(n == "gd-topbar" || place(n).is_some(), "{n} has no place on the installer's desktop: the window could not install it");
         }
     }
 

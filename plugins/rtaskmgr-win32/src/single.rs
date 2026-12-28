@@ -24,11 +24,11 @@ use winapi::{
 };
 
 /// Мьютекс в пространстве имён сеанса: у каждого пользователя свой диспетчер задач, и это правильно.
-const MUTEX: &str = "Local\\RTaskMgr-SingleInstance";
+const MUTEX: &str = "Local\\GdTaskMgr-SingleInstance";
 /// Сообщение «покажи окно»: его посылает второй запуск первому.
-const ACTIVATE: &str = "RTaskMgr-Activate-Window";
+const ACTIVATE: &str = "GdTaskMgr-Activate-Window";
 /// Свойство главного окна — метка, по которой второй запуск находит окно первого, не трогая его процесс.
-const MARK: &str = "RTaskMgr-Main-Window";
+const MARK: &str = "GdTaskMgr-Main-Window";
 
 /// Дескриптор мьютекса живёт до конца процесса — систему сама закроет его при выходе.
 static HELD: AtomicIsize = AtomicIsize::new(0);
@@ -253,7 +253,7 @@ mod tests {
     #[test]
     fn mutex_is_taken_only_once() {
         // своё имя на процесс: не мешаем настоящему диспетчеру, если он запущен
-        let name = format!("Local\\RTaskMgr-Test-{}", std::process::id());
+        let name = format!("Local\\GdTaskMgr-Test-{}", std::process::id());
         assert!(claim_named(&name), "первый запрос должен взять мьютекс");
         assert!(!claim_named(&name), "второй запрос должен увидеть занятый мьютекс");
         assert!(appeared_named(&name, Duration::ZERO));

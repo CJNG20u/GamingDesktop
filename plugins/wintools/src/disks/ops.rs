@@ -232,7 +232,7 @@ mod tests {
 
     #[test]
     fn powershell_program_ignores_system_root_env() {
-        let bogus = r"C:\winrust-bogus-systemroot";
+        let bogus = r"C:\gamingdesktop-bogus-systemroot";
         let _guard = EnvGuard::set("SystemRoot", bogus);
         let p = powershell_program();
         assert!(!p.to_ascii_lowercase().starts_with(&bogus.to_ascii_lowercase()), "{p}");

@@ -28,7 +28,7 @@ fn is_ours(prog: &str, choice: Option<&str>) -> bool {
 
 /// The Debugger sends `exe` to wintools.
 fn redirected(dbg: Option<&str>) -> bool {
-    dbg.is_some_and(|d| d.to_ascii_lowercase().contains("wintools.exe"))
+    dbg.is_some_and(|d| d.to_ascii_lowercase().contains("gd-wintools.exe"))
 }
 
 fn not_installed() -> String {
@@ -59,9 +59,9 @@ fn status_text(installed: bool, ours: usize, total: usize) -> String {
 /// The display name of a handler; its registered name stays the same in every language.
 fn app_label(app: &str) -> String {
     match app {
-        "WinRust Notepad" => t!("Блокнот WinRust", "WinRust Notepad", ar: "مفكرة WinRust", ja: "WinRust メモ帳", pt: "WinRust Bloco de Notas", zh: "WinRust 记事本", es: "WinRust Bloc de notas", de: "WinRust Editor", fr: "WinRust Bloc-notes", tr: "WinRust Not Defteri", tw: "WinRust 記事本", ko: "WinRust 메모장", uk: "Блокнот WinRust").into(),
-        "WinRust Player" => t!("Плеер WinRust", "WinRust Player", ar: "مشغّل WinRust", ja: "WinRust プレーヤー", pt: "WinRust Reprodutor de Mídia", zh: "WinRust 媒体播放器", es: "WinRust Reproductor multimedia", de: "WinRust Medienwiedergabe", fr: "WinRust Lecteur multimédia", tr: "WinRust Medya Oynatıcı", tw: "WinRust 媒體播放器", ko: "WinRust 미디어 플레이어", uk: "Плеєр WinRust").into(),
-        "WinRust Photo Viewer" => t!("Просмотр фотографий WinRust", "WinRust Photo Viewer", ar: "عارض صور WinRust", ja: "WinRust フォト ビューアー", pt: "WinRust Visualizador de Fotos", zh: "WinRust 照片查看器", es: "WinRust Visor de fotos", de: "WinRust Fotoanzeige", fr: "WinRust Visionneuse de photos", tr: "WinRust Fotoğraf Görüntüleyici", tw: "WinRust 相片檢視器", ko: "WinRust 사진 뷰어", uk: "Перегляд фотографій WinRust").into(),
+        "GamingDesktop Notepad" => t!("Блокнот GamingDesktop", "GamingDesktop Notepad", ar: "مفكرة GamingDesktop", ja: "GamingDesktop メモ帳", pt: "GamingDesktop Bloco de Notas", zh: "GamingDesktop 记事本", es: "GamingDesktop Bloc de notas", de: "GamingDesktop Editor", fr: "GamingDesktop Bloc-notes", tr: "GamingDesktop Not Defteri", tw: "GamingDesktop 記事本", ko: "GamingDesktop 메모장", uk: "Блокнот GamingDesktop").into(),
+        "GamingDesktop Player" => t!("Плеер GamingDesktop", "GamingDesktop Player", ar: "مشغّل GamingDesktop", ja: "GamingDesktop プレーヤー", pt: "GamingDesktop Reprodutor de Mídia", zh: "GamingDesktop 媒体播放器", es: "GamingDesktop Reproductor multimedia", de: "GamingDesktop Medienwiedergabe", fr: "GamingDesktop Lecteur multimédia", tr: "GamingDesktop Medya Oynatıcı", tw: "GamingDesktop 媒體播放器", ko: "GamingDesktop 미디어 플레이어", uk: "Плеєр GamingDesktop").into(),
+        "GamingDesktop Photo Viewer" => t!("Просмотр фотографий GamingDesktop", "GamingDesktop Photo Viewer", ar: "عارض صور GamingDesktop", ja: "GamingDesktop フォト ビューアー", pt: "GamingDesktop Visualizador de Fotos", zh: "GamingDesktop 照片查看器", es: "GamingDesktop Visor de fotos", de: "GamingDesktop Fotoanzeige", fr: "GamingDesktop Visionneuse de photos", tr: "GamingDesktop Fotoğraf Görüntüleyici", tw: "GamingDesktop 相片檢視器", ko: "GamingDesktop 사진 뷰어", uk: "Перегляд фотографій GamingDesktop").into(),
         other => other.to_string(),
     }
 }
@@ -76,8 +76,8 @@ pub(super) unsafe fn open(hwnd: HWND, app: &str) {
 
 /// Every handler goes to the group it needs: needing setup first, then not installed, then already done.
 pub(super) fn rows() -> Vec<Row> {
-    let wt = installed(r"wintools\wintools.exe"); // WinRust Notepad, WinRust Player and the redirects
-    let pv = installed(r"photoview\photoview.exe");
+    let wt = installed(r"gd-wintools\gd-wintools.exe"); // WinRust Notepad, WinRust Player and the redirects
+    let pv = installed(r"gd-photoview\gd-photoview.exe");
     let (mut todo, mut missing, mut good): (Vec<Row>, Vec<Row>, Vec<Row>) = (vec![], vec![], vec![]);
     let item = |label: String, status: String, app: Option<&'static str>, done: bool| match app {
         Some(a) => Row::Item(label, status, Cmd::DefaultApps(a.to_string(), done)),
@@ -103,11 +103,11 @@ pub(super) fn rows() -> Vec<Row> {
         add(exe.to_string(), status, wt, done, None);
     }
     let mut rows = vec![
-        Row::Header(t!("Нажмите на строку приложения WinRust, чтобы открыть её в параметрах Windows.", "Click a WinRust app row to open it in Windows Settings.", ja: "WinRust アプリの行をクリックすると Windows の設定で開きます。", pt: "Clique em uma linha de aplicativo WinRust para abri-la nas Configurações do Windows.", zh: "点击 WinRust 应用行可在 Windows 设置中打开。", es: "Haz clic en una fila de aplicación WinRust para abrirla en Configuración de Windows.", de: "Klicke auf eine Zeile einer WinRust-App, um sie in den Windows-Einstellungen zu öffnen.", fr: "Cliquez sur une application WinRust pour l’ouvrir dans les paramètres Windows.", tr: "Bir WinRust uygulama satırına tıklayarak Windows Ayarları'nda açın.", tw: "按一下 WinRust 應用程式列即可在 Windows 設定中開啟。", ko: "WinRust 앱 행을 클릭하면 Windows 설정에서 열립니다.", uk: "Натисніть на рядок програми WinRust, щоб відкрити її в параметрах Windows.", ar: "انقر صف تطبيق WinRust لفتحه في إعدادات Windows.").into()),
+        Row::Header(t!("Нажмите на строку приложения GamingDesktop, чтобы открыть её в параметрах Windows.", "Click a GamingDesktop app row to open it in Windows Settings.", ja: "GamingDesktop アプリの行をクリックすると Windows の設定で開きます。", pt: "Clique em uma linha de aplicativo GamingDesktop para abri-la nas Configurações do Windows.", zh: "点击 GamingDesktop 应用行可在 Windows 设置中打开。", es: "Haz clic en una fila de aplicación GamingDesktop para abrirla en Configuración de Windows.", de: "Klicke auf eine Zeile einer GamingDesktop-App, um sie in den Windows-Einstellungen zu öffnen.", fr: "Cliquez sur une application GamingDesktop pour l’ouvrir dans les paramètres Windows.", tr: "Bir GamingDesktop uygulama satırına tıklayarak Windows Ayarları'nda açın.", tw: "按一下 GamingDesktop 應用程式列即可在 Windows 設定中開啟。", ko: "GamingDesktop 앱 행을 클릭하면 Windows 설정에서 열립니다.", uk: "Натисніть на рядок програми GamingDesktop, щоб відкрити її в параметрах Windows.", ar: "انقر صف تطبيق GamingDesktop لفتحه في إعدادات Windows.").into()),
         Row::Header(t!("В списке приложений выбирайте", "In the app list, choose", ja: "アプリの一覧で選ぶもの", pt: "Na lista de aplicativos, escolha", zh: "在应用列表中选择", es: "En la lista de aplicaciones, elige", de: "In der App-Liste auswählen", fr: "Dans la liste des applications, choisissez", tr: "Uygulama listesinde seçin", tw: "在應用程式清單中選擇", ko: "앱 목록에서 선택", uk: "У списку програм вибирайте").into()),
-        Row::Info(app_label("WinRust Notepad"), "wintools.exe".into()),
-        Row::Info(app_label("WinRust Player"), "wintools.exe".into()),
-        Row::Info(app_label(PV_APP), "photoview.exe".into()),
+        Row::Info(app_label("GamingDesktop Notepad"), "gd-wintools.exe".into()),
+        Row::Info(app_label("GamingDesktop Player"), "gd-wintools.exe".into()),
+        Row::Info(app_label(PV_APP), "gd-photoview.exe".into()),
     ];
     if !todo.is_empty() {
         rows.push(Row::Header(tf!("Требуется настроить: {}", "Needs setup: {}", ar: "يحتاج إلى إعداد: {}", ja: "要設定: {}", pt: "Precisa de configuração: {}", zh: "需要设置：{}", es: "Falta configurar: {}", de: "Einrichtung nötig: {}", fr: "À configurer\u{00a0}: {}", tr: "Ayarlanması gereken: {}", tw: "需要設定：{}", ko: "설정 필요: {}", uk: "Потрібно налаштувати: {}", todo.len())));
@@ -130,16 +130,16 @@ mod tests {
 
     #[test]
     fn choice_matches_our_progid_in_any_case() {
-        assert!(is_ours("WinRustText", Some("WinRustText")));
-        assert!(is_ours("WinRustText", Some("winrusttext")));
-        assert!(!is_ours("WinRustText", Some("AppX4ztfk9wxr86nxmzzq47px0nh0e58b8fw")));
-        assert!(!is_ours("WinRustText", None));
+        assert!(is_ours("GamingDesktopText", Some("GamingDesktopText")));
+        assert!(is_ours("GamingDesktopText", Some("gamingdesktoptext")));
+        assert!(!is_ours("GamingDesktopText", Some("AppX4ztfk9wxr86nxmzzq47px0nh0e58b8fw")));
+        assert!(!is_ours("GamingDesktopText", None));
     }
 
     #[test]
     fn debugger_counts_as_wintools_only_when_it_names_our_exe() {
-        assert!(redirected(Some("\"C:\\Program Files\\wintools\\wintools.exe\"")));
-        assert!(redirected(Some("\"C:\\Program Files\\wintools\\WINTOOLS.EXE\"")));
+        assert!(redirected(Some("\"C:\\Program Files\\gd-wintools\\gd-wintools.exe\"")));
+        assert!(redirected(Some("\"C:\\Program Files\\gd-wintools\\GD-WINTOOLS.EXE\"")));
         assert!(!redirected(Some("\"C:\\Program Files\\other\\other.exe\"")));
         assert!(!redirected(None));
     }

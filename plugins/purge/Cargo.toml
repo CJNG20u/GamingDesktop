@@ -2,7 +2,12 @@
 name = "purge"
 version = "0.1.0"
 edition = "2024"
+autobins = false
 license = "MIT OR Apache-2.0"
+
+[[bin]]
+name = "gd-purge"
+path = "src/main.rs"
 
 [dependencies]
 winrust-common = { path = "../../common" }

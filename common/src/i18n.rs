@@ -99,10 +99,10 @@ pub(crate) fn file() -> Option<PathBuf> {
     // Debug builds and tests can isolate the file under WINRUST_TEST_ROOT; release builds always use Windows' ProgramData.
     if cfg!(debug_assertions) {
         if let Some(root) = std::env::var_os("WINRUST_TEST_ROOT") {
-            return Some(PathBuf::from(root).join("WinRust").join("lang.txt"));
+            return Some(PathBuf::from(root).join("GamingDesktop").join("lang.txt"));
         }
     }
-    Some(PathBuf::from(launch::program_data_dir()).join("WinRust").join("lang.txt"))
+    Some(PathBuf::from(launch::program_data_dir()).join("GamingDesktop").join("lang.txt"))
 }
 
 /// The current language at run time. In code that has unit tests use `lang!()` instead: it is always Russian under `cargo test`.

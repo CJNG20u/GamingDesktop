@@ -97,7 +97,7 @@ pub(crate) fn has_bar(id: isize) -> bool {
 }
 
 fn off_marker() -> PathBuf {
-    appdata_file("topbar-primary-only.txt")
+    appdata_file("gd-topbar-primary-only.txt")
 }
 
 pub(crate) fn enabled() -> bool {

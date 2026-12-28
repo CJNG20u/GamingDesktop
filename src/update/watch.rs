@@ -10,6 +10,7 @@ pub(crate) fn current() -> &'static str {
 
 /// Asks GitHub for the latest signed manifest (only to compare versions, nothing is installed); remembers a newer one in `NEWER`.
 pub(crate) fn look_for_update() -> Option<String> {
+    if !i18n::install::UPSTREAM_UPDATES { return None; }
     let r = probe().ok().flatten();
     *NEWER.lock().unwrap() = r.clone();
     r
@@ -43,6 +44,7 @@ pub(super) fn save_state(latest: Option<&str>, note: &str) {
 /// One background check (`WinRust.exe autoupdate watch`, started every hour by the WinRust-update task): no window, no tray icon.
 /// Up to 0.8.8 this was a loop that never ended; the name stays because installed tasks call it.
 pub(crate) fn autoupdate_watch() -> Result<String, String> {
+    if !i18n::install::UPSTREAM_UPDATES { return Err(i18n::install::UPDATES_OFF.into()); }
     crate::install::purge_old_quarantine();
     if !autoupdate_enabled() {
         return Ok(t!("автообновление отключено", "autoupdate: disabled", ar: "التحديث التلقائي: معطّل", ja: "自動更新: 無効", pt: "autoupdate: desativado", zh: "自动更新：已禁用", es: "autoupdate: desactivado", de: "autoupdate: deaktiviert", fr: "autoupdate : désactivé", tr: "autoupdate: devre dışı", tw: "自動更新：已停用", ko: "자동 업데이트: 사용 안 함", uk: "автооновлення: вимкнено").into());

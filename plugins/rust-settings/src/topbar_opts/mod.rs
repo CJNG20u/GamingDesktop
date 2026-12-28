@@ -18,65 +18,65 @@ pub(crate) use cards::{card_at, card_count, card_rect, click_card, close_view, g
 /// Toggle descriptors for `Op::BarFlag(id)`: `(file, inverted)`.
 /// Special IDs handled explicitly: 0 (Island), 1 (IslandHud), 47 (PrtScRegion), 49/50 (ShotClip/File), 53..=57 (clock).
 const FLAGS: &[(usize, &str, bool)] = &[
-    (2, "topbar-island-stats.txt", false),
-    (3, "topbar-island-fullscreen.txt", false),
-    (4, "topbar-side-titles.txt", false),
-    (5, "topbar-fit-content.txt", false),
-    (6, "topbar-no-icon-contrast.txt", true),
-    (7, "topbar-no-charge-animation.txt", true),
-    (8, "topbar-float-dock.txt", false),
-    (9, "topbar-dock-space.txt", false),
-    (10, "topbar-start-first.txt", false),
-    (11, "topbar-never-combine.txt", false),
-    (12, "topbar-no-start-search.txt", false),
-    (13, "topbar-no-start-pins.txt", true),
-    (14, "topbar-no-search.txt", true),
-    (15, "topbar-search-pill.txt", false),
-    (16, "topbar-no-taskview.txt", true),
-    (17, "topbar-no-store.txt", true),
-    (18, "topbar-start-grid.txt", false),
-    (19, "topbar-start-all-shortcuts.txt", true),
-    (20, "topbar-no-discord-count.txt", true),
-    (21, "topbar-keyboard.txt", false),
-    (22, "topbar-no-lang.txt", true),
-    (23, "topbar-no-network.txt", true),
-    (24, "topbar-no-gear.txt", true),
-    (25, "topbar-recycle-bin.txt", false),
-    (26, "topbar-no-menu-hints.txt", true),
-    (27, "topbar-widget-memory.txt", false),
-    (28, "topbar-widget-gpu.txt", false),
-    (30, "topbar-compact-stats.txt", false),
-    (31, "topbar-no-drag-snap.txt", true),
-    (32, "topbar-own-monitor.txt", false),
-    (33, "topbar-second-no-start.txt", true),
-    (34, "topbar-second-no-pins.txt", true),
-    (35, "topbar-second-no-tray.txt", true),
-    (36, "topbar-second-no-clock.txt", true),
-    (37, "topbar-menu-click.txt", true),
-    (38, "topbar-wheel-window.txt", false),
-    (39, "topbar-no-kill.txt", true),
-    (40, "topbar-big-alttab.txt", false),
-    (41, "topbar-no-alttab-hover.txt", true),
-    (42, "topbar-no-toasts.txt", true),
-    (43, "topbar-no-low-battery.txt", true),
-    (44, "topbar-no-snip.txt", true),
-    (45, "topbar-shot-lens.txt", false),
-    (46, "topbar-shot-always.txt", false),
-    (48, "topbar-prtsc-windows.txt", false),
-    (51, "topbar-record-no-sound.txt", true),
-    (52, "topbar-shot-upload.txt", false),
-    (58, "topbar-no-sound.txt", true),
-    (59, "topbar-no-clock.txt", true),
-    (78, "topbar-no-emoji.txt", true),
-    (85, "topbar-no-volume-keys.txt", true),
-    (79, "topbar-no-device-battery.txt", true),
-    (86, "topbar-wheel-volume-icon.txt", false),
-    (87, "topbar-no-power-confirm.txt", true),
-    (88, "topbar-classic-flyouts.txt", false),
-    (80, "topbar-cal-clock.txt", false),
-    (81, "topbar-cal-no-reminders.txt", false),
-    (82, "topbar-cal-no-notifs.txt", false),
-    (89, "topbar-shot-autocopy.txt", false),
+    (2, "gd-topbar-island-stats.txt", false),
+    (3, "gd-topbar-island-fullscreen.txt", false),
+    (4, "gd-topbar-side-titles.txt", false),
+    (5, "gd-topbar-fit-content.txt", false),
+    (6, "gd-topbar-no-icon-contrast.txt", true),
+    (7, "gd-topbar-no-charge-animation.txt", true),
+    (8, "gd-topbar-float-dock.txt", false),
+    (9, "gd-topbar-dock-space.txt", false),
+    (10, "gd-topbar-start-first.txt", false),
+    (11, "gd-topbar-never-combine.txt", false),
+    (12, "gd-topbar-no-start-search.txt", false),
+    (13, "gd-topbar-no-start-pins.txt", true),
+    (14, "gd-topbar-no-search.txt", true),
+    (15, "gd-topbar-search-pill.txt", false),
+    (16, "gd-topbar-no-taskview.txt", true),
+    (17, "gd-topbar-no-store.txt", true),
+    (18, "gd-topbar-start-grid.txt", false),
+    (19, "gd-topbar-start-all-shortcuts.txt", true),
+    (20, "gd-topbar-no-discord-count.txt", true),
+    (21, "gd-topbar-keyboard.txt", false),
+    (22, "gd-topbar-no-lang.txt", true),
+    (23, "gd-topbar-no-network.txt", true),
+    (24, "gd-topbar-no-gear.txt", true),
+    (25, "gd-topbar-recycle-bin.txt", false),
+    (26, "gd-topbar-no-menu-hints.txt", true),
+    (27, "gd-topbar-widget-memory.txt", false),
+    (28, "gd-topbar-widget-gpu.txt", false),
+    (30, "gd-topbar-compact-stats.txt", false),
+    (31, "gd-topbar-no-drag-snap.txt", true),
+    (32, "gd-topbar-own-monitor.txt", false),
+    (33, "gd-topbar-second-no-start.txt", true),
+    (34, "gd-topbar-second-no-pins.txt", true),
+    (35, "gd-topbar-second-no-tray.txt", true),
+    (36, "gd-topbar-second-no-clock.txt", true),
+    (37, "gd-topbar-menu-click.txt", true),
+    (38, "gd-topbar-wheel-window.txt", false),
+    (39, "gd-topbar-no-kill.txt", true),
+    (40, "gd-topbar-big-alttab.txt", false),
+    (41, "gd-topbar-no-alttab-hover.txt", true),
+    (42, "gd-topbar-no-toasts.txt", true),
+    (43, "gd-topbar-no-low-battery.txt", true),
+    (44, "gd-topbar-no-snip.txt", true),
+    (45, "gd-topbar-shot-lens.txt", false),
+    (46, "gd-topbar-shot-always.txt", false),
+    (48, "gd-topbar-prtsc-windows.txt", false),
+    (51, "gd-topbar-record-no-sound.txt", true),
+    (52, "gd-topbar-shot-upload.txt", false),
+    (58, "gd-topbar-no-sound.txt", true),
+    (59, "gd-topbar-no-clock.txt", true),
+    (78, "gd-topbar-no-emoji.txt", true),
+    (85, "gd-topbar-no-volume-keys.txt", true),
+    (79, "gd-topbar-no-device-battery.txt", true),
+    (86, "gd-topbar-wheel-volume-icon.txt", false),
+    (87, "gd-topbar-no-power-confirm.txt", true),
+    (88, "gd-topbar-classic-flyouts.txt", false),
+    (80, "gd-topbar-cal-clock.txt", false),
+    (81, "gd-topbar-cal-no-reminders.txt", false),
+    (82, "gd-topbar-cal-no-notifs.txt", false),
+    (89, "gd-topbar-shot-autocopy.txt", false),
 ];
 
 fn appdata_dir() -> Option<PathBuf> {
@@ -109,7 +109,7 @@ pub(crate) fn reload_topbar(hint: usize) {
         return;
     }
     unsafe {
-        let msg = RegisterWindowMessageW(wide("WinRustReloadBarOpts").as_ptr());
+        let msg = RegisterWindowMessageW(wide("GamingDesktopReloadBarOpts").as_ptr());
         if msg != 0 {
             PostMessageW(hw, msg, hint, 0);
         }
@@ -130,14 +130,14 @@ pub(super) fn alerts_enabled(setting: u32, island: bool) -> bool {
 pub(super) fn island_rest() -> u32 {
     let Some(d) = appdata_dir() else { return 0 };
     resolve_island_rest(
-        read_opt_in(&d, "topbar-island-rest.txt"),
-        read_opt_in(&d, "topbar-island-slim.txt"),
-        read_opt_in(&d, "topbar-island-keep-open.txt"),
+        read_opt_in(&d, "gd-topbar-island-rest.txt"),
+        read_opt_in(&d, "gd-topbar-island-slim.txt"),
+        read_opt_in(&d, "gd-topbar-island-keep-open.txt"),
     ).min(2)
 }
 
 pub(super) fn island_hud_on() -> bool {
-    alerts_enabled(read_opt("topbar-island-quiet.txt"), read_opt("topbar-island.txt") != 0)
+    alerts_enabled(read_opt("gd-topbar-island-quiet.txt"), read_opt("gd-topbar-island.txt") != 0)
 }
 
 /// Binary 4-byte clock format shared with `topbar/src/settings/clock_format.rs`.
@@ -180,8 +180,8 @@ pub(super) fn set_clock_format(f: ClockFormat) {
     reload_topbar(0);
 }
 
-pub(super) const HIDE_SLIDE_FILE: &str = "topbar-hide-slide.txt";
-pub(super) const HIDE_START_POWER_FILE: &str = "topbar-hide-start-power.txt";
+pub(super) const HIDE_SLIDE_FILE: &str = "gd-topbar-hide-slide.txt";
+pub(super) const HIDE_START_POWER_FILE: &str = "gd-topbar-hide-start-power.txt";
 pub(super) const START_POWER_FLAG_BASE: u8 = 90;
 
 pub(super) fn hide_slide_index(v: u32) -> usize {
@@ -202,11 +202,11 @@ pub(super) fn toggle_start_power_in(dir: &std::path::Path, power_id: u8) -> u32 
 
 pub(super) fn flag_state(id: u8) -> Option<bool> {
     let on = match id {
-        0 => read_opt("topbar-island.txt") != 0,
+        0 => read_opt("gd-topbar-island.txt") != 0,
         1 => island_hud_on(),
-        47 => read_opt("topbar-prtsc-region.txt") == 1,
-        49 => read_opt("topbar-shot-no-clipboard.txt") == 0,
-        50 => read_opt("topbar-shot-no-file.txt") == 0,
+        47 => read_opt("gd-topbar-prtsc-region.txt") == 1,
+        49 => read_opt("gd-topbar-shot-no-clipboard.txt") == 0,
+        50 => read_opt("gd-topbar-shot-no-file.txt") == 0,
         53 => clock_format().seconds,
         54 => clock_format().weekday,
         55 => clock_format().week,
@@ -229,22 +229,22 @@ pub(crate) fn toggle_flag(id: u8) {
         tiler::FLAG => tiler::toggle(),
         0 => {
             // Preserve the legacy link when IslandQuiet has never been set explicitly.
-            if read_opt("topbar-island-quiet.txt") == 0 {
-                write_opt("topbar-island-quiet.txt", if island_hud_on() { 2 } else { 1 }, 0);
+            if read_opt("gd-topbar-island-quiet.txt") == 0 {
+                write_opt("gd-topbar-island-quiet.txt", if island_hud_on() { 2 } else { 1 }, 0);
             }
-            write_opt("topbar-island.txt", (read_opt("topbar-island.txt") == 0) as u32, 0);
+            write_opt("gd-topbar-island.txt", (read_opt("gd-topbar-island.txt") == 0) as u32, 0);
         }
-        1 => write_opt("topbar-island-quiet.txt", if island_hud_on() { 1 } else { 2 }, 0),
-        47 => write_opt("topbar-prtsc-region.txt", if read_opt("topbar-prtsc-region.txt") == 1 { 2 } else { 1 }, 0),
+        1 => write_opt("gd-topbar-island-quiet.txt", if island_hud_on() { 1 } else { 2 }, 0),
+        47 => write_opt("gd-topbar-prtsc-region.txt", if read_opt("gd-topbar-prtsc-region.txt") == 1 { 2 } else { 1 }, 0),
         49 => {
-            let next = (read_opt("topbar-shot-no-clipboard.txt") == 0) as u32;
-            write_opt("topbar-shot-no-clipboard.txt", next, 0);
-            if next != 0 { write_opt("topbar-shot-no-file.txt", 0, 0); }
+            let next = (read_opt("gd-topbar-shot-no-clipboard.txt") == 0) as u32;
+            write_opt("gd-topbar-shot-no-clipboard.txt", next, 0);
+            if next != 0 { write_opt("gd-topbar-shot-no-file.txt", 0, 0); }
         }
         50 => {
-            let next = (read_opt("topbar-shot-no-file.txt") == 0) as u32;
-            write_opt("topbar-shot-no-file.txt", next, 0);
-            if next != 0 { write_opt("topbar-shot-no-clipboard.txt", 0, 0); }
+            let next = (read_opt("gd-topbar-shot-no-file.txt") == 0) as u32;
+            write_opt("gd-topbar-shot-no-file.txt", next, 0);
+            if next != 0 { write_opt("gd-topbar-shot-no-clipboard.txt", 0, 0); }
         }
         53..=57 => {
             let mut f = clock_format();
@@ -324,10 +324,10 @@ mod tests {
         let dir = std::env::temp_dir().join(format!("wr_opt_test_{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&dir);
         std::fs::create_dir_all(&dir).unwrap();
-        write_opt_in(&dir, "topbar-island.txt", 1);
-        assert_eq!(read_opt_in(&dir, "topbar-island.txt"), Some(1));
-        write_opt_in(&dir, "topbar-island.txt", 0);
-        assert_eq!(read_opt_in(&dir, "topbar-island.txt"), None);
+        write_opt_in(&dir, "gd-topbar-island.txt", 1);
+        assert_eq!(read_opt_in(&dir, "gd-topbar-island.txt"), Some(1));
+        write_opt_in(&dir, "gd-topbar-island.txt", 0);
+        assert_eq!(read_opt_in(&dir, "gd-topbar-island.txt"), None);
         let _ = std::fs::remove_dir_all(&dir);
     }
 
@@ -346,7 +346,7 @@ mod tests {
         let _ = std::fs::remove_dir_all(&dir);
         std::fs::create_dir_all(&dir).unwrap();
         let &(_, file, inv) = FLAGS.iter().find(|f| f.0 == 89).unwrap();
-        assert_eq!(file, "topbar-shot-autocopy.txt");
+        assert_eq!(file, "gd-topbar-shot-autocopy.txt");
         assert!(!inv);
         assert_eq!(read_opt_in(&dir, file), None);
         write_opt_in(&dir, file, 1);
@@ -422,7 +422,7 @@ mod tests {
             }
         }
         assert!(editors::extra_choices(29).is_none());
-        assert!(include_str!("editors.rs").contains("\"topbar-hide-slide.txt\""));
+        assert!(include_str!("editors.rs").contains("\"gd-topbar-hide-slide.txt\""));
     }
 
     #[test]
@@ -431,7 +431,7 @@ mod tests {
         for &(id, _, _) in FLAGS {
             assert!(seen.insert(id), "duplicate flag id {id}");
         }
-        assert!(FLAGS.contains(&(87, "topbar-no-power-confirm.txt", true)));
+        assert!(FLAGS.contains(&(87, "gd-topbar-no-power-confirm.txt", true)));
     }
 
     #[test]
@@ -446,22 +446,22 @@ mod tests {
         let dir = std::env::temp_dir().join(format!("wr_start_logo_test_{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&dir);
         std::fs::create_dir_all(&dir).unwrap();
-        write_opt_in(&dir, "topbar-start-icon.txt", 1);
-        assert_eq!(read_opt_in(&dir, "topbar-start-icon.txt"), Some(1));
-        write_opt_in(&dir, "topbar-start-icon.txt", 2);
-        assert_eq!(read_opt_in(&dir, "topbar-start-icon.txt"), Some(2));
-        write_opt_in(&dir, "topbar-start-icon.txt", 0);
-        assert_eq!(read_opt_in(&dir, "topbar-start-icon.txt"), None);
+        write_opt_in(&dir, "gd-topbar-start-icon.txt", 1);
+        assert_eq!(read_opt_in(&dir, "gd-topbar-start-icon.txt"), Some(1));
+        write_opt_in(&dir, "gd-topbar-start-icon.txt", 2);
+        assert_eq!(read_opt_in(&dir, "gd-topbar-start-icon.txt"), Some(2));
+        write_opt_in(&dir, "gd-topbar-start-icon.txt", 0);
+        assert_eq!(read_opt_in(&dir, "gd-topbar-start-icon.txt"), None);
         let _ = std::fs::remove_dir_all(&dir);
     }
 
     #[test]
     fn classic_flyout_and_calendar_flags_exist_default_off_and_reset() {
         let want = [
-            (88usize, "topbar-classic-flyouts.txt"),
-            (80, "topbar-cal-clock.txt"),
-            (81, "topbar-cal-no-reminders.txt"),
-            (82, "topbar-cal-no-notifs.txt"),
+            (88usize, "gd-topbar-classic-flyouts.txt"),
+            (80, "gd-topbar-cal-clock.txt"),
+            (81, "gd-topbar-cal-no-reminders.txt"),
+            (82, "gd-topbar-cal-no-notifs.txt"),
         ];
         for (id, file) in want {
             assert!(FLAGS.contains(&(id, file, false)), "missing or inverted flag ({id}, {file})");

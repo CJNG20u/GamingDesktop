@@ -260,10 +260,10 @@ mod tests {
     fn native_split_follows_signed_in_user_hive() {
         use windows_sys::Win32::System::Registry::{HKEY_CURRENT_USER, HKEY_LOCAL_MACHINE, HKEY_USERS};
         let sid = "S-1-5-21-1-2-3-1001";
-        assert_eq!(split_for(r"HKCU\Software\rs-shell", Some(sid)), Some((HKEY_USERS, w(r"S-1-5-21-1-2-3-1001\Software\rs-shell"))));
-        assert_eq!(split_for(r"hkcu\Software\rs-shell", Some(sid)), Some((HKEY_USERS, w(r"S-1-5-21-1-2-3-1001\Software\rs-shell"))));
-        assert_eq!(split_for(r"HKCU\Software\rs-shell", None), Some((HKEY_CURRENT_USER, w(r"Software\rs-shell"))));
-        assert_eq!(split_for(r"HKCU\Software\rs-shell", Some("not-a-sid")), Some((HKEY_CURRENT_USER, w(r"Software\rs-shell"))));
+        assert_eq!(split_for(r"HKCU\Software\gd-rs-shell", Some(sid)), Some((HKEY_USERS, w(r"S-1-5-21-1-2-3-1001\Software\gd-rs-shell"))));
+        assert_eq!(split_for(r"hkcu\Software\gd-rs-shell", Some(sid)), Some((HKEY_USERS, w(r"S-1-5-21-1-2-3-1001\Software\gd-rs-shell"))));
+        assert_eq!(split_for(r"HKCU\Software\gd-rs-shell", None), Some((HKEY_CURRENT_USER, w(r"Software\gd-rs-shell"))));
+        assert_eq!(split_for(r"HKCU\Software\gd-rs-shell", Some("not-a-sid")), Some((HKEY_CURRENT_USER, w(r"Software\gd-rs-shell"))));
         assert_eq!(split_for(r"HKLM\SOFTWARE\X", Some(sid)), Some((HKEY_LOCAL_MACHINE, w(r"SOFTWARE\X"))));
     }
 
@@ -279,7 +279,7 @@ mod tests {
 
     #[test]
     fn native_write_enumerate_delete() {
-        let k = r"HKCU\Software\winrust-reg-test-5c1d";
+        let k = r"HKCU\Software\gamingdesktop-reg-test-5c1d";
         assert!(set_dword(k, "a", 7) && get_dword(k, "a") == Some(7));
         assert!(set_dword(k, "a", 0x8000_0001) && get_dword(k, "a") == Some(0x8000_0001));
         assert_eq!(values(k), [("a".to_string(), 4, 0x8000_0001u32.to_le_bytes().to_vec())]);
@@ -289,8 +289,8 @@ mod tests {
         assert!(get_dword(k, "a").is_none());
         assert_eq!(delete_existing_value(k, "a"), Ok(false), "already gone reports false");
         assert!(delete_value(k, "a"), "already gone counts as done");
-        unsafe { windows_sys::Win32::System::Registry::RegDeleteTreeW(windows_sys::Win32::System::Registry::HKEY_CURRENT_USER, w(r"Software\winrust-reg-test-5c1d").as_ptr()) };
-        assert!(values(r"HKCU\Software\no-such-key-winrust").is_empty());
+        unsafe { windows_sys::Win32::System::Registry::RegDeleteTreeW(windows_sys::Win32::System::Registry::HKEY_CURRENT_USER, w(r"Software\gamingdesktop-reg-test-5c1d").as_ptr()) };
+        assert!(values(r"HKCU\Software\no-such-key-gamingdesktop").is_empty());
         let sz: Vec<u8> = w(r"C:\x.exe /s").iter().flat_map(|c| c.to_le_bytes()).collect();
         assert_eq!(text(1, &sz).as_deref(), Some(r"C:\x.exe /s"));
         assert_eq!(text(3, &[1, 2]), None);
@@ -301,11 +301,11 @@ mod tests {
     fn native_read() {
         assert!(exists(r"HKLM\SOFTWARE\Microsoft\Windows NT\CurrentVersion", Some("ProductName")));
         assert!(exists(r"HKLM\SOFTWARE\Microsoft", None));
-        assert!(!exists(r"HKLM\SOFTWARE\no-such-key-winrust", None));
+        assert!(!exists(r"HKLM\SOFTWARE\no-such-key-gamingdesktop", None));
         assert!(!exists(r"BAD\x", None));
         assert!(get_dword(r"HKLM\SOFTWARE\Microsoft\Windows NT\CurrentVersion", "CurrentMajorVersionNumber").is_some_and(|v| v >= 10));
         assert_eq!(get_dword(r"HKLM\SOFTWARE\Microsoft\Windows NT\CurrentVersion", "ProductName"), None, "REG_SZ is not a DWORD");
         assert!(subkeys(r"HKLM\SOFTWARE").iter().any(|k| k == "Microsoft"));
-        assert!(subkeys(r"HKLM\SOFTWARE\no-such-key-winrust").is_empty());
+        assert!(subkeys(r"HKLM\SOFTWARE\no-such-key-gamingdesktop").is_empty());
     }
 }

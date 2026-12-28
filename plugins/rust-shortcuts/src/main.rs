@@ -31,7 +31,7 @@ use windows_sys::Win32::{
 };
 use winrust_common::shortcuts::{self as sc, Tool, TOOLS};
 
-const CLASS: &str = "WinRustShortcuts";
+const CLASS: &str = "GamingDesktopShortcuts";
 
 thread_local! { pub(crate) static APP: RefCell<App> = RefCell::new(App::default()); }
 
@@ -93,7 +93,7 @@ fn main() {
             ..zeroed()
         };
         RegisterClassW(&wc);
-        let title = wide(t!("Горячие клавиши WinRust", "WinRust Shortcuts", ar: "اختصارات WinRust", ja: "WinRust ショートカット", pt: "Atalhos da WinRust", zh: "WinRust 快捷键设置", es: "Atajos de WinRust", tw: "WinRust 快速鍵", uk: "Гарячі клавіші WinRust", fr: "Raccourcis WinRust", de: "WinRust-Tastenkürzel", tr: "WinRust Kısayolları"));
+        let title = wide(t!("Горячие клавиши GamingDesktop", "GamingDesktop Shortcuts", ar: "اختصارات GamingDesktop", ja: "GamingDesktop ショートカット", pt: "Atalhos da GamingDesktop", zh: "GamingDesktop 快捷键设置", es: "Atajos de GamingDesktop", tw: "GamingDesktop 快速鍵", uk: "Гарячі клавіші GamingDesktop", fr: "Raccourcis GamingDesktop", de: "GamingDesktop-Tastenkürzel", tr: "GamingDesktop Kısayolları"));
         let hwnd = CreateWindowExW(
             0,
             cls.as_ptr(),

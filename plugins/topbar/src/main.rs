@@ -219,7 +219,7 @@ const WINX_KEYS: [&str; 21] = ["b", "f", "o", "v", "y", "m", "w", "k", "g", "i",
 
 fn main() {
     winrust_common::launch::trust_env();
-    winrust_common::crash::log_panics("topbar");
+    winrust_common::crash::log_panics("gd-topbar");
     if std::env::args().len() == 1 && winrust_common::launch::leave_job() {
         return; // the bar of an account without admin rights, from its logon task
     }

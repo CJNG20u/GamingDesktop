@@ -219,7 +219,7 @@ mod tests {
         chunk(&mut png, b"IHDR", &[0, 0, 0, 2, 0, 0, 0, 1, 8, 6, 0, 0, 0]);
         chunk(&mut png, b"IDAT", &z);
         chunk(&mut png, b"IEND", &[]);
-        let p = std::env::temp_dir().join("photoview-test.png");
+        let p = std::env::temp_dir().join("gd-photoview-test.png");
         std::fs::write(&p, png).unwrap();
         com_init();
         let img = decode(p.to_str().unwrap(), [10, 20, 30]).unwrap();

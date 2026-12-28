@@ -26,7 +26,7 @@ pub fn verified(text: &[u8], sig_hex: &str, key_hex: &str) -> Option<Vec<(String
     key.verify(text, &sig).ok()?;
     let t = std::str::from_utf8(text).ok()?;
     let mut lines = t.lines();
-    (lines.next()?.trim() == "winrust-mods 1").then_some(())?;
+    (lines.next()?.trim() == "gamingdesktop-mods 1").then_some(())?;
     Some(lines.filter_map(|l| l.split_once(' ').map(|(h, f)| (h.trim().to_ascii_lowercase(), f.trim().to_string()))).filter(|(h, f)| h.len() == 64 && !f.is_empty()).collect())
 }
 
@@ -43,7 +43,7 @@ mod tests {
     fn signed_list() {
         let k = SigningKey::from_bytes(&[7; 32]);
         let pubk = hex(k.verifying_key().as_bytes());
-        let body = format!("winrust-mods 1\n{} terminal.txt\n", sha256_hex(b"hotkey Win+T = wt"));
+        let body = format!("gamingdesktop-mods 1\n{} terminal.txt\n", sha256_hex(b"hotkey Win+T = wt"));
         let sig = hex(&k.sign(body.as_bytes()).to_bytes());
         let v = verified(body.as_bytes(), &sig, &pubk).unwrap();
         assert_eq!(v, vec![(sha256_hex(b"hotkey Win+T = wt"), "terminal.txt".into())]);
@@ -52,7 +52,7 @@ mod tests {
         assert!(verified(&bad, &sig, &pubk).is_none(), "a changed byte fails");
         let other = hex(SigningKey::from_bytes(&[8; 32]).verifying_key().as_bytes());
         assert!(verified(body.as_bytes(), &sig, &other).is_none(), "another key fails");
-        let manifest = "winrust-manifest 1\n";
+        let manifest = "gamingdesktop-manifest 1\n";
         assert!(verified(manifest.as_bytes(), &hex(&k.sign(manifest.as_bytes()).to_bytes()), &pubk).is_none(), "a release manifest is not a mod list");
         assert_eq!(KEY.trim().len(), 64);
     }

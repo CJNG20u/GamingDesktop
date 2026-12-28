@@ -5,12 +5,12 @@ use crate::*;
 use winrust_common::style as st;
 
 pub(super) unsafe fn paint_buttons(dc: HDC, ink: &mut Ink, b: RECT, t: &Theme, p: &dyn Fn(i32) -> i32, rd: &dyn Fn(i32) -> i32) {
-    let (sl, al, sf) = (st::start_left(), st::align_left(), read_opt("topbar-start-first.txt") != 0);
-    let (ss, stv, rb) = (read_opt("topbar-no-search.txt") == 0, read_opt("topbar-no-taskview.txt") == 0, read_opt("topbar-recycle-bin.txt") != 0);
-    let wide = ss && read_opt("topbar-search-pill.txt") != 0;
-    let (cpu, mem, gpu, net) = (read_opt("topbar-widget-cpu.txt"), read_opt("topbar-widget-memory.txt") != 0, read_opt("topbar-widget-gpu.txt") != 0, read_opt("topbar-widget-network.txt") != 0);
-    let (compact, show_net, show_vol) = (read_opt("topbar-compact-stats.txt") != 0, read_opt("topbar-no-network.txt") == 0, read_opt("topbar-no-sound.txt") == 0);
-    let order = super::position_ui::POWER_ORDERS[read_opt("topbar-power-order.txt").min(5) as usize];
+    let (sl, al, sf) = (st::start_left(), st::align_left(), read_opt("gd-topbar-start-first.txt") != 0);
+    let (ss, stv, rb) = (read_opt("gd-topbar-no-search.txt") == 0, read_opt("gd-topbar-no-taskview.txt") == 0, read_opt("gd-topbar-recycle-bin.txt") != 0);
+    let wide = ss && read_opt("gd-topbar-search-pill.txt") != 0;
+    let (cpu, mem, gpu, net) = (read_opt("gd-topbar-widget-cpu.txt"), read_opt("gd-topbar-widget-memory.txt") != 0, read_opt("gd-topbar-widget-gpu.txt") != 0, read_opt("gd-topbar-widget-network.txt") != 0);
+    let (compact, show_net, show_vol) = (read_opt("gd-topbar-compact-stats.txt") != 0, read_opt("gd-topbar-no-network.txt") == 0, read_opt("gd-topbar-no-sound.txt") == 0);
+    let order = super::position_ui::POWER_ORDERS[read_opt("gd-topbar-power-order.txt").min(5) as usize];
     let p_glyphs = ["\u{E777}", "\u{E823}", "\u{E7E8}"];
     let bar = RECT { left: b.left + p(20), top: b.bottom - p(48), right: b.right - p(20), bottom: b.bottom - p(12) };
     let cy = (bar.top + bar.bottom) / 2;

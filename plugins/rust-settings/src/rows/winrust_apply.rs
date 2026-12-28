@@ -66,7 +66,7 @@ pub(crate) fn run_winrust_apply(version: String) {
         *g = Some(WrCheck {
             busy: true,
             is_error: false,
-            prog_label: Some(tf!("Обновление WinRust до {version}…", "Updating WinRust to {version}…", ar: "جارٍ تحديث WinRust إلى {version}…", ja: "WinRust を {version} に更新中…", pt: "Atualizando o WinRust para {version}…", zh: "正在将 WinRust 更新到 {version}…", es: "Actualizando WinRust a {version}…", de: "WinRust wird auf {version} aktualisiert…", fr: "Mise à jour de WinRust vers {version}…", tr: "WinRust {version} sürümüne güncelleniyor…", tw: "正在將 WinRust 更新至 {version}…", ko: "WinRust를 {version}(으)로 업데이트 중…", uk: "Оновлення WinRust до {version}…")),
+            prog_label: Some(tf!("Обновление GamingDesktop до {version}…", "Updating GamingDesktop to {version}…", ar: "جارٍ تحديث GamingDesktop إلى {version}…", ja: "GamingDesktop を {version} に更新中…", pt: "Atualizando o GamingDesktop para {version}…", zh: "正在将 GamingDesktop 更新到 {version}…", es: "Actualizando GamingDesktop a {version}…", de: "GamingDesktop wird auf {version} aktualisiert…", fr: "Mise à jour de GamingDesktop vers {version}…", tr: "GamingDesktop {version} sürümüne güncelleniyor…", tw: "正在將 GamingDesktop 更新至 {version}…", ko: "GamingDesktop를 {version}(으)로 업데이트 중…", uk: "Оновлення GamingDesktop до {version}…")),
             prog_pct: 5,
             latest: Some(version.clone()),
             note: tf!("Обновление до {version}…", "Updating to {version}…", ar: "جارٍ التحديث إلى {version}…", ja: "{version} に更新中…", pt: "Atualizando para {version}…", zh: "正在更新到 {version}…", es: "Actualizando a {version}…", de: "Wird auf {version} aktualisiert…", fr: "Mise à jour vers {version}…", tr: "{version} sürümüne güncelleniyor…", tw: "正在更新至 {version}…", ko: "{version}(으)로 업데이트 중…", uk: "Оновлення до {version}…"),
@@ -89,7 +89,7 @@ pub(crate) fn run_winrust_apply(version: String) {
             }
             if let Some(c) = g.as_mut() {
                 c.prog_pct = pct;
-                c.prog_label = Some(tf!("Обновление WinRust до {v_anim}…", "Updating WinRust to {v_anim}…", ar: "جارٍ تحديث WinRust إلى {v_anim}…", ja: "WinRust を {v_anim} に更新中…", pt: "Atualizando o WinRust para {v_anim}…", zh: "正在将 WinRust 更新到 {v_anim}…", es: "Actualizando WinRust a {v_anim}…", de: "WinRust wird auf {v_anim} aktualisiert…", fr: "Mise à jour de WinRust vers {v_anim}…", tr: "WinRust {v_anim} sürümüne güncelleniyor…", tw: "正在將 WinRust 更新至 {v_anim}…", ko: "WinRust를 {v_anim}(으)로 업데이트 중…", uk: "Оновлення WinRust до {v_anim}…"));
+                c.prog_label = Some(tf!("Обновление GamingDesktop до {v_anim}…", "Updating GamingDesktop to {v_anim}…", ar: "جارٍ تحديث GamingDesktop إلى {v_anim}…", ja: "GamingDesktop を {v_anim} に更新中…", pt: "Atualizando o GamingDesktop para {v_anim}…", zh: "正在将 GamingDesktop 更新到 {v_anim}…", es: "Actualizando GamingDesktop a {v_anim}…", de: "GamingDesktop wird auf {v_anim} aktualisiert…", fr: "Mise à jour de GamingDesktop vers {v_anim}…", tr: "GamingDesktop {v_anim} sürümüne güncelleniyor…", tw: "正在將 GamingDesktop 更新至 {v_anim}…", ko: "GamingDesktop를 {v_anim}(으)로 업데이트 중…", uk: "Оновлення GamingDesktop до {v_anim}…"));
             }
             drop(g);
             ping();
@@ -133,17 +133,17 @@ pub(crate) fn run_winrust_apply(version: String) {
             winrust_common::install::friendly_update_error(&log_note)
         } else if used_legacy && !winrust_common::install::autoupdate_enabled() {
             t!(
-                "Включите автообновление, чтобы обновиться с этой старой версии WinRust.",
-                "Enable Auto-update to apply this update from the older installed WinRust release.", ar: "فعّل التحديث التلقائي لتطبيق هذا التحديث من إصدار WinRust المثبّت الأقدم.",
-                ja: "旧バージョンの WinRust から更新するには自動更新を有効にしてください。",
+                "Включите автообновление, чтобы обновиться с этой старой версии GamingDesktop.",
+                "Enable Auto-update to apply this update from the older installed GamingDesktop release.", ar: "فعّل التحديث التلقائي لتطبيق هذا التحديث من إصدار GamingDesktop المثبّت الأقدم.",
+                ja: "旧バージョンの GamingDesktop から更新するには自動更新を有効にしてください。",
                 pt: "Ative a atualização automática para atualizar a partir desta versão antiga.",
-                zh: "请启用自动更新以从此旧版 WinRust 完成更新。",
-                es: "Activa la actualización automática para actualizar desde esta versión anterior de WinRust.",
-                de: "Aktivieren Sie Auto-Update, um von dieser älteren WinRust-Version zu aktualisieren.",
-                fr: "Activez la mise à jour automatique pour mettre à jour depuis cette ancienne version de WinRust.",
-                tr: "Bu eski WinRust sürümünden güncellemek için Otomatik güncellemeyi etkinleştirin.",
-                tw: "請啟用自動更新以從此舊版 WinRust 完成更新。",
-                ko: "이전 WinRust 버전에서 업데이트하려면 자동 업데이트를 켜세요.", uk: "Увімкніть автооновлення, щоб оновитися з цієї старішої версії WinRust."
+                zh: "请启用自动更新以从此旧版 GamingDesktop 完成更新。",
+                es: "Activa la actualización automática para actualizar desde esta versión anterior de GamingDesktop.",
+                de: "Aktivieren Sie Auto-Update, um von dieser älteren GamingDesktop-Version zu aktualisieren.",
+                fr: "Activez la mise à jour automatique pour mettre à jour depuis cette ancienne version de GamingDesktop.",
+                tr: "Bu eski GamingDesktop sürümünden güncellemek için Otomatik güncellemeyi etkinleştirin.",
+                tw: "請啟用自動更新以從此舊版 GamingDesktop 完成更新。",
+                ko: "이전 GamingDesktop 버전에서 업데이트하려면 자동 업데이트를 켜세요.", uk: "Увімкніть автооновлення, щоб оновитися з цієї старішої версії GamingDesktop."
             ).into()
         } else {
             t!("Ошибка обновления. Попробуйте снова позже.", "Update failed. Please try again later.", ar: "فشل التحديث. حاول مرة أخرى لاحقًا.", ja: "更新に失敗しました。しばらくしてから再試行してください。", pt: "Falha na atualização. Tente novamente mais tarde.", zh: "更新失败，请稍后重试。", es: "Error al actualizar. Inténtalo más tarde.", de: "Update fehlgeschlagen. Bitte später erneut versuchen.", fr: "Échec de la mise à jour. Réessayez plus tard.", tr: "Güncelleme başarısız. Lütfen daha sonra tekrar deneyin.", tw: "更新失敗，請稍後再試。", ko: "업데이트에 실패했습니다. 잠시 후 다시 시도하세요.", uk: "Помилка оновлення. Спробуйте пізніше.").into()
@@ -164,7 +164,7 @@ pub(crate) fn run_winrust_apply(version: String) {
                 prog_label: None,
                 prog_pct: 0,
                 latest: Some(version),
-                note: t!("WinRust.exe не найден (возможно, удалён антивирусом).", "WinRust.exe not found (it may have been quarantined by antivirus).", ar: "لم يُعثر على WinRust.exe (ربما عزله برنامج مكافحة الفيروسات).", ja: "WinRust.exe が見つかりません (ウイルス対策に隔離された可能性があります)。", pt: "WinRust.exe não encontrado (pode ter sido removido pelo antivírus).", zh: "未找到 WinRust.exe（可能已被杀毒软件隔离）。", es: "No se encontró WinRust.exe (puede haber sido bloqueado por el antivirus).", de: "WinRust.exe nicht gefunden (möglicherweise vom Antivirus entfernt).", fr: "WinRust.exe introuvable (peut-être mis en quarantaine par l’antivirus).", tr: "WinRust.exe bulunamadı (antivirüs tarafından karantinaya alınmış olabilir).", tw: "找不到 WinRust.exe（可能已被防毒軟體隔離）。", ko: "WinRust.exe를 찾을 수 없습니다 (백신에 의해 격리되었을 수 있습니다).", uk: "WinRust.exe не знайдено (можливо, видалений антивірусом).").into(),
+                note: t!("GamingDesktop.exe не найден (возможно, удалён антивирусом).", "GamingDesktop.exe not found (it may have been quarantined by antivirus).", ar: "لم يُعثر على GamingDesktop.exe (ربما عزله برنامج مكافحة الفيروسات).", ja: "GamingDesktop.exe が見つかりません (ウイルス対策に隔離された可能性があります)。", pt: "GamingDesktop.exe não encontrado (pode ter sido removido pelo antivírus).", zh: "未找到 GamingDesktop.exe（可能已被杀毒软件隔离）。", es: "No se encontró GamingDesktop.exe (puede haber sido bloqueado por el antivirus).", de: "GamingDesktop.exe nicht gefunden (möglicherweise vom Antivirus entfernt).", fr: "GamingDesktop.exe introuvable (peut-être mis en quarantaine par l’antivirus).", tr: "GamingDesktop.exe bulunamadı (antivirüs tarafından karantinaya alınmış olabilir).", tw: "找不到 GamingDesktop.exe（可能已被防毒軟體隔離）。", ko: "GamingDesktop.exe를 찾을 수 없습니다 (백신에 의해 격리되었을 수 있습니다).", uk: "GamingDesktop.exe не знайдено (можливо, видалений антивірусом).").into(),
             },
             Err(ElevatedErr::Blocked) => WrCheck {
                 busy: false,
@@ -277,13 +277,13 @@ pub(crate) fn run_winrust(args: &'static str) {
     std::thread::spawn(move || {
         let code = run_elevated_hidden(&exe, args);
         let notice = match code {
-            Err(_) => Some(t!("Команда не запущена или отменена.", "The command was canceled or could not start.", ar: "أُلغي الأمر أو تعذّر بدؤه.", tw: "已取消操作或無法啟動 WinRust。", uk: "Команду не запущено або скасовано.", es: "El comando se canceló o no pudo iniciarse.", fr: "La commande a été annulée ou n’a pas pu démarrer.", de: "Der Befehl wurde abgebrochen oder konnte nicht gestartet werden.", tr: "Komut iptal edildi veya başlatılamadı.")),
+            Err(_) => Some(t!("Команда не запущена или отменена.", "The command was canceled or could not start.", ar: "أُلغي الأمر أو تعذّر بدؤه.", tw: "已取消操作或無法啟動 GamingDesktop。", uk: "Команду не запущено або скасовано.", es: "El comando se canceló o no pudo iniciarse.", fr: "La commande a été annulée ou n’a pas pu démarrer.", de: "Der Befehl wurde abgebrochen oder konnte nicht gestartet werden.", tr: "Komut iptal edildi veya başlatılamadı.")),
             Ok(0) => None,
-            Ok(_) if toggle => Some(t!("Не удалось изменить все параметры обновления. Проверьте задачу WinRust-update.", "The update preference or scheduled task could not be changed. Check WinRust-update.", ar: "تعذّر تغيير تفضيل التحديث أو المهمة المجدولة. تحقق من WinRust-update.", tw: "更新設定或排程工作未能變更，請檢查 WinRust-update 排程。", uk: "Не вдалося змінити всі параметри оновлення. Перевірте завдання WinRust-update.", es: "No se pudo cambiar la preferencia de actualización ni la tarea programada. Comprueba WinRust-update.", fr: "Le réglage des mises à jour ou la tâche planifiée n’a pas pu être modifié. Vérifiez WinRust-update.", de: "Die Update-Einstellung oder die geplante Aufgabe konnte nicht geändert werden. Prüfen Sie WinRust-update.", tr: "Güncelleme tercihi veya zamanlanmış görev değiştirilemedi. WinRust-update görevini denetle.")),
+            Ok(_) if toggle => Some(t!("Не удалось изменить все параметры обновления. Проверьте задачу GamingDesktop-update.", "The update preference or scheduled task could not be changed. Check GamingDesktop-update.", ar: "تعذّر تغيير تفضيل التحديث أو المهمة المجدولة. تحقق من GamingDesktop-update.", tw: "更新設定或排程工作未能變更，請檢查 GamingDesktop-update 排程。", uk: "Не вдалося змінити всі параметри оновлення. Перевірте завдання GamingDesktop-update.", es: "No se pudo cambiar la preferencia de actualización ni la tarea programada. Comprueba GamingDesktop-update.", fr: "Le réglage des mises à jour ou la tâche planifiée n’a pas pu être modifié. Vérifiez GamingDesktop-update.", de: "Die Update-Einstellung oder die geplante Aufgabe konnte nicht geändert werden. Prüfen Sie GamingDesktop-update.", tr: "Güncelleme tercihi veya zamanlanmış görev değiştirilemedi. GamingDesktop-update görevini denetle.")),
             Ok(_) => None,
         };
         if let Some(msg) = notice {
-            unsafe { MessageBoxW(std::ptr::null_mut(), wide(msg).as_ptr(), wide("WinRust").as_ptr(), MB_ICONWARNING) };
+            unsafe { MessageBoxW(std::ptr::null_mut(), wide(msg).as_ptr(), wide("GamingDesktop").as_ptr(), MB_ICONWARNING) };
         }
         ping();
     });

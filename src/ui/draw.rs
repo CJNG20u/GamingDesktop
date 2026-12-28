@@ -142,12 +142,12 @@ pub(crate) unsafe fn switch(ui: &Ui, b: Box4, on: bool, dim: bool) {
 pub(crate) fn tile_color(name: &str) -> u32 {
     match name {
         "rust-search" => rgb(10, 132, 255),
-        "rtaskmgr-win32" => rgb(48, 209, 88),
-        "topbar" => rgb(94, 92, 230),
-        "rust-explorer" | "rust-explorer-app" => rgb(255, 159, 10),
+        "gd-rtaskmgr-win32" => rgb(48, 209, 88),
+        "gd-topbar" => rgb(94, 92, 230),
+        "gd-rust-explorer" | "gd-rust-explorer-app" => rgb(255, 159, 10),
         "wiztree" => rgb(191, 90, 242),
-        "photoview" => rgb(255, 55, 95),
-        "rust-shortcuts" => rgb(50, 173, 230),
+        "gd-photoview" => rgb(255, 55, 95),
+        "gd-rust-shortcuts" => rgb(50, 173, 230),
         "wintools" => rgb(48, 176, 199),
         "debloat" => rgb(100, 210, 255),
         "purge" => rgb(255, 69, 58),

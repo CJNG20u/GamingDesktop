@@ -5,7 +5,7 @@ use std::sync::atomic::{AtomicU32, AtomicUsize};
 pub(super) const CYCLE: u32 = WM_APP + 32;
 static WINDOW: AtomicUsize = AtomicUsize::new(0);
 static TRIGGER: AtomicU32 = AtomicU32::new(0);
-const FILE: &str = "topbar-snip-mode.txt";
+const FILE: &str = "gd-topbar-snip-mode.txt";
 
 pub(super) fn listen(hwnd: HWND, key: u32) {
     TRIGGER.store(key, Relaxed);

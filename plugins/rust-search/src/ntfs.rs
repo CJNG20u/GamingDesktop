@@ -214,7 +214,7 @@ pub(crate) fn maintain(drive: char, sh: Arc<Mutex<Shared>>) {
 /// Per-drive snapshot path. Under the account's own LOCALAPPDATA: for the SYSTEM service that is its private
 /// profile, so other users cannot read a listing of every file name on the disk.
 pub(crate) fn index_path(drive: char) -> Option<PathBuf> {
-    Some(PathBuf::from(env::var_os("LOCALAPPDATA")?).join("rs-search").join(format!("index-{drive}.bin")))
+    Some(PathBuf::from(env::var_os("LOCALAPPDATA")?).join("gd-rs-search").join(format!("index-{drive}.bin")))
 }
 
 /// The saved index and the journal position to resume from, if it still fits this volume's journal.

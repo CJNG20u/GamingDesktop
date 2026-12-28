@@ -111,7 +111,7 @@ mod tests {
         fn drop(&mut self) { let _ = std::fs::remove_dir_all(format!(r"\\?\{}", self.0.display())); }
     }
     fn temp_dir(tag: &str) -> TempDir {
-        let d = std::env::temp_dir().join(format!("winrust-exact-{tag}-{}", std::process::id()));
+        let d = std::env::temp_dir().join(format!("gamingdesktop-exact-{tag}-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(format!(r"\\?\{}", d.display()));
         std::fs::create_dir_all(&d).unwrap();
         TempDir(d)

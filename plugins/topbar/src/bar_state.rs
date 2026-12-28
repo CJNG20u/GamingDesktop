@@ -25,8 +25,8 @@ pub(crate) const TOOLS: i32 = -41; // Win7: the dropdown that holds Search, Task
 /// Registers shell and Settings IPC messages on the main bar window and allows them through UIPI.
 pub(crate) unsafe fn register_bar_msgs(hwnd: HWND) {
     TB_MSG.set(RegisterWindowMessageW(wide("TaskbarCreated").as_ptr()));
-    OPEN_BAR_SETTINGS_MSG.set(RegisterWindowMessageW(wide("WinRustOpenBarSettings").as_ptr()));
-    RELOAD_OPTS_MSG.set(RegisterWindowMessageW(wide("WinRustReloadBarOpts").as_ptr()));
+    OPEN_BAR_SETTINGS_MSG.set(RegisterWindowMessageW(wide("GamingDesktopOpenBarSettings").as_ptr()));
+    RELOAD_OPTS_MSG.set(RegisterWindowMessageW(wide("GamingDesktopReloadBarOpts").as_ptr()));
     ChangeWindowMessageFilterEx(hwnd, TB_MSG.get(), MSGFLT_ALLOW, null_mut());
     ChangeWindowMessageFilterEx(hwnd, OPEN_BAR_SETTINGS_MSG.get(), MSGFLT_ALLOW, null_mut());
     ChangeWindowMessageFilterEx(hwnd, RELOAD_OPTS_MSG.get(), MSGFLT_ALLOW, null_mut());
@@ -136,112 +136,112 @@ pub(crate) struct Cds {
 #[derive(Clone, Copy)]
 pub(crate) enum Opt { NoSearch, NoTaskView, NoGear, StartFirst, Keyboard, BigAltTab, HideDelay, SearchPill, FontPct, NoToasts, CpuWidget, MemWidget, NoStore, NoAltHover, MenuClick, OwnMonitor, PrtScRegion, NoKill, NeverCombine, PreviewGlass, AppIconPx, Island, IslandNotch, IslandSlim, NetWidget, NoSnip, FitContent, IslandKeepOpen, IndicatorStyle, StartGrid, StartWin7, NoDiscordCount, IslandRest, IslandQuiet, StartAll, ShotAlways, ShotNoClip, ShotNoFile, ShotFormat, ShotQuality, ShotUpload, ShotKey, GroupClick, NoDragSnap, TrayIconPx, GpuWidget, RecycleBin, NoLang, NoStartPins, NoIconContrast, Spacing, PowerOrder, MidNew, CompactStats, IslandStats, IslandSpeed, IslandDelay, IslandFullscreen, FloatDock, StartRecent, NoMenuHints, DragCancel, NavigationIconPx, RecNoSound, SecondNoStart, SecondNoPins, SecondNoTray, SecondNoClock, SecondNoWidgets, HideTrayIcons, Attention, NoStartSearch, ShotLens, ColorRgb, ShotHint, IslandAlertSize, DimIdle, DimStrength, DimDelay, NoNet, NoSound, NoClock, WheelWindow, NoChargeAnim, StartProgram, PrtScWindows, PreviewDelay, DockSpace, SideTitles, NoLowBattery, RecMic, IslandAllScreens, AltTabPointer, NoEmoji, FlatBar, SystemIcons, HideStartPower, NoDeviceBattery, NoVolKeys, WheelVolIcon, HideSlide, NoPowerConfirm, StartLogo, ClassicFlyouts, CalClock, CalNoReminders, CalNoNotifs, ShotAutoCopy }
 pub(crate) const OPTS: [(Opt, &str); 108] = [
-    (Opt::NoSearch, "topbar-no-search.txt"),
-    (Opt::NoTaskView, "topbar-no-taskview.txt"),
-    (Opt::NoGear, "topbar-no-gear.txt"),
-    (Opt::StartFirst, "topbar-start-first.txt"),
-    (Opt::Keyboard, "topbar-keyboard.txt"),
-    (Opt::BigAltTab, "topbar-big-alttab.txt"),
-    (Opt::HideDelay, "topbar-hide-delay.txt"),
-    (Opt::SearchPill, "topbar-search-pill.txt"),
-    (Opt::FontPct, "topbar-font-percent.txt"),
-    (Opt::NoToasts, "topbar-no-toasts.txt"),
-    (Opt::CpuWidget, "topbar-widget-cpu.txt"),
-    (Opt::MemWidget, "topbar-widget-memory.txt"),
-    (Opt::NoStore, "topbar-no-store.txt"),
-    (Opt::NoAltHover, "topbar-no-alttab-hover.txt"),
-    (Opt::MenuClick, "topbar-menu-click.txt"),
-    (Opt::OwnMonitor, "topbar-own-monitor.txt"),
-    (Opt::PrtScRegion, "topbar-prtsc-region.txt"),
-    (Opt::NoKill, "topbar-no-kill.txt"),
-    (Opt::NeverCombine, "topbar-never-combine.txt"),
-    (Opt::PreviewGlass, "topbar-preview-glass.txt"),
-    (Opt::AppIconPx, "topbar-app-icon-px.txt"), // 0: follow the Icons size; else the app icons' size in logical px
-    (Opt::Island, "topbar-island.txt"), // the Dynamic Island at the top of the screen
-    (Opt::IslandNotch, "topbar-island-notch.txt"), // 1: hangs from the top edge like a notch instead of floating
-    (Opt::IslandSlim, "topbar-island-slim.txt"), // 1: folds into a thin line when nothing is going on
-    (Opt::NetWidget, "topbar-widget-network.txt"), // download and upload speed (#507): 0 off, 1 auto, 2 MB/s, 3 Mb/s
-    (Opt::NoSnip, "topbar-no-snip.txt"), // 1: Win+Shift+S / PrtSc reach Windows and other capture tools
-    (Opt::FitContent, "topbar-fit-content.txt"),
-    (Opt::IslandKeepOpen, "topbar-island-keep-open.txt"),
-    (Opt::IndicatorStyle, "topbar-indicator-style.txt"), // the running-app mark: 0 pill, 1 dot, 2 wide line, 3 none
-    (Opt::StartGrid, "topbar-start-grid.txt"), // 1: Start shows its apps as a grid of tiles
-    (Opt::StartWin7, "topbar-start-win7.txt"), // 1: Start uses the two-column Windows 7 layout in any style
-    (Opt::NoDiscordCount, "topbar-no-discord-count.txt"), // 1: no unread count on Discord's button
-    (Opt::IslandRest, "topbar-island-rest.txt"), // what is left of the island at rest: 0 a tiny line, 1 nothing, 2 a pill with the clock
-    (Opt::IslandQuiet, "topbar-island-quiet.txt"), // 0 follows the island as before, 1 off, 2 on even without the resting pill
-    (Opt::StartAll, "topbar-start-all-shortcuts.txt"), // 1: Start lists every shortcut, not only what Windows' own Start lists
-    (Opt::ShotAlways, "topbar-shot-always.txt"),
-    (Opt::ShotNoClip, "topbar-shot-no-clipboard.txt"),
-    (Opt::ShotNoFile, "topbar-shot-no-file.txt"),
-    (Opt::ShotFormat, "topbar-shot-format.txt"),
-    (Opt::ShotQuality, "topbar-shot-quality.txt"),
-    (Opt::ShotUpload, "topbar-shot-upload.txt"),
-    (Opt::ShotKey, "topbar-shot-key.txt"),
-    (Opt::GroupClick, "topbar-group-click.txt"), // grouped button left-click: 0 default, 1 last active (minimize), 2 last active (cycle)
-    (Opt::NoDragSnap, "topbar-no-drag-snap.txt"), // 1: dropping a window on a screen edge leaves it as it is (#936)
-    (Opt::TrayIconPx, "topbar-tray-icon-px.txt"), // tray icon size, 0 = 16 (#615)
-    (Opt::GpuWidget, "topbar-widget-gpu.txt"), // (#853)
-    (Opt::RecycleBin, "topbar-recycle-bin.txt"), // 1: a Recycle Bin button by Task View (#956)
-    (Opt::NoLang, "topbar-no-lang.txt"), // 1: no input-language label (DEU, ENG...) in the system group; the layouts and their hotkeys stay
-    (Opt::NoStartPins, "topbar-no-start-pins.txt"), // 1: hide the classic Start pinned section
-    (Opt::NoIconContrast, "topbar-no-icon-contrast.txt"), // 1: draw icons with their own colours, no contrast correction (#533)
-    (Opt::Spacing, "topbar-spacing.txt"), // room around the app icons: an index into SPACING_AIR
-    (Opt::PowerOrder, "topbar-power-order.txt"), // the pill's power buttons, left to right: 0 Restart, Hibernate, Shut down; 1 Restart, Shut down, Hibernate; 2 Hibernate, Restart, Shut down; 3 Hibernate, Shut down, Restart; 4 Shut down, Hibernate, Restart; 5 Shut down, Restart, Hibernate
-    (Opt::MidNew, "topbar-mid-click.txt"), // middle click on a button: 0 close the window (default), 1 open a new instance, 2 do nothing
-    (Opt::CompactStats, "topbar-compact-stats.txt"), // 1: the CPU and RAM pills share one pill, CPU over RAM, so the row keeps its air
-    (Opt::IslandStats, "topbar-island-stats.txt"), // 1: the clock pill also shows the processor, the memory and the network
-    (Opt::IslandSpeed, "topbar-island-speed.txt"), // how fast it opens and closes: 0 normal, 1 fast, 2 slow
-    (Opt::IslandDelay, "topbar-island-delay.txt"), // how long the pointer rests on the edge first: 0 normal, 1 short, 2 long
-    (Opt::IslandFullscreen, "topbar-island-fullscreen.txt"), // 1: it stays over full-screen apps too
-    (Opt::FloatDock, "topbar-float-dock.txt"), // 1: the bar floats over full-screen windows; the option needs no auto-hide
-    (Opt::StartRecent, "topbar-start-recent.txt"),
-    (Opt::NoMenuHints, "topbar-no-menu-hints.txt"), // 1: the bar's right-click menu keeps its shortcut hints (Win+D and friends) to itself
-    (Opt::DragCancel, "topbar-drag-cancel.txt"), // a drag over the bar is cancelled by: 0 the right button (the default), 1 the middle button, 2 never
-    (Opt::NavigationIconPx, "topbar-navigation-icon-px.txt"), // taskbar buttons; 0 follows Icons
-    (Opt::RecNoSound, "topbar-record-no-sound.txt"), // 1: screen recordings are silent
-    (Opt::SecondNoStart, "topbar-second-no-start.txt"), // 1: the second screens' bars have no Start button
-    (Opt::SecondNoPins, "topbar-second-no-pins.txt"), // 1: the second screens' bars show no pinned apps that are not running
-    (Opt::SecondNoTray, "topbar-second-no-tray.txt"), // 1: the second screens' bars have no tray icons or overflow button
-    (Opt::SecondNoClock, "topbar-second-no-clock.txt"), // 1: the second screens' bars have no clock
-    (Opt::SecondNoWidgets, "topbar-second-no-widgets.txt"), // 1: the second screens' bars have no widgets (processor, memory, the mods')
-    (Opt::HideTrayIcons, "topbar-hide-tray-icons.txt"), // the tray icons to hide, one exe name or GUID per line (not a number like the others)
-    (Opt::Attention, "topbar-attention.txt"),
-    (Opt::NoStartSearch, "topbar-no-start-search.txt"),
-    (Opt::ShotLens, "topbar-shot-lens.txt"),
-    (Opt::ColorRgb, "topbar-shot-color-rgb.txt"),
-    (Opt::ShotHint, "topbar-shot-hint.txt"),
-    (Opt::IslandAlertSize, "topbar-island-alert-size.txt"),
-    (Opt::DimIdle, "topbar-dim-idle.txt"), (Opt::DimStrength, "topbar-dim-strength.txt"), (Opt::DimDelay, "topbar-dim-delay.txt"),
-    (Opt::NoNet, "topbar-no-network.txt"), // 1: no network icon in the system group; the volume icon opens the same panel
-    (Opt::NoSound, "topbar-no-sound.txt"), // 1: no sound/volume icon in the system group
-    (Opt::NoClock, "topbar-no-clock.txt"), // 1: no clock on the primary bar
-    (Opt::WheelWindow, "topbar-wheel-window.txt"), // 1: the wheel over an app's button minimizes, restores and maximizes its window (#1927)
-    (Opt::NoChargeAnim, "topbar-no-charge-animation.txt"), // 1: the battery stands still while charging, its level with a bolt (#1508)
-    (Opt::StartProgram, "topbar-start-program.txt"), // the program Start opens instead of ours, a command line (not a number like the others)
-    (Opt::PrtScWindows, "topbar-prtsc-windows.txt"), // 1: PrtSc opens Windows' Snipping Tool instead of our own capture (#1054)
-    (Opt::PreviewDelay, "topbar-preview-delay.txt"), // how long the pointer rests on a button before its previews or tip: 0 normal, 1 short, 2 long (#1644)
-    (Opt::DockSpace, "topbar-dock-space.txt"), // 1: windows stop above the floating dock instead of reaching under it (#1604)
-    (Opt::SideTitles, "topbar-side-titles.txt"), // 1: a bar on the left or right is wide, one row with the title per window (#1500)
-    (Opt::NoLowBattery, "topbar-no-low-battery.txt"),
-    (Opt::RecMic, "topbar-record-mic.txt"), // 1: screen recordings have the microphone too
-    (Opt::IslandAllScreens, "topbar-island-all-screens.txt"),
-    (Opt::AltTabPointer, "topbar-alttab-pointer.txt"), // 1: per-monitor Alt+Tab takes the mouse pointer's monitor, not the active window's
-    (Opt::NoEmoji, "topbar-no-emoji.txt"), // 1: Win+. / Win+; reach Windows' own emoji picker instead of ours (#2775)
-    (Opt::FlatBar, "topbar-flat.txt"), // 1: a plain bar, no edge line or glow (the frosted look off)
-    (Opt::SystemIcons, "topbar-system-icons.txt"),
-    (Opt::HideStartPower, "topbar-hide-start-power.txt"), // bitmask (1 << id) of hidden Start menu power/session buttons
-    (Opt::NoDeviceBattery, "topbar-no-device-battery.txt"), // 1: hide Bluetooth and wireless device battery icons from the taskbar
-    (Opt::NoVolKeys, "topbar-no-volume-keys.txt"), // 1: the volume keys reach Volume2 and the like first (#3235)
-    (Opt::WheelVolIcon, "topbar-wheel-volume-icon.txt"), // 1: the wheel changes the volume only over the sound icon (#3244)
-    (Opt::HideSlide, "topbar-hide-slide.txt"), // auto-hide slide animation: 0 normal, 1 fast, 2 off
-    (Opt::NoPowerConfirm, "topbar-no-power-confirm.txt"), // 1: skip confirmation before power actions (#2905)
-    (Opt::StartLogo, "topbar-start-icon.txt"),
-    (Opt::ClassicFlyouts, "topbar-classic-flyouts.txt"), // 1: separate Windows 10-style volume and network flyouts (#2709)
-    (Opt::CalClock, "topbar-cal-clock.txt"), // 1: large live digital clock with seconds in Calendar flyout (#2709)
-    (Opt::CalNoReminders, "topbar-cal-no-reminders.txt"), // 1: hide Reminders section in Calendar flyout (#2709)
-    (Opt::CalNoNotifs, "topbar-cal-no-notifs.txt"), // 1: hide Notifications section in Calendar flyout (#2709)
-    (Opt::ShotAutoCopy, "topbar-shot-autocopy.txt"), // 1: auto-copy captures and show an edit notice
+    (Opt::NoSearch, "gd-topbar-no-search.txt"),
+    (Opt::NoTaskView, "gd-topbar-no-taskview.txt"),
+    (Opt::NoGear, "gd-topbar-no-gear.txt"),
+    (Opt::StartFirst, "gd-topbar-start-first.txt"),
+    (Opt::Keyboard, "gd-topbar-keyboard.txt"),
+    (Opt::BigAltTab, "gd-topbar-big-alttab.txt"),
+    (Opt::HideDelay, "gd-topbar-hide-delay.txt"),
+    (Opt::SearchPill, "gd-topbar-search-pill.txt"),
+    (Opt::FontPct, "gd-topbar-font-percent.txt"),
+    (Opt::NoToasts, "gd-topbar-no-toasts.txt"),
+    (Opt::CpuWidget, "gd-topbar-widget-cpu.txt"),
+    (Opt::MemWidget, "gd-topbar-widget-memory.txt"),
+    (Opt::NoStore, "gd-topbar-no-store.txt"),
+    (Opt::NoAltHover, "gd-topbar-no-alttab-hover.txt"),
+    (Opt::MenuClick, "gd-topbar-menu-click.txt"),
+    (Opt::OwnMonitor, "gd-topbar-own-monitor.txt"),
+    (Opt::PrtScRegion, "gd-topbar-prtsc-region.txt"),
+    (Opt::NoKill, "gd-topbar-no-kill.txt"),
+    (Opt::NeverCombine, "gd-topbar-never-combine.txt"),
+    (Opt::PreviewGlass, "gd-topbar-preview-glass.txt"),
+    (Opt::AppIconPx, "gd-topbar-app-icon-px.txt"), // 0: follow the Icons size; else the app icons' size in logical px
+    (Opt::Island, "gd-topbar-island.txt"), // the Dynamic Island at the top of the screen
+    (Opt::IslandNotch, "gd-topbar-island-notch.txt"), // 1: hangs from the top edge like a notch instead of floating
+    (Opt::IslandSlim, "gd-topbar-island-slim.txt"), // 1: folds into a thin line when nothing is going on
+    (Opt::NetWidget, "gd-topbar-widget-network.txt"), // download and upload speed (#507): 0 off, 1 auto, 2 MB/s, 3 Mb/s
+    (Opt::NoSnip, "gd-topbar-no-snip.txt"), // 1: Win+Shift+S / PrtSc reach Windows and other capture tools
+    (Opt::FitContent, "gd-topbar-fit-content.txt"),
+    (Opt::IslandKeepOpen, "gd-topbar-island-keep-open.txt"),
+    (Opt::IndicatorStyle, "gd-topbar-indicator-style.txt"), // the running-app mark: 0 pill, 1 dot, 2 wide line, 3 none
+    (Opt::StartGrid, "gd-topbar-start-grid.txt"), // 1: Start shows its apps as a grid of tiles
+    (Opt::StartWin7, "gd-topbar-start-win7.txt"), // 1: Start uses the two-column Windows 7 layout in any style
+    (Opt::NoDiscordCount, "gd-topbar-no-discord-count.txt"), // 1: no unread count on Discord's button
+    (Opt::IslandRest, "gd-topbar-island-rest.txt"), // what is left of the island at rest: 0 a tiny line, 1 nothing, 2 a pill with the clock
+    (Opt::IslandQuiet, "gd-topbar-island-quiet.txt"), // 0 follows the island as before, 1 off, 2 on even without the resting pill
+    (Opt::StartAll, "gd-topbar-start-all-shortcuts.txt"), // 1: Start lists every shortcut, not only what Windows' own Start lists
+    (Opt::ShotAlways, "gd-topbar-shot-always.txt"),
+    (Opt::ShotNoClip, "gd-topbar-shot-no-clipboard.txt"),
+    (Opt::ShotNoFile, "gd-topbar-shot-no-file.txt"),
+    (Opt::ShotFormat, "gd-topbar-shot-format.txt"),
+    (Opt::ShotQuality, "gd-topbar-shot-quality.txt"),
+    (Opt::ShotUpload, "gd-topbar-shot-upload.txt"),
+    (Opt::ShotKey, "gd-topbar-shot-key.txt"),
+    (Opt::GroupClick, "gd-topbar-group-click.txt"), // grouped button left-click: 0 default, 1 last active (minimize), 2 last active (cycle)
+    (Opt::NoDragSnap, "gd-topbar-no-drag-snap.txt"), // 1: dropping a window on a screen edge leaves it as it is (#936)
+    (Opt::TrayIconPx, "gd-topbar-tray-icon-px.txt"), // tray icon size, 0 = 16 (#615)
+    (Opt::GpuWidget, "gd-topbar-widget-gpu.txt"), // (#853)
+    (Opt::RecycleBin, "gd-topbar-recycle-bin.txt"), // 1: a Recycle Bin button by Task View (#956)
+    (Opt::NoLang, "gd-topbar-no-lang.txt"), // 1: no input-language label (DEU, ENG...) in the system group; the layouts and their hotkeys stay
+    (Opt::NoStartPins, "gd-topbar-no-start-pins.txt"), // 1: hide the classic Start pinned section
+    (Opt::NoIconContrast, "gd-topbar-no-icon-contrast.txt"), // 1: draw icons with their own colours, no contrast correction (#533)
+    (Opt::Spacing, "gd-topbar-spacing.txt"), // room around the app icons: an index into SPACING_AIR
+    (Opt::PowerOrder, "gd-topbar-power-order.txt"), // the pill's power buttons, left to right: 0 Restart, Hibernate, Shut down; 1 Restart, Shut down, Hibernate; 2 Hibernate, Restart, Shut down; 3 Hibernate, Shut down, Restart; 4 Shut down, Hibernate, Restart; 5 Shut down, Restart, Hibernate
+    (Opt::MidNew, "gd-topbar-mid-click.txt"), // middle click on a button: 0 close the window (default), 1 open a new instance, 2 do nothing
+    (Opt::CompactStats, "gd-topbar-compact-stats.txt"), // 1: the CPU and RAM pills share one pill, CPU over RAM, so the row keeps its air
+    (Opt::IslandStats, "gd-topbar-island-stats.txt"), // 1: the clock pill also shows the processor, the memory and the network
+    (Opt::IslandSpeed, "gd-topbar-island-speed.txt"), // how fast it opens and closes: 0 normal, 1 fast, 2 slow
+    (Opt::IslandDelay, "gd-topbar-island-delay.txt"), // how long the pointer rests on the edge first: 0 normal, 1 short, 2 long
+    (Opt::IslandFullscreen, "gd-topbar-island-fullscreen.txt"), // 1: it stays over full-screen apps too
+    (Opt::FloatDock, "gd-topbar-float-dock.txt"), // 1: the bar floats over full-screen windows; the option needs no auto-hide
+    (Opt::StartRecent, "gd-topbar-start-recent.txt"),
+    (Opt::NoMenuHints, "gd-topbar-no-menu-hints.txt"), // 1: the bar's right-click menu keeps its shortcut hints (Win+D and friends) to itself
+    (Opt::DragCancel, "gd-topbar-drag-cancel.txt"), // a drag over the bar is cancelled by: 0 the right button (the default), 1 the middle button, 2 never
+    (Opt::NavigationIconPx, "gd-topbar-navigation-icon-px.txt"), // taskbar buttons; 0 follows Icons
+    (Opt::RecNoSound, "gd-topbar-record-no-sound.txt"), // 1: screen recordings are silent
+    (Opt::SecondNoStart, "gd-topbar-second-no-start.txt"), // 1: the second screens' bars have no Start button
+    (Opt::SecondNoPins, "gd-topbar-second-no-pins.txt"), // 1: the second screens' bars show no pinned apps that are not running
+    (Opt::SecondNoTray, "gd-topbar-second-no-tray.txt"), // 1: the second screens' bars have no tray icons or overflow button
+    (Opt::SecondNoClock, "gd-topbar-second-no-clock.txt"), // 1: the second screens' bars have no clock
+    (Opt::SecondNoWidgets, "gd-topbar-second-no-widgets.txt"), // 1: the second screens' bars have no widgets (processor, memory, the mods')
+    (Opt::HideTrayIcons, "gd-topbar-hide-tray-icons.txt"), // the tray icons to hide, one exe name or GUID per line (not a number like the others)
+    (Opt::Attention, "gd-topbar-attention.txt"),
+    (Opt::NoStartSearch, "gd-topbar-no-start-search.txt"),
+    (Opt::ShotLens, "gd-topbar-shot-lens.txt"),
+    (Opt::ColorRgb, "gd-topbar-shot-color-rgb.txt"),
+    (Opt::ShotHint, "gd-topbar-shot-hint.txt"),
+    (Opt::IslandAlertSize, "gd-topbar-island-alert-size.txt"),
+    (Opt::DimIdle, "gd-topbar-dim-idle.txt"), (Opt::DimStrength, "gd-topbar-dim-strength.txt"), (Opt::DimDelay, "gd-topbar-dim-delay.txt"),
+    (Opt::NoNet, "gd-topbar-no-network.txt"), // 1: no network icon in the system group; the volume icon opens the same panel
+    (Opt::NoSound, "gd-topbar-no-sound.txt"), // 1: no sound/volume icon in the system group
+    (Opt::NoClock, "gd-topbar-no-clock.txt"), // 1: no clock on the primary bar
+    (Opt::WheelWindow, "gd-topbar-wheel-window.txt"), // 1: the wheel over an app's button minimizes, restores and maximizes its window (#1927)
+    (Opt::NoChargeAnim, "gd-topbar-no-charge-animation.txt"), // 1: the battery stands still while charging, its level with a bolt (#1508)
+    (Opt::StartProgram, "gd-topbar-start-program.txt"), // the program Start opens instead of ours, a command line (not a number like the others)
+    (Opt::PrtScWindows, "gd-topbar-prtsc-windows.txt"), // 1: PrtSc opens Windows' Snipping Tool instead of our own capture (#1054)
+    (Opt::PreviewDelay, "gd-topbar-preview-delay.txt"), // how long the pointer rests on a button before its previews or tip: 0 normal, 1 short, 2 long (#1644)
+    (Opt::DockSpace, "gd-topbar-dock-space.txt"), // 1: windows stop above the floating dock instead of reaching under it (#1604)
+    (Opt::SideTitles, "gd-topbar-side-titles.txt"), // 1: a bar on the left or right is wide, one row with the title per window (#1500)
+    (Opt::NoLowBattery, "gd-topbar-no-low-battery.txt"),
+    (Opt::RecMic, "gd-topbar-record-mic.txt"), // 1: screen recordings have the microphone too
+    (Opt::IslandAllScreens, "gd-topbar-island-all-screens.txt"),
+    (Opt::AltTabPointer, "gd-topbar-alttab-pointer.txt"), // 1: per-monitor Alt+Tab takes the mouse pointer's monitor, not the active window's
+    (Opt::NoEmoji, "gd-topbar-no-emoji.txt"), // 1: Win+. / Win+; reach Windows' own emoji picker instead of ours (#2775)
+    (Opt::FlatBar, "gd-topbar-flat.txt"), // 1: a plain bar, no edge line or glow (the frosted look off)
+    (Opt::SystemIcons, "gd-topbar-system-icons.txt"),
+    (Opt::HideStartPower, "gd-topbar-hide-start-power.txt"), // bitmask (1 << id) of hidden Start menu power/session buttons
+    (Opt::NoDeviceBattery, "gd-topbar-no-device-battery.txt"), // 1: hide Bluetooth and wireless device battery icons from the taskbar
+    (Opt::NoVolKeys, "gd-topbar-no-volume-keys.txt"), // 1: the volume keys reach Volume2 and the like first (#3235)
+    (Opt::WheelVolIcon, "gd-topbar-wheel-volume-icon.txt"), // 1: the wheel changes the volume only over the sound icon (#3244)
+    (Opt::HideSlide, "gd-topbar-hide-slide.txt"), // auto-hide slide animation: 0 normal, 1 fast, 2 off
+    (Opt::NoPowerConfirm, "gd-topbar-no-power-confirm.txt"), // 1: skip confirmation before power actions (#2905)
+    (Opt::StartLogo, "gd-topbar-start-icon.txt"),
+    (Opt::ClassicFlyouts, "gd-topbar-classic-flyouts.txt"), // 1: separate Windows 10-style volume and network flyouts (#2709)
+    (Opt::CalClock, "gd-topbar-cal-clock.txt"), // 1: large live digital clock with seconds in Calendar flyout (#2709)
+    (Opt::CalNoReminders, "gd-topbar-cal-no-reminders.txt"), // 1: hide Reminders section in Calendar flyout (#2709)
+    (Opt::CalNoNotifs, "gd-topbar-cal-no-notifs.txt"), // 1: hide Notifications section in Calendar flyout (#2709)
+    (Opt::ShotAutoCopy, "gd-topbar-shot-autocopy.txt"), // 1: auto-copy captures and show an edit notice
 ];
 thread_local! {
     pub(crate) static HOST: Cell<HWND> = const { Cell::new(null_mut()) };

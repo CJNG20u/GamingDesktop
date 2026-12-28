@@ -268,7 +268,7 @@ mod tests {
         let this_exe = std::env::current_exe().unwrap();
         let name = this_exe.file_name().unwrap().to_string_lossy();
         assert!(matching_process_in_session(this_session, |exe| exe.eq_ignore_ascii_case(&name)));
-        assert!(!matching_process_in_session(this_session, |exe| exe == "definitely-not-a-winrust-test-process.exe"));
+        assert!(!matching_process_in_session(this_session, |exe| exe == "definitely-not-a-gamingdesktop-test-process.exe"));
     }
 
     #[test]

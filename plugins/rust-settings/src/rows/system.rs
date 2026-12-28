@@ -116,7 +116,7 @@ pub(crate) fn shortcuts_rows() -> Vec<Row> {
         tf!("Изменено: {}", "Modified: {}", ar: "تاريخ التعديل: {}", ja: "変更: {}", pt: "Alterados: {}", zh: "已修改：{}", es: "Modificados: {}", tw: "已修改：{}", uk: "Змінено: {}", fr: "Modifiés : {}", de: "Geändert: {}", tr: "Değiştirilen: {}", custom)
     };
     let action_label = if installed {
-        t!("Открыть настройку клавиш…", "Open WinRust Shortcuts…", ar: "فتح اختصارات WinRust…", ja: "ショートカット設定を開く…", pt: "Abrir Atalhos da WinRust…", zh: "打开快捷键设置工具…", es: "Abrir Atajos de WinRust…", tw: "開啟 WinRust 快速鍵…", uk: "Відкрити налаштування клавіш…", fr: "Ouvrir les raccourcis WinRust…", de: "WinRust-Tastenkürzel öffnen…", tr: "WinRust Kısayolları'nı aç…")
+        t!("Открыть настройку клавиш…", "Open GamingDesktop Shortcuts…", ar: "فتح اختصارات GamingDesktop…", ja: "ショートカット設定を開く…", pt: "Abrir Atalhos da GamingDesktop…", zh: "打开快捷键设置工具…", es: "Abrir Atajos de GamingDesktop…", tw: "開啟 GamingDesktop 快速鍵…", uk: "Відкрити налаштування клавіш…", fr: "Ouvrir les raccourcis GamingDesktop…", de: "GamingDesktop-Tastenkürzel öffnen…", tr: "GamingDesktop Kısayolları'nı aç…")
     } else {
         t!("Открыть shortcuts.txt в Блокноте…", "Edit shortcuts.txt in Notepad…", ar: "تحرير shortcuts.txt في Notepad…", ja: "メモ帳で shortcuts.txt を編集…", pt: "Editar shortcuts.txt no Bloco de Notas…", zh: "用记事本编辑 shortcuts.txt…", es: "Editar shortcuts.txt en el Bloc de notas…", tw: "以記事本編輯 shortcuts.txt…", uk: "Відкрити shortcuts.txt у Блокноті…", fr: "Modifier shortcuts.txt dans le Bloc-notes…", de: "shortcuts.txt im Editor bearbeiten…", tr: "shortcuts.txt dosyasını Not Defteri'nde düzenle…")
     };

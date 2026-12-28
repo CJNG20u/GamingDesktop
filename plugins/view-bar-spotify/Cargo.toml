@@ -2,9 +2,14 @@
 name = "view-bar-spotify"
 version = "2.0.1"
 edition = "2024"
+autobins = false
 authors = ["jefimdev"]
 description = "Now-playing widget for the WinRust taskbar"
 publish = false
+
+[[bin]]
+name = "gd-view-bar-spotify"
+path = "src/main.rs"
 
 [dependencies]
 # so a biblioteca oficial da Microsoft: janela, desenho, texto, som e musica ja existem no Windows

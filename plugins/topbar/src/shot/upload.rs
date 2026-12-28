@@ -24,7 +24,7 @@ pub(super) fn send(c: shotcfg::Cfg, name: String, mime: &'static str, bytes: Vec
 
 fn curl(c: &shotcfg::Cfg, name: &str, mime: &str, bytes: &[u8]) -> Result<String, String> {
     use std::{io::Write, os::windows::process::CommandExt, process::{Command, Stdio}};
-    let (args, input) = shotcfg::upload(c, name, mime, bytes).map_err(|what| format!("topbar-shot.txt: {what}"))?;
+    let (args, input) = shotcfg::upload(c, name, mime, bytes).map_err(|what| format!("gd-topbar-shot.txt: {what}"))?;
     let mut dir = [0u16; 260];
     let n = unsafe { windows_sys::Win32::System::SystemInformation::GetSystemDirectoryW(dir.as_mut_ptr(), 260) } as usize;
     let exe = PathBuf::from(String::from_utf16_lossy(&dir[..n.min(260)])).join("curl.exe"); // not by PATH: the bar runs elevated

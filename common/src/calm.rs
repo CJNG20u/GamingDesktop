@@ -20,13 +20,13 @@ const MARK: MEMORY_PRIORITY = MEMORY_PRIORITY_MEDIUM;
 
 /// On top of `eco::KEEP`: file managers may be copying; what runs in a terminal is not seen as a window of its own.
 const KEEP_TOO: &[&str] = &[
-    "explorer.exe", "rust-explorer.exe", "applicationframehost.exe", "windowsterminal.exe", "openconsole.exe", "conhost.exe", "cmd.exe",
+    "explorer.exe", "gd-rust-explorer.exe", "applicationframehost.exe", "windowsterminal.exe", "openconsole.exe", "conhost.exe", "cmd.exe",
     "powershell.exe", "pwsh.exe",
 ];
 
 /// The switch file (rtaskmgr's Speed page writes it, topbar's thread acts on it).
 pub fn auto_file() -> Option<PathBuf> {
-    Some(PathBuf::from(crate::launch::program_data_dir()).join(r"WinRust\calm.txt"))
+    Some(PathBuf::from(crate::launch::program_data_dir()).join(r"GamingDesktop\calm.txt"))
 }
 
 pub fn auto_on() -> bool {

@@ -5,7 +5,7 @@ use super::*;
 pub fn init(hi: HINSTANCE) {
     pinned_load();
     unsafe {
-        let class = wide("topbar_fly");
+        let class = wide("gd-topbar_fly");
         let wc = WNDCLASSW { lpfnWndProc: Some(proc), hInstance: hi, hCursor: LoadCursorW(null_mut(), IDC_ARROW), lpszClassName: class.as_ptr(), ..zeroed() };
         RegisterClassW(&wc);
     }

@@ -91,8 +91,8 @@ pub(crate) fn click_power_order(x: i32, left: i32, right: i32, dpi: i32) {
     let p = |v: i32| v * dpi / 96;
     let r = RECT { left: 0, top: 0, right: 0, bottom: p(ROW_H) };
     if let Some(slot) = (0..3).find(|&i| { let pr = power_pill_rect(i, right - p(18), r, dpi); x >= pr.left && x < pr.right }) {
-        let next = shift_power_order(super::read_opt("topbar-power-order.txt"), slot);
-        super::write_opt("topbar-power-order.txt", next, 0);
+        let next = shift_power_order(super::read_opt("gd-topbar-power-order.txt"), slot);
+        super::write_opt("gd-topbar-power-order.txt", next, 0);
     }
     let _ = left;
 }
@@ -105,7 +105,7 @@ pub(crate) unsafe fn paint_power_order(dc: HDC, ink: &mut Ink, r: RECT, t: &Them
     let lr = RECT { left: inner.left, right: (first_pr.left - p(10)).max(inner.left), ..inner };
     let title = t!("Порядок кнопок питания", "Power button order", tw: "電源按鈕順序", zh: "电源按钮顺序", es: "Orden de los botones de energía", uk: "Порядок кнопок живлення", ar: "ترتيب أزرار الطاقة", fr: "Ordre des boutons d’alimentation", de: "Reihenfolge der Ein/Aus-Schaltflächen", tr: "Güç düğmelerinin sırası");
     let hint = t!("Нажмите кнопку, чтобы сдвинуть", "Click a button to move it right", zh: "点击按钮向右移动", tw: "按一下按鈕向右移動", es: "Clic para mover a la derecha", ja: "クリックで右へ移動", pt: "Clique para mover à direita", uk: "Натисніть, щоб зсунути праворуч", ar: "انقر على زر لنقله إلى اليمين", fr: "Cliquez sur un bouton pour le déplacer à droite", de: "Klicken Sie auf eine Schaltfläche, um sie nach rechts zu verschieben", tr: "Sağa taşımak için bir düğmeye tıklayın");
-    let seq = POWER_ORDERS[super::read_opt("topbar-power-order.txt").min(5) as usize];
+    let seq = POWER_ORDERS[super::read_opt("gd-topbar-power-order.txt").min(5) as usize];
     let faces = [
         ("\u{E777}", t!("Перезагр.", "Restart", ar: "إعادة التشغيل", zh: "重启", tw: "重新啟動", es: "Reiniciar", ja: "再起動", pt: "Reiniciar", uk: "Перезагр.", fr: "Redémarrer", de: "Neu starten", tr: "Y. başlat")),
         ("\u{E823}", t!("Гибернац.", "Hibernate", ar: "الإسبات", zh: "休眠", tw: "休眠", es: "Hibernar", ja: "休止状態", pt: "Hibernar", uk: "Гібернац.", fr: "Hiberner", de: "Ruhezust.", tr: "Beklet")),

@@ -25,7 +25,7 @@ pub(crate) const LAST: usize = CHOOSE;
 fn file() -> Option<PathBuf> {
     env::var_os("APPDATA")
         .filter(|v| !v.is_empty())
-        .map(|a| PathBuf::from(a).join(r"rust-explorer\start-dir.txt"))
+        .map(|a| PathBuf::from(a).join(r"gd-rust-explorer\start-dir.txt"))
 }
 
 fn home_dir() -> Option<PathBuf> {

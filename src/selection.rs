@@ -1,6 +1,6 @@
 //! Default component selection for the installer window and `install all`.
 
-pub(crate) const RUST_EXPLORER: &str = "rust-explorer";
+pub(crate) const RUST_EXPLORER: &str = "gd-rust-explorer";
 
 pub(crate) fn selected_by_default(name: &str, installed: bool) -> bool {
     name != RUST_EXPLORER || installed
@@ -36,8 +36,8 @@ pub(crate) fn plan(rows: &[usize], installed: impl Fn(usize) -> bool, wanted: im
 /// A switch that drags another along: rust-explorer needs topbar (on pulls topbar on, topbar off pulls rust-explorer off).
 pub(crate) fn linked(name: &str, on: bool) -> Option<(&'static str, bool)> {
     match (name, on) {
-        (RUST_EXPLORER, true) => Some(("topbar", true)),
-        ("topbar", false) => Some((RUST_EXPLORER, false)),
+        (RUST_EXPLORER, true) => Some(("gd-topbar", true)),
+        ("gd-topbar", false) => Some((RUST_EXPLORER, false)),
         _ => None,
     }
 }
@@ -80,7 +80,7 @@ pub(crate) fn update_action(name: &str, bulk: bool, yes: bool) -> UpdateAction {
 
 /// The tools that replace nothing in Windows: the window installs them without questions.
 pub(crate) fn replaces_nothing(name: &str) -> bool {
-    matches!(name, "wiztree" | "photoview" | "rust-settings")
+    matches!(name, "wiztree" | "gd-photoview" | "gd-rust-settings")
 }
 
 /// What the window has picked when it opens: what is installed, and on a system without WinRust the tools that replace nothing.
@@ -94,10 +94,10 @@ mod tests {
 
     #[test]
     fn install_order_expands_defaults_and_deduplicates_in_table_order() {
-        let plugins = ["rust-search", "topbar", RUST_EXPLORER, "purge"];
+        let plugins = ["rust-search", "gd-topbar", RUST_EXPLORER, "purge"];
         let defaults = || [0, 1].into_iter();
         let find = |name: &str| plugins.iter().position(|&plugin| plugin == name);
-        assert_eq!(install_order(&[RUST_EXPLORER, "all", "topbar"], defaults, find), Ok(vec![0, 1, 2]));
+        assert_eq!(install_order(&[RUST_EXPLORER, "all", "gd-topbar"], defaults, find), Ok(vec![0, 1, 2]));
         assert_eq!(install_order(&["purge", "unknown"], defaults, find), Err("unknown"));
     }
 
@@ -113,9 +113,9 @@ mod tests {
 
     #[test]
     fn explorer_and_topbar_go_together() {
-        assert_eq!(linked(RUST_EXPLORER, true), Some(("topbar", true)));
-        assert_eq!(linked("topbar", false), Some((RUST_EXPLORER, false)));
-        assert_eq!(linked("topbar", true), None);
+        assert_eq!(linked(RUST_EXPLORER, true), Some(("gd-topbar", true)));
+        assert_eq!(linked("gd-topbar", false), Some((RUST_EXPLORER, false)));
+        assert_eq!(linked("gd-topbar", true), None);
     }
 
     #[test]
@@ -134,7 +134,7 @@ mod tests {
     #[test]
     fn fresh_install_does_not_replace_explorer_by_default() {
         assert!(!selected_by_default(RUST_EXPLORER, false));
-        assert!(selected_by_default("topbar", false));
+        assert!(selected_by_default("gd-topbar", false));
         assert!(selected_by_default("rust-search", false));
     }
 
@@ -145,11 +145,11 @@ mod tests {
 
     #[test]
     fn window_starts_as_the_system_is_and_a_fresh_one_with_harmless_tools() {
-        for name in ["rust-search", "rtaskmgr-win32", "topbar", RUST_EXPLORER, "debloat", "purge", "future-plugin"] {
+        for name in ["rust-search", "gd-rtaskmgr-win32", "gd-topbar", RUST_EXPLORER, "debloat", "purge", "future-plugin"] {
             assert!(!preselected(name, false, true), "{name}");
             assert!(preselected(name, true, false), "{name}");
         }
-        for name in ["wiztree", "photoview", "rust-settings"] {
+        for name in ["wiztree", "gd-photoview", "gd-rust-settings"] {
             assert!(preselected(name, false, true), "{name}");
             assert!(!preselected(name, false, false), "{name}"); // removed on purpose earlier: not picked again
         }
@@ -162,7 +162,7 @@ mod tests {
             assert_eq!(update_action(name, false, false), Confirm);
             assert_eq!(update_action(name, false, true), action);
         }
-        assert_eq!(update_action("topbar", true, false), Install);
+        assert_eq!(update_action("gd-topbar", true, false), Install);
         assert_eq!(update_action("extra", false, false), Confirm);
         assert_eq!(update_action("extra", false, true), Install);
     }
@@ -179,5 +179,30 @@ mod tests {
         assert_eq!(updatable_all(plugins), vec![0]);
         assert!(!update_needs_yes(true));
         assert!(update_needs_yes(false));
+    }
+}
+
+/// The upstream installer changes Windows itself (Explorer, Task Manager, services), and those switches are shared with an
+/// installed WinRust. In this fork it only lists and previews, unless a person sets this variable to 1.
+#[allow(dead_code)] // main.rs reads it; the test target holds this file alone
+pub(crate) const ALLOW: &str = "GAMING_DESKTOP_ALLOW_SYSTEM_INSTALL";
+
+pub(crate) fn system_install_allowed(args: &[String], allow: Option<&str>) -> bool {
+    let only = |cmd: &str| args.first().is_some_and(|a| a == cmd);
+    allow == Some("1") || (only("list") && args.len() == 1) || (only("install") && args.iter().any(|a| a == "--dry-run"))
+}
+
+#[cfg(test)]
+mod lock_tests {
+    use super::*;
+
+    #[test]
+    fn the_installer_is_locked_unless_asked_for_by_name() {
+        let ok = |line: &str, allow| system_install_allowed(&line.split_whitespace().map(str::to_string).collect::<Vec<_>>(), allow);
+        for line in ["", "install all --yes", "uninstall topbar", "uninstall topbar --dry-run", "rollback --yes", "try 5", "autoupdate", "autoupdate watch", "--updater", "--apply-uri x", "list install"] {
+            assert!(!ok(line, None), "{line}");
+            assert!(!ok(line, Some("0")) && !ok(line, Some("")), "{line}");
+        }
+        assert!(ok("list", None) && ok("install topbar --dry-run --json", None) && ok("install topbar", Some("1")));
     }
 }

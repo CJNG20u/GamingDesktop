@@ -59,7 +59,7 @@ pub fn parse_excludes(text: &str) -> Vec<Exclude> {
 }
 
 pub fn exclude_file() -> Option<PathBuf> {
-    std::env::var_os("APPDATA").map(|a| PathBuf::from(a).join(r"WinRust\search-exclude.txt"))
+    std::env::var_os("APPDATA").map(|a| PathBuf::from(a).join(r"GamingDesktop\search-exclude.txt"))
 }
 
 /// The user's exclusions, read on every search: a few lines, and an edit applies at once.
@@ -107,7 +107,7 @@ pub fn request(q: &str, rules: &[&Exclude]) -> String {
 
 /// Results the user pinned from the search card's right-click menu: %APPDATA%\WinRust\search-pins.txt, one path per line.
 pub fn pins_file() -> Option<PathBuf> {
-    std::env::var_os("APPDATA").map(|a| PathBuf::from(a).join(r"WinRust\search-pins.txt"))
+    std::env::var_os("APPDATA").map(|a| PathBuf::from(a).join(r"GamingDesktop\search-pins.txt"))
 }
 
 pub fn pins() -> Vec<String> {
@@ -187,7 +187,7 @@ mod tests {
 
     #[test]
     fn pinning_does_not_overwrite_an_unreadable_file() {
-        let dir = std::env::temp_dir().join(format!("winrust-pins-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("gamingdesktop-pins-{}", std::process::id()));
         let _ = fs::remove_dir_all(&dir);
         let f = dir.join("search-pins.txt");
         assert!(toggle_pin_at(&f, r"C:\a.txt").unwrap());

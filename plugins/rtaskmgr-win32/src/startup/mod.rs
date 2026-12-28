@@ -159,7 +159,7 @@ fn cmd_ok(prog: &str, args: &[&str]) -> Result<(), u32> {
 }
 
 
-const SELF_NAME: &str = "RTaskMgr";
+const SELF_NAME: &str = "GdTaskMgr";
 
 pub fn self_autostart() -> bool {
     // the Startup page and Windows' settings turn an entry off with a mark of its own and leave the value
@@ -193,7 +193,7 @@ mod tests {
         let xml = events_xml("System", "*", 40); // more than one EvtNext batch
         assert_eq!(xml.matches("<Event ").count(), 40);
         assert!(xml.trim_end().ends_with("</Event>") && !xml.contains('\0'));
-        assert_eq!(events_xml("No-Such-Channel/winrust", "*", 5), "");
+        assert_eq!(events_xml("No-Such-Channel/gamingdesktop", "*", 5), "");
     }
 
     #[test]

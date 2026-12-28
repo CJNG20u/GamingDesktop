@@ -55,7 +55,7 @@ pub(crate) fn shortcut(lnk: &Path, target: &Path, args: &str) -> Result<(), Stri
 }
 
 pub(crate) fn log(s: &str) {
-    let d = program_data().join("plugin-launcher");
+    let d = program_data().join("gd-plugin-launcher");
     // SYSTEM and admins append here: a folder another user made first must not stay theirs (a link in place of the log
     // would send the lines anywhere). A junction is removed, not followed: its target is somebody else's folder.
     if fs::symlink_metadata(&d).is_ok_and(|m| m.file_type().is_symlink()) {
@@ -102,7 +102,7 @@ pub(crate) fn disk_payload() -> Option<PathBuf> {
 /// Unpacks the `need`ed bundled plugins, runs `f` on them, deletes them. The folder is under Program Files (admin-only writable),
 /// not %TEMP%: a user-level process must not be able to swap an exe that is about to be installed as a SYSTEM task.
 pub(crate) fn with_payload<T>(need: &[&str], f: impl FnOnce(&Path) -> Result<T, String>) -> Result<T, String> {
-    let d = program_files().join(format!("plugin-launcher-tmp-{}", std::process::id()));
+    let d = program_files().join(format!("gd-plugin-launcher-tmp-{}", std::process::id()));
     fs::create_dir_all(&d).map_err(|e| format!("{}: {e}", d.display()))?;
     let disk = disk_payload();
     let unpack = |n: &&str| -> Result<(), String> {
@@ -160,7 +160,7 @@ pub(crate) fn install_plugin(i: usize) -> Result<String, String> {
     updater_sync(); // first install: the WinRust-update task appears (a failure is a warning)
     let w = WARN.lock().unwrap().clone();
     log(&format!("{}: {} {}", p.name, if was { t!("обновлён", "updated", ar: "محدّث", ja: "更新済み", pt: "atualizado", zh: "已更新", es: "actualizado", de: "aktualisiert", fr: "mis à jour", tr: "güncellendi", tw: "已更新", uk: "оновлено") } else { t!("установлен", "installed", ar: "مثبّت", ja: "インストール済み", pt: "instalado", zh: "已安装", es: "instalado", de: "installiert", fr: "installé", tr: "yüklendi", tw: "已安裝", uk: "установлено") }, w.join(" | ")));
-    let note = if w.is_empty() { String::new() } else { tf!(" Предупреждений: {} (см. %ProgramData%\\plugin-launcher\\install.log).", " Warnings: {} (see %ProgramData%\\plugin-launcher\\install.log).", ar: " التحذيرات: {} (راجع %ProgramData%\\plugin-launcher\\install.log).", ja: " 警告: {} 件 (%ProgramData%\\plugin-launcher\\install.log を参照)。", pt: " Avisos: {} (veja %ProgramData%\\plugin-launcher\\install.log).", zh: " 警告：{}（见 %ProgramData%\\plugin-launcher\\install.log）。", es: " Advertencias: {} (consulta %ProgramData%\\plugin-launcher\\install.log).", de: " Warnungen: {} (siehe %ProgramData%\\plugin-launcher\\install.log).", fr: " Avertissements : {} (voir %ProgramData%\\plugin-launcher\\install.log).", tr: " Uyarılar: {} (bkz. %ProgramData%\\plugin-launcher\\install.log).", tw: " 警告：{}（請參閱 %ProgramData%\\plugin-launcher\\install.log）。", uk: " Попереджень: {} (див. %ProgramData%\\plugin-launcher\\install.log).", w.len()) };
+    let note = if w.is_empty() { String::new() } else { tf!(" Предупреждений: {} (см. %ProgramData%\\gd-plugin-launcher\\install.log).", " Warnings: {} (see %ProgramData%\\gd-plugin-launcher\\install.log).", ar: " التحذيرات: {} (راجع %ProgramData%\\gd-plugin-launcher\\install.log).", ja: " 警告: {} 件 (%ProgramData%\\gd-plugin-launcher\\install.log を参照)。", pt: " Avisos: {} (veja %ProgramData%\\gd-plugin-launcher\\install.log).", zh: " 警告：{}（见 %ProgramData%\\gd-plugin-launcher\\install.log）。", es: " Advertencias: {} (consulta %ProgramData%\\gd-plugin-launcher\\install.log).", de: " Warnungen: {} (siehe %ProgramData%\\gd-plugin-launcher\\install.log).", fr: " Avertissements : {} (voir %ProgramData%\\gd-plugin-launcher\\install.log).", tr: " Uyarılar: {} (bkz. %ProgramData%\\gd-plugin-launcher\\install.log).", tw: " 警告：{}（請參閱 %ProgramData%\\gd-plugin-launcher\\install.log）。", uk: " Попереджень: {} (див. %ProgramData%\\gd-plugin-launcher\\install.log).", w.len()) };
     Ok(format!("{} {}.{note}", p.name, if was { t!("обновлён", "updated", ar: "محدّث", ja: "更新済み", pt: "atualizado", zh: "已更新", es: "actualizado", de: "aktualisiert", fr: "mis à jour", tr: "güncellendi", tw: "已更新", uk: "оновлено") } else { t!("установлен", "installed", ar: "مثبّت", ja: "インストール済み", pt: "instalado", zh: "已安装", es: "instalado", de: "installiert", fr: "installé", tr: "yüklendi", tw: "已安裝", uk: "установлено") }))
 }
 
@@ -173,7 +173,7 @@ pub(crate) fn uninstall_plugin(i: usize) -> Result<String, String> {
     updater_sync();
     let w = WARN.lock().unwrap().clone();
     log(&format!("{}: {} {}", p.name, t!("удалён", "removed", ar: "أُزيل", ja: "削除済み", pt: "removido", zh: "已移除", es: "quitado", de: "entfernt", fr: "supprimé", tr: "kaldırıldı", tw: "已移除", uk: "видалено"), w.join(" | ")));
-    let note = if w.is_empty() { String::new() } else { tf!(" Предупреждений: {} (см. %ProgramData%\\plugin-launcher\\install.log).", " Warnings: {} (see %ProgramData%\\plugin-launcher\\install.log).", ar: " التحذيرات: {} (راجع %ProgramData%\\plugin-launcher\\install.log).", ja: " 警告: {} 件 (%ProgramData%\\plugin-launcher\\install.log を参照)。", pt: " Avisos: {} (veja %ProgramData%\\plugin-launcher\\install.log).", zh: " 警告：{}（见 %ProgramData%\\plugin-launcher\\install.log）。", es: " Advertencias: {} (consulta %ProgramData%\\plugin-launcher\\install.log).", de: " Warnungen: {} (siehe %ProgramData%\\plugin-launcher\\install.log).", fr: " Avertissements : {} (voir %ProgramData%\\plugin-launcher\\install.log).", tr: " Uyarılar: {} (bkz. %ProgramData%\\plugin-launcher\\install.log).", tw: " 警告：{}（請參閱 %ProgramData%\\plugin-launcher\\install.log）。", uk: " Попереджень: {} (див. %ProgramData%\\plugin-launcher\\install.log).", w.len()) };
+    let note = if w.is_empty() { String::new() } else { tf!(" Предупреждений: {} (см. %ProgramData%\\gd-plugin-launcher\\install.log).", " Warnings: {} (see %ProgramData%\\gd-plugin-launcher\\install.log).", ar: " التحذيرات: {} (راجع %ProgramData%\\gd-plugin-launcher\\install.log).", ja: " 警告: {} 件 (%ProgramData%\\gd-plugin-launcher\\install.log を参照)。", pt: " Avisos: {} (veja %ProgramData%\\gd-plugin-launcher\\install.log).", zh: " 警告：{}（见 %ProgramData%\\gd-plugin-launcher\\install.log）。", es: " Advertencias: {} (consulta %ProgramData%\\gd-plugin-launcher\\install.log).", de: " Warnungen: {} (siehe %ProgramData%\\gd-plugin-launcher\\install.log).", fr: " Avertissements : {} (voir %ProgramData%\\gd-plugin-launcher\\install.log).", tr: " Uyarılar: {} (bkz. %ProgramData%\\gd-plugin-launcher\\install.log).", tw: " 警告：{}（請參閱 %ProgramData%\\gd-plugin-launcher\\install.log）。", uk: " Попереджень: {} (див. %ProgramData%\\gd-plugin-launcher\\install.log).", w.len()) };
     Ok(tf!("{} удалён.{note}", "{} removed.{note}", ar: "أُزيل {}.{note}", ja: "{} を削除しました。{note}", pt: "{} removido.{note}", zh: "{} 已移除。{note}", es: "{} quitado.{note}", de: "{} entfernt.{note}", fr: "{} supprimé.{note}", tr: "{} kaldırıldı.{note}", tw: "{} 已移除。{note}", uk: "{} видалено.{note}", p.name))
 }
 
@@ -181,13 +181,13 @@ pub(crate) fn uninstall_plugin(i: usize) -> Result<String, String> {
 pub(crate) fn leftovers(name: &str) -> bool {
     let dir = match name {
         // its uninstall replays the journal; a folder alone proves nothing
-        "rust-search" => return program_files().join(r"WinRust\journal\rust-search.txt").is_file(),
-        "topbar" => bar_dir(),
+        "rust-search" => return program_files().join(r"GamingDesktop\journal\rust-search.txt").is_file(),
+        "gd-topbar" => bar_dir(),
         "wiztree" => wz_dir(),
-        "photoview" => pv_dir(),
-        "rust-settings" => st_dir(),
-        "rust-shortcuts" => ks_dir(),
-        "rust-explorer-app" => files_dir(),
+        "gd-photoview" => pv_dir(),
+        "gd-rust-settings" => st_dir(),
+        "gd-rust-shortcuts" => ks_dir(),
+        "gd-rust-explorer-app" => files_dir(),
         "wintools" => wt_dir(), // Notepad and the rest are still redirected to the exe that is gone
         "purge" => pu_dir(),
         _ => return false,
@@ -204,7 +204,7 @@ pub(crate) fn rollback() -> Result<String, String> {
     let warnings = WARN.lock().unwrap().join(" | ");
     let note = if warnings.is_empty() { "" } else {
         log(&format!("rollback: {warnings}"));
-        t!(" Есть предупреждения (см. %ProgramData%\\plugin-launcher\\install.log).", " See warnings in %ProgramData%\\plugin-launcher\\install.log.", ar: " راجع التحذيرات في %ProgramData%\\plugin-launcher\\install.log.", ja: " 警告は %ProgramData%\\plugin-launcher\\install.log を参照してください。", pt: " Veja os avisos em %ProgramData%\\plugin-launcher\\install.log.", zh: " 警告请见 %ProgramData%\\plugin-launcher\\install.log。", es: " Consulta las advertencias en %ProgramData%\\plugin-launcher\\install.log.", de: " Warnungen siehe %ProgramData%\\plugin-launcher\\install.log.", fr: " Voir les avertissements dans %ProgramData%\\plugin-launcher\\install.log.", tr: " %ProgramData%\\plugin-launcher\\install.log dosyasındaki uyarıları inceleyin.", tw: " 請參閱 %ProgramData%\\plugin-launcher\\install.log 中的警告。", uk: " Див. попередження у %ProgramData%\\plugin-launcher\\install.log.")
+        t!(" Есть предупреждения (см. %ProgramData%\\gd-plugin-launcher\\install.log).", " See warnings in %ProgramData%\\gd-plugin-launcher\\install.log.", ar: " راجع التحذيرات في %ProgramData%\\gd-plugin-launcher\\install.log.", ja: " 警告は %ProgramData%\\gd-plugin-launcher\\install.log を参照してください。", pt: " Veja os avisos em %ProgramData%\\gd-plugin-launcher\\install.log.", zh: " 警告请见 %ProgramData%\\gd-plugin-launcher\\install.log。", es: " Consulta las advertencias en %ProgramData%\\gd-plugin-launcher\\install.log.", de: " Warnungen siehe %ProgramData%\\gd-plugin-launcher\\install.log.", fr: " Voir les avertissements dans %ProgramData%\\gd-plugin-launcher\\install.log.", tr: " %ProgramData%\\gd-plugin-launcher\\install.log dosyasındaki uyarıları inceleyin.", tw: " 請參閱 %ProgramData%\\gd-plugin-launcher\\install.log 中的警告。", uk: " Див. попередження у %ProgramData%\\gd-plugin-launcher\\install.log.")
     };
     if errs.is_empty() {
         Ok(tf!("Все плагины удалены.{note}", "All plugins removed.{note}", ar: "أُزيلت كل المكونات الإضافية.{note}", ja: "すべてのプラグインを削除しました。{note}", pt: "Todos os plugins foram removidos.{note}", zh: "所有插件已移除。{note}", es: "Se quitaron todos los plugins.{note}", de: "Alle Plugins entfernt.{note}", fr: "Tous les composants ont été supprimés.{note}", tr: "Bütün pluginler yok edildi 💥.{note}", tw: "所有外掛程式已移除。{note}", uk: "Усі плагіни видалено.{note}"))

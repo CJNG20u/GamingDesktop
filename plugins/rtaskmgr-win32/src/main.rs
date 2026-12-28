@@ -75,7 +75,7 @@ fn bring_running_forward(hidden: bool) -> bool {
     use winapi::um::{errhandlingapi::GetLastError, synchapi::CreateMutexW};
     let w = |s: &str| s.encode_utf16().chain([0]).collect::<Vec<u16>>();
     unsafe {
-        CreateMutexW(std::ptr::null_mut(), 0, w("Local\\RTaskMgrWindow").as_ptr());
+        CreateMutexW(std::ptr::null_mut(), 0, w("Local\\GdTaskMgrWindow").as_ptr());
         if GetLastError() != winapi::shared::winerror::ERROR_ALREADY_EXISTS {
             return false;
         }

@@ -98,7 +98,7 @@ pub(super) fn flipped(file: &str, monitor: [i32; 4], key: &str) -> String {
 }
 
 fn tray_file() -> PathBuf {
-    appdata_file("topbar-tray-monitors.txt")
+    appdata_file("gd-topbar-tray-monitors.txt")
 }
 
 thread_local! {

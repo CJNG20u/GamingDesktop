@@ -185,7 +185,7 @@ mod tests {
         // Verify root and existing key queries succeed read-only
         assert!(open("HKEY_CURRENT_USER", KEY_QUERY_VALUE).is_ok());
         assert!(open(r"HKEY_LOCAL_MACHINE\SOFTWARE", KEY_QUERY_VALUE).is_ok());
-        assert!(open(r"HKEY_CURRENT_USER\WinRust_NonExistent_Key_3124", KEY_QUERY_VALUE).is_err());
+        assert!(open(r"HKEY_CURRENT_USER\GamingDesktop_NonExistent_Key_3124", KEY_QUERY_VALUE).is_err());
 
         unsafe { DestroyWindow(edit) };
     }

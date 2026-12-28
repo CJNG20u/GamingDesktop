@@ -32,7 +32,7 @@ const JUNK: [&str; 6] = [
 pub const REQUEST_MAX: usize = 4096;
 
 pub fn pipe_name(d: char) -> String {
-    format!("\\\\.\\pipe\\rs-search-{d}")
+    format!("\\\\.\\pipe\\gd-rs-search-{d}")
 }
 
 /// Letters of all mounted drives. Cheap: no volume is touched, so sleeping disks stay asleep.

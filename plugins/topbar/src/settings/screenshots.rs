@@ -138,7 +138,7 @@ fn shot_text() -> Option<String> {
 
 /// Opens the tray hide list (one exe name or icon GUID per line) in Notepad, writing a template on first use.
 pub(super) unsafe fn edit_hide_file() {
-    let file = appdata_file("topbar-hide-tray-icons.txt");
+    let file = appdata_file("gd-topbar-hide-tray-icons.txt");
     if !file.is_file() {
         let _ = std::fs::write(&file, "# Tray icons to hide, one per line: an exe name (steam.exe) or a GUID as 32 hex digits.\n# Restart the bar to apply.\n");
     }

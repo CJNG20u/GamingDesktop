@@ -78,8 +78,8 @@ fn safe_name(n: &str) -> bool {
 
 fn parse(text: &str) -> Result<Manifest, String> {
     let mut lines = text.lines().map(str::trim_end).filter(|l| !l.is_empty());
-    if lines.next() != Some("winrust-manifest 1") {
-        return Err("not a WinRust manifest".into());
+    if lines.next() != Some("gamingdesktop-manifest 1") {
+        return Err("not a GamingDesktop manifest".into());
     }
     let version = lines.next().and_then(|l| l.strip_prefix("version ")).filter(|v| !v.is_empty() && v.chars().all(|c| c.is_ascii_alphanumeric() || ".-".contains(c))).ok_or("manifest has no version")?;
     let mut files = vec![];
@@ -103,9 +103,9 @@ mod tests {
         (text.as_bytes().to_vec(), hex(&k.sign(text.as_bytes()).to_bytes()), hex(k.verifying_key().as_bytes()))
     }
 
-    const GOOD: &str = "winrust-manifest 1\nversion v0.5.4\n\
-        e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855 topbar.exe\n\
-        e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855 Task manager.exe\n";
+    const GOOD: &str = "gamingdesktop-manifest 1\nversion v0.5.4\n\
+        e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855 gd-topbar.exe\n\
+        e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855 gd-Task manager.exe\n";
 
     #[test]
     fn signed_manifest_is_read() {
@@ -113,7 +113,7 @@ mod tests {
         let m = verify(&t, &s, &k).unwrap();
         assert_eq!(m.version, "v0.5.4");
         assert_eq!(m.files.len(), 2);
-        assert_eq!(m.files[1].1, "Task manager.exe");
+        assert_eq!(m.files[1].1, "gd-Task manager.exe");
         assert_eq!(sha256_hex(b""), m.files[0].0);
     }
 
@@ -130,7 +130,7 @@ mod tests {
     #[test]
     fn unsafe_names_are_refused_even_when_signed() {
         for bad in [r"..\x.exe", "a/b.exe", "evil.dll", r"C:\x.exe"] {
-            let (t, s, k) = signed(&format!("winrust-manifest 1\nversion v1\n{} {bad}\n", "0".repeat(64)));
+            let (t, s, k) = signed(&format!("gamingdesktop-manifest 1\nversion v1\n{} {bad}\n", "0".repeat(64)));
             assert!(verify(&t, &s, &k).is_err(), "{bad}");
         }
     }

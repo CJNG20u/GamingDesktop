@@ -9,7 +9,7 @@ const POWERSHELL: &str = "{61c54bbd-c2c6-5271-96e7-009a87ff44bf}";
 
 fn dir() -> Option<PathBuf> {
     let local = std::env::var_os("LOCALAPPDATA").filter(|v| !v.is_empty())?;
-    Some(PathBuf::from(local).join(r"Microsoft\Windows Terminal\Fragments\WinRust"))
+    Some(PathBuf::from(local).join(r"Microsoft\Windows Terminal\Fragments\GamingDesktop"))
 }
 
 pub fn enabled() -> bool {
@@ -85,10 +85,10 @@ fn hex(c: u32) -> String {
 }
 
 fn profiles() -> String {
-    let look = r#""colorScheme": "WinRust", "useAcrylic": true, "opacity": 85, "padding": "14""#;
+    let look = r#""colorScheme": "GamingDesktop", "useAcrylic": true, "opacity": 85, "padding": "14""#;
     format!(
         r#"{{ "profiles": [
-  {{ "name": "WinRust", "commandline": "cmd.exe", "startingDirectory": "%USERPROFILE%", {look} }},
+  {{ "name": "GamingDesktop", "commandline": "cmd.exe", "startingDirectory": "%USERPROFILE%", {look} }},
   {{ "updates": "{CMD}", {look} }},
   {{ "updates": "{POWERSHELL}", {look} }}
 ] }}
@@ -109,7 +109,7 @@ fn scheme(p: &Pal) -> String {
         "brightBlack", "brightRed", "brightGreen", "brightYellow", "brightBlue", "brightPurple", "brightCyan", "brightWhite"];
     let ansi: String = NAMES.iter().zip(ansi).map(|(n, c)| format!(",\n  \"{n}\": \"#{c}\"")).collect();
     format!(
-        "{{ \"schemes\": [ {{\n  \"name\": \"WinRust\",\n  \"background\": \"{}\",\n  \"foreground\": \"{}\",\n  \"cursorColor\": \"{}\",\n  \"selectionBackground\": \"{}\"{ansi}\n}} ] }}\n",
+        "{{ \"schemes\": [ {{\n  \"name\": \"GamingDesktop\",\n  \"background\": \"{}\",\n  \"foreground\": \"{}\",\n  \"cursorColor\": \"{}\",\n  \"selectionBackground\": \"{}\"{ansi}\n}} ] }}\n",
         hex(p.bg), hex(p.text), hex(p.accent), hex(p.active),
     )
 }
@@ -181,7 +181,7 @@ fn info() -> Vec<(String, String)> {
         ("Kernel", format!("NT build {build}")),
         ("Uptime", format!("{}d {}h {}m", up / 1440, up / 60 % 24, up % 60)),
         ("Shell", "cmd".into()),
-        ("WM", format!("WinRust ({})", style::bar_style().title())),
+        ("WM", format!("GamingDesktop ({})", style::bar_style().title())),
         ("CPU", get(r"HKLM\HARDWARE\DESCRIPTION\System\CentralProcessor\0", "ProcessorNameString").trim().into()),
         ("Memory", format!("{:.1} GiB / {:.1} GiB ({}%)", gib(m.ullTotalPhys - m.ullAvailPhys), gib(m.ullTotalPhys), m.dwMemoryLoad)),
     ].map(|(label, value)| (label.to_string(), value)));
@@ -212,7 +212,7 @@ mod tests {
 
     #[test]
     fn autorun_keeps_the_users_commands() {
-        let ours = greeting(r"C:\x y\rust-settings.exe");
+        let ours = greeting(r"C:\x y\gd-rust-settings.exe");
         assert_eq!(without_greeting(&ours), "");
         assert_eq!(without_greeting(&format!("doskey ls=dir&{ours}")), "doskey ls=dir");
         assert_eq!(without_greeting(&format!("a&{ours}&b")), "a&b");

@@ -15,7 +15,7 @@ pub(crate) fn claim_overlay_singleton() -> bool {
     static HELD: OnceLock<isize> = OnceLock::new();
     if HELD.get().is_some() { return true; }
     unsafe {
-        let h = CreateMutexW(std::ptr::null(), 1, wide("Local\\WinRustRsShellOverlay").as_ptr());
+        let h = CreateMutexW(std::ptr::null(), 1, wide("Local\\GamingDesktopRsShellOverlay").as_ptr());
         if h.is_null() { return true; } // cannot create mutex: never block the shell itself from starting
         if GetLastError() == ERROR_ALREADY_EXISTS {
             CloseHandle(h);
@@ -30,9 +30,9 @@ pub(crate) fn claim_overlay_singleton() -> bool {
 /// non-elevated `rs-shell` can trigger the user's HighestAvailable task without a UAC prompt (verified on this system).
 pub(crate) fn start_topbar_fast() {
     if bar_up() { return; }
-    let task_ok = quiet("schtasks.exe").args(["/Run", "/TN", "topbar"]).creation_flags(NO_WINDOW).status().map(|s| s.success()).unwrap_or(false);
-    log(&format!("topbar scheduled task run -> {task_ok}"));
+    let task_ok = quiet("schtasks.exe").args(["/Run", "/TN", "gd-topbar"]).creation_flags(NO_WINDOW).status().map(|s| s.success()).unwrap_or(false);
+    log(&format!("gd-topbar scheduled task run -> {task_ok}"));
     if !task_ok && !bar_up() {
-        log(&format!("topbar spawn -> {:?}", quiet(find_exe("topbar.exe")).spawn().map(|_| ())));
+        log(&format!("gd-topbar spawn -> {:?}", quiet(find_exe("gd-topbar.exe")).spawn().map(|_| ())));
     }
 }

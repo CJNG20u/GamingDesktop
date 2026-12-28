@@ -25,7 +25,7 @@ pub fn file() -> Option<PathBuf> {
         return Some(p.into());
     }
     let base = std::env::var_os("APPDATA").map(PathBuf::from).unwrap_or_else(|| PathBuf::from(crate::launch::program_data_dir()));
-    Some(base.join("WinRust").join("shortcuts.txt"))
+    Some(base.join("GamingDesktop").join("shortcuts.txt"))
 }
 
 fn legacy_launcher_file() -> Option<PathBuf> {
@@ -116,7 +116,7 @@ pub fn msg() -> u32 {
     static M: AtomicU32 = AtomicU32::new(0);
     match M.load(Relaxed) {
         0 => {
-            let n: Vec<u16> = "WinRustShortcutsChanged\0".encode_utf16().collect();
+            let n: Vec<u16> = "GamingDesktopShortcutsChanged\0".encode_utf16().collect();
             let m = unsafe { RegisterWindowMessageW(n.as_ptr()) };
             M.store(m, Relaxed);
             m
@@ -166,7 +166,7 @@ impl Drop for SaveLock {
 }
 
 fn lock_save() -> Result<SaveLock, String> {
-    let name: Vec<u16> = "Local\\WinRust-ShortcutsSave\0".encode_utf16().collect();
+    let name: Vec<u16> = "Local\\GamingDesktop-ShortcutsSave\0".encode_utf16().collect();
     let h = unsafe { CreateMutexW(std::ptr::null(), 0, name.as_ptr()) };
     if h.is_null() {
         return Err("shortcuts save lock: CreateMutexW failed".into());
@@ -224,8 +224,8 @@ pub fn current_mods() -> u32 {
 
 /// rust-shortcuts.exe: where the installer puts it, else next to this program (a development build).
 pub fn tool_exe() -> Option<PathBuf> {
-    let installed = PathBuf::from(crate::launch::program_files_dir()).join(r"rust-shortcuts\rust-shortcuts.exe");
-    let beside = std::env::current_exe().ok().map(|e| e.with_file_name("rust-shortcuts.exe"));
+    let installed = PathBuf::from(crate::launch::program_files_dir()).join(r"gd-rust-shortcuts\gd-rust-shortcuts.exe");
+    let beside = std::env::current_exe().ok().map(|e| e.with_file_name("gd-rust-shortcuts.exe"));
     [Some(installed), beside].into_iter().flatten().find(|p| p.is_file())
 }
 

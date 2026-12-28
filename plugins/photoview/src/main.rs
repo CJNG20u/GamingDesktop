@@ -220,7 +220,7 @@ fn main() {
     unsafe {
         decode::com_init();
         SetProcessDPIAware();
-        let (inst, class) = (GetModuleHandleW(null()), wide("WinRustPhoto"));
+        let (inst, class) = (GetModuleHandleW(null()), wide("GamingDesktopPhoto"));
         let wc = WNDCLASSW { style: CS_DBLCLKS, lpfnWndProc: Some(wndproc::proc), cbClsExtra: 0, cbWndExtra: 0, hInstance: inst, hIcon: null_mut(), hCursor: LoadCursorW(null_mut(), IDC_ARROW), hbrBackground: null_mut(), lpszMenuName: null(), lpszClassName: class.as_ptr() };
         RegisterClassW(&wc);
         let p = winrust_common::place::centered(1280, 800);

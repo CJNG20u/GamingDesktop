@@ -24,7 +24,7 @@ unsafe fn collect_windows(vx: i32, vy: i32, bounds: Rect) -> (Vec<Rect>, Vec<isi
         let mut class = [0u16; 32];
         let n = GetClassNameW(w, class.as_mut_ptr(), 32).max(0) as usize;
         let cls = String::from_utf16_lossy(&class[..n]);
-        if matches!(cls.as_str(), "Progman" | "WorkerW" | "WinRustClip" | "Shell_TrayWnd" | "WinRustRec" | "WinRustRecFrame") {
+        if matches!(cls.as_str(), "Progman" | "WorkerW" | "GamingDesktopClip" | "Shell_TrayWnd" | "GamingDesktopRec" | "GamingDesktopRecFrame") {
             return 1;
         }
         let mut r: RECT = zeroed();
@@ -146,7 +146,7 @@ pub(super) unsafe fn run_with_key(video: bool, key: u32) {
         f_dim,
     }));
 
-    let (cls, hi) = (crate::wide("WinRustClip"), GetModuleHandleW(null()));
+    let (cls, hi) = (crate::wide("GamingDesktopClip"), GetModuleHandleW(null()));
     let mut wc: WNDCLASSW = zeroed();
     wc.lpfnWndProc = Some(proc);
     wc.hInstance = hi;

@@ -64,29 +64,29 @@ const TRUSTED_MS_SIGNERS: [&str; 5] = [
 
 /// Относительные пути собственных программ WinRust внутри защищённой папки `%ProgramFiles%`.
 const WINRUST_EXES: [&str; 23] = [
-    r"winrust\winrust.exe",
-    r"winrust\winrust updater.exe",
-    r"topbar\topbar.exe",
-    r"topbar\reshell.exe",
-    r"topbar\oxid-settings.exe",
-    r"topbar\rusty-lyrics.exe",
-    r"rust-explorer\rust-explorer.exe",
-    r"rust-explorer\rs-shell.exe",
-    r"winrust-files\rs-files.exe",
-    r"rs-search\rs.exe",
-    r"rs-search\rs-launcher.exe",
-    r"rtaskmgr\rtaskmgr-win32.exe",
-    r"rtaskmgr\rs-du.exe",
-    r"rtaskmgr\debloat.exe",
-    r"rust-settings\rust-settings.exe",
-    r"rust-settings\rs-wallpaper.exe",
-    r"rust-shortcuts\rust-shortcuts.exe",
-    r"photoview\photoview.exe",
-    r"winrust-disk\wiztree.exe",
-    r"wiztree\wiztree.exe",
-    r"wintools\wintools.exe",
-    r"debloat\debloat.exe",
-    r"purge\purge.exe",
+    r"gamingdesktop\gamingdesktop.exe",
+    r"gamingdesktop\gamingdesktop updater.exe",
+    r"gd-topbar\gd-topbar.exe",
+    r"gd-topbar\gd-reshell.exe",
+    r"gd-topbar\gd-oxid-settings.exe",
+    r"gd-topbar\gd-rusty-lyrics.exe",
+    r"gd-rust-explorer\gd-rust-explorer.exe",
+    r"gd-rust-explorer\gd-rs-shell.exe",
+    r"gamingdesktop-files\rs-files.exe",
+    r"gd-rs-search\gd-rs.exe",
+    r"gd-rs-search\gd-rs-launcher.exe",
+    r"gd-rtaskmgr\gd-rtaskmgr-win32.exe",
+    r"gd-rtaskmgr\gd-rs-du.exe",
+    r"gd-rtaskmgr\gd-debloat.exe",
+    r"gd-rust-settings\gd-rust-settings.exe",
+    r"gd-rust-settings\gd-rs-wallpaper.exe",
+    r"gd-rust-shortcuts\gd-rust-shortcuts.exe",
+    r"gd-photoview\gd-photoview.exe",
+    r"gamingdesktop-disk\gd-wiztree.exe",
+    r"wiztree\gd-wiztree.exe",
+    r"gd-wintools\gd-wintools.exe",
+    r"gd-debloat\gd-debloat.exe",
+    r"gd-purge\gd-purge.exe",
 ];
 
 pub struct Facts<'a> {
@@ -352,7 +352,7 @@ mod tests {
     #[test]
     fn a_file_that_cannot_be_read_is_no_bad_signature() {
         use std::os::windows::fs::OpenOptionsExt;
-        let f = std::env::temp_dir().join(format!("rtaskmgr-sig-{}.exe", std::process::id()));
+        let f = std::env::temp_dir().join(format!("gd-rtaskmgr-sig-{}.exe", std::process::id()));
         std::fs::copy(std::env::current_exe().unwrap(), &f).unwrap();
         let path = f.display().to_string();
         assert_eq!(verify(&path), Sig::Unsigned);
@@ -437,45 +437,45 @@ mod tests {
     #[test]
     fn winrust_processes_in_program_files_and_self_are_clean_while_temp_decoys_stay_flagged() {
         for (name, exe) in [
-            ("topbar.exe", r"C:\Program Files\topbar\topbar.exe"),
-            ("topbar.exe", r"C:\Program Files\topbar\topbar.exe.old1"),
-            ("rust-explorer.exe", r"C:\Program Files\rust-explorer\rust-explorer.exe"),
-            ("rs-shell.exe", r"C:\Program Files\rust-explorer\rs-shell.exe"),
-            ("rtaskmgr-win32.exe", r"C:\Program Files\rtaskmgr\rtaskmgr-win32.exe"),
-            ("rust-settings.exe", r"C:\Program Files\rust-settings\rust-settings.exe"),
-            ("wintools.exe", r"C:\Program Files\wintools\wintools.exe"),
-            ("rs.exe", r"C:\Program Files\rs-search\rs.exe"),
+            ("gd-topbar.exe", r"C:\Program Files\gd-topbar\gd-topbar.exe"),
+            ("gd-topbar.exe", r"C:\Program Files\gd-topbar\gd-topbar.exe.old1"),
+            ("gd-rust-explorer.exe", r"C:\Program Files\gd-rust-explorer\gd-rust-explorer.exe"),
+            ("gd-rs-shell.exe", r"C:\Program Files\gd-rust-explorer\gd-rs-shell.exe"),
+            ("gd-rtaskmgr-win32.exe", r"C:\Program Files\gd-rtaskmgr\gd-rtaskmgr-win32.exe"),
+            ("gd-rust-settings.exe", r"C:\Program Files\gd-rust-settings\gd-rust-settings.exe"),
+            ("gd-wintools.exe", r"C:\Program Files\gd-wintools\gd-wintools.exe"),
+            ("gd-rs.exe", r"C:\Program Files\gd-rs-search\gd-rs.exe"),
         ] {
             let r = assess(&facts(name, exe, Some("explorer.exe"), true, Sig::Unsigned));
-            assert!(r.is_empty(), "expected clean for installed WinRust binary {exe}: {r:?}");
+            assert!(r.is_empty(), "expected clean for installed GamingDesktop binary {exe}: {r:?}");
         }
         // Broken signature or deleted file on a WinRust path still flags.
-        assert_eq!(sev(&assess(&facts("topbar.exe", r"C:\Program Files\topbar\topbar.exe", None, true, Sig::Invalid))), 2);
-        assert_eq!(sev(&assess(&facts("topbar.exe", r"C:\Program Files\topbar\topbar.exe", None, false, Sig::Unsigned))), 3);
+        assert_eq!(sev(&assess(&facts("gd-topbar.exe", r"C:\Program Files\gd-topbar\gd-topbar.exe", None, true, Sig::Invalid))), 2);
+        assert_eq!(sev(&assess(&facts("gd-topbar.exe", r"C:\Program Files\gd-topbar\gd-topbar.exe", None, false, Sig::Unsigned))), 3);
 
         // Current rtaskmgr process itself is clean even when run outside Program Files (e.g. dev build),
         // unless it is in a risky directory or has an invalid signature.
-        let self_dev = Facts { is_self: true, ..facts("rtaskmgr-win32.exe", r"C:\dev\WinRust\target\release\rtaskmgr-win32.exe", None, true, Sig::Unsigned) };
+        let self_dev = Facts { is_self: true, ..facts("gd-rtaskmgr-win32.exe", r"C:\dev\GamingDesktop\target\release\gd-rtaskmgr-win32.exe", None, true, Sig::Unsigned) };
         assert!(assess(&self_dev).is_empty());
-        let self_temp = Facts { is_self: true, ..facts("rtaskmgr-win32.exe", r"C:\Users\me\AppData\Local\Temp\rtaskmgr-win32.exe", None, true, Sig::Unsigned) };
+        let self_temp = Facts { is_self: true, ..facts("gd-rtaskmgr-win32.exe", r"C:\Users\me\AppData\Local\Temp\gd-rtaskmgr-win32.exe", None, true, Sig::Unsigned) };
         assert_eq!(sev(&assess(&self_temp)), 2);
 
         // Security guard: unsigned decoys named after WinRust binaries outside protected Program Files stay flagged!
         for exe in [
-            r"C:\Users\me\AppData\Local\Temp\topbar.exe",
-            r"C:\Users\me\Downloads\rust-explorer.exe",
-            r"C:\Users\me\Downloads\rtaskmgr-win32.exe",
+            r"C:\Users\me\AppData\Local\Temp\gd-topbar.exe",
+            r"C:\Users\me\Downloads\gd-rust-explorer.exe",
+            r"C:\Users\me\Downloads\gd-rtaskmgr-win32.exe",
         ] {
-            assert_eq!(sev(&assess(&facts("topbar.exe", exe, None, true, Sig::Unsigned))), 2, "{exe}");
+            assert_eq!(sev(&assess(&facts("gd-topbar.exe", exe, None, true, Sig::Unsigned))), 2, "{exe}");
         }
         for exe in [
-            r"C:\Tools\topbar.exe",
-            r"D:\Program Files\topbar\topbar.exe",
-            r"C:\Program Files\topbar\evil.exe",
-            r"C:\Program Files\Evil\topbar.exe",
-            r"C:\Program Files\topbar\..\Evil\topbar.exe",
+            r"C:\Tools\gd-topbar.exe",
+            r"D:\Program Files\gd-topbar\gd-topbar.exe",
+            r"C:\Program Files\gd-topbar\evil.exe",
+            r"C:\Program Files\Evil\gd-topbar.exe",
+            r"C:\Program Files\gd-topbar\..\Evil\gd-topbar.exe",
         ] {
-            assert_eq!(sev(&assess(&facts("topbar.exe", exe, None, true, Sig::Unsigned))), 1, "{exe}");
+            assert_eq!(sev(&assess(&facts("gd-topbar.exe", exe, None, true, Sig::Unsigned))), 1, "{exe}");
         }
     }
 }

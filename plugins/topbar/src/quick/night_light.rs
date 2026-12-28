@@ -49,7 +49,7 @@ fn own_filter() -> Option<std::path::PathBuf> {
     exe.clone().filter(|_| !crate::EXPLORER_UP.load(std::sync::atomic::Ordering::Relaxed))
 }
 
-const NIGHT_KEY: &str = r"HKCU\Software\WinRust\NightLight";
+const NIGHT_KEY: &str = r"HKCU\Software\GamingDesktop\NightLight";
 
 /// The filter's strengths, light to strong: the same as WinRust Settings' Display page.
 pub const NIGHT_STEPS: [u32; 5] = [5500, 4800, 4200, 3600, 2500];

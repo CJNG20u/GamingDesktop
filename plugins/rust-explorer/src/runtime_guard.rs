@@ -57,7 +57,7 @@ fn ensure_log_dir(dir: &Path) -> Option<PathBuf> {
 
 fn prepare_log_dir() -> Option<PathBuf> {
     let appdata = std::env::var_os("APPDATA")?;
-    ensure_log_dir(&PathBuf::from(appdata).join("WinRust"))
+    ensure_log_dir(&PathBuf::from(appdata).join("GamingDesktop"))
 }
 
 /// Installs the panic and native-crash breadcrumb hooks. Call once at the start of `main`.
@@ -78,7 +78,7 @@ pub(super) fn install() {
         if let Ok(mut f) = std::fs::OpenOptions::new().create(true).append(true).open(path) { let _ = f.write_all(line.as_bytes()); }
         // Keep the shared crash log added with the upstream merge as well as the custom detailed breadcrumb.
         if let Some(base) = std::env::var_os("LOCALAPPDATA") {
-            winrust_common::crash::record(&Path::new(&base).join("WinRust").join("rust-explorer-crash.log"), info);
+            winrust_common::crash::record(&Path::new(&base).join("GamingDesktop").join("gd-rust-explorer-crash.log"), info);
         }
     }));
     // native crashes (access violations in unsafe code) skip the Rust panic hook: record code + address relative to
@@ -111,9 +111,9 @@ mod tests {
 
     #[test]
     fn missing_log_directory_is_created_before_a_crash_can_need_it() {
-        let base = std::env::temp_dir().join(format!("winrust-runtime-guard-{}", std::process::id()));
+        let base = std::env::temp_dir().join(format!("gamingdesktop-runtime-guard-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&base);
-        let dir = base.join("WinRust");
+        let dir = base.join("GamingDesktop");
         assert!(!dir.exists());
         assert_eq!(ensure_log_dir(&dir), Some(dir.clone()));
         assert!(dir.is_dir());

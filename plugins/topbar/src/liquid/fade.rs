@@ -81,7 +81,7 @@ impl Drop for Fade {
 }
 
 const FADE_TIMER: usize = 0x4C51;
-const PACER_CLASS: &str = "topbar_liquid_fade";
+const PACER_CLASS: &str = "gd-topbar_liquid_fade";
 
 thread_local! {
     static PACER: std::cell::Cell<HWND> = const { std::cell::Cell::new(null_mut()) };

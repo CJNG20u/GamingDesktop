@@ -24,7 +24,7 @@ pub(super) fn file_explorer_exe() -> String {
 
 /// Keep the original pin matching for standalone installs that do not replace the Windows shell.
 pub(super) fn as_pinned_exe(exe: &str, explorer: &str, explorer_pinned: bool) -> String {
-    if explorer_pinned && exe.ends_with(r"\rust-explorer\rust-explorer.exe") { explorer.to_string() } else { exe.to_string() }
+    if explorer_pinned && exe.ends_with(r"\gd-rust-explorer\gd-rust-explorer.exe") { explorer.to_string() } else { exe.to_string() }
 }
 
 /// `...\app-1.0.9001\discord.exe` without the version folder: Squirrel apps (Discord, Slack...) move on every update.
@@ -87,7 +87,7 @@ pub(super) unsafe fn unpin(i: usize) {
     // remembered, or the next start would bring it back from the Windows taskbar's list
     let key = pin_key(&p.lnk);
     if !key.0.is_empty() {
-        let _ = std::fs::create_dir_all(appdata_file("topbar-taskband"));
+        let _ = std::fs::create_dir_all(appdata_file("gd-topbar-taskband"));
         list_unpinned(&unpinned_file(), &key);
     }
     let lnk = PathBuf::from(String::from_utf16_lossy(&p.lnk[..n]));
@@ -256,7 +256,7 @@ mod tests {
     #[test]
     fn a_dropped_shortcut_keeps_its_app_id() {
         use windows::{core::GUID, Win32::{Foundation::PROPERTYKEY, System::Com::StructuredStorage::PROPVARIANT, UI::Shell::PropertiesSystem::IPropertyStore}};
-        let dir = std::env::temp_dir().join(format!("winrust-pin-id-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("gamingdesktop-pin-id-{}", std::process::id()));
         std::fs::create_dir(&dir).unwrap();
         unsafe {
             CoInitializeEx(None, COINIT_APARTMENTTHREADED).ok().unwrap();
@@ -283,7 +283,7 @@ mod tests {
 
     #[test]
     fn an_unpinned_list_that_cannot_be_read_is_not_replaced() {
-        let f = std::env::temp_dir().join(format!("winrust-unpinned-{}.txt", std::process::id()));
+        let f = std::env::temp_dir().join(format!("gamingdesktop-unpinned-{}.txt", std::process::id()));
         let _ = std::fs::remove_file(&f);
         let app = (r"c:\apps\a.exe".to_string(), String::new());
         list_unpinned(&f, &app);

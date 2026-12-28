@@ -108,13 +108,13 @@ impl CloseEnv for RealCloseEnv {
         winrust_common::settings::explorer_ready()
     }
     fn stop_overlay(&mut self) -> Vec<SavedProc> {
-        stop_with_arg("rs-shell.exe", "--overlay")
+        stop_with_arg("gd-rs-shell.exe", "--overlay")
     }
     fn release_host(&mut self) {
         unsafe { SendMessageW(self.bar, CLOSE_HOST, 0, 0); }
     }
     fn stop_desktop(&mut self) -> Vec<SavedProc> {
-        stop_with_arg("rust-explorer.exe", "--desktop")
+        stop_with_arg("gd-rust-explorer.exe", "--desktop")
     }
     fn start_explorer(&mut self) -> bool {
         use winrust_common::{proc, settings};
@@ -157,9 +157,9 @@ pub(crate) fn close_bar() {
     let bar = BAR.load(Relaxed);
     // Only an explicit Yes may hand the shell back. No is the default even
     // when the user confirms a menu selection with a repeated Enter key.
-    let prompt = t!("Закрыть панель WinRust и вернуть панель задач Windows?", "Close the WinRust bar and restore the Windows taskbar?", ar: "هل تريد إغلاق شريط WinRust واستعادة شريط مهام Windows؟", ja: "WinRust バーを閉じて Windows のタスクバーに戻しますか？", pt: "Fechar a barra do WinRust e restaurar a barra de tarefas do Windows?", zh: "关闭 WinRust 栏并恢复 Windows 任务栏吗？", es: "¿Cerrar la barra de WinRust y restaurar la barra de tareas de Windows?", de: "WinRust-Leiste schließen und die Windows-Taskleiste wiederherstellen?", fr: "Fermer la barre WinRust et rétablir la barre des tâches Windows ?", tr: "WinRust çubuğu kapatılsın ve Windows görev çubuğu geri yüklensin mi?", tw: "關閉 WinRust 列並還原 Windows 工作列嗎？", uk: "Закрити панель WinRust і повернути панель завдань Windows?");
+    let prompt = t!("Закрыть панель GamingDesktop и вернуть панель задач Windows?", "Close the GamingDesktop bar and restore the Windows taskbar?", ar: "هل تريد إغلاق شريط GamingDesktop واستعادة شريط مهام Windows؟", ja: "GamingDesktop バーを閉じて Windows のタスクバーに戻しますか？", pt: "Fechar a barra do GamingDesktop e restaurar a barra de tarefas do Windows?", zh: "关闭 GamingDesktop 栏并恢复 Windows 任务栏吗？", es: "¿Cerrar la barra de GamingDesktop y restaurar la barra de tareas de Windows?", de: "GamingDesktop-Leiste schließen und die Windows-Taskleiste wiederherstellen?", fr: "Fermer la barre GamingDesktop et rétablir la barre des tâches Windows ?", tr: "GamingDesktop çubuğu kapatılsın ve Windows görev çubuğu geri yüklensin mi?", tw: "關閉 GamingDesktop 列並還原 Windows 工作列嗎？", uk: "Закрити панель GamingDesktop і повернути панель завдань Windows?");
     let answer = unsafe {
-        MessageBoxW(bar as HWND, wide(prompt).as_ptr(), wide("WinRust").as_ptr(),
+        MessageBoxW(bar as HWND, wide(prompt).as_ptr(), wide("GamingDesktop").as_ptr(),
             MB_YESNO | MB_ICONWARNING | MB_DEFBUTTON2 | MB_SETFOREGROUND)
     };
     if answer != IDYES || crate::fly::PREVIEW.load(Relaxed) {

@@ -200,7 +200,7 @@ unsafe fn ensure_worker() -> Option<u32> {
         if let Some(mut dead) = slot.take() { if let Some(h) = dead.handle.take() { let _ = h.join(); } }
     }
     let (tx, rx) = mpsc::sync_channel::<u32>(1);
-    let handle = thread::Builder::new().name("topbar-outside-click".into()).spawn(move || {
+    let handle = thread::Builder::new().name("gd-topbar-outside-click".into()).spawn(move || {
         SetThreadPriority(GetCurrentThread(), THREAD_PRIORITY_HIGHEST);
         let mut msg: MSG = zeroed();
         PeekMessageW(&mut msg, null_mut(), 0, 0, PM_NOREMOVE);

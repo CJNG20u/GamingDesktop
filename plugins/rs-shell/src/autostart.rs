@@ -13,7 +13,7 @@ pub(crate) type Values = [(String, u32, Vec<u8>)];
 /// not turned off in Task Manager.
 pub(crate) fn night_light_cmd(run: &Values, approved: &Values) -> Option<String> {
     let off = startup::parse_disabled(approved);
-    startup::parse_run_values(run).into_iter().find(|(n, _)| n.eq_ignore_ascii_case("WinRustNightLight") && !off.contains(&n.to_lowercase())).map(|(_, c)| c)
+    startup::parse_run_values(run).into_iter().find(|(n, _)| n.eq_ignore_ascii_case("GamingDesktopNightLight") && !off.contains(&n.to_lowercase())).map(|(_, c)| c)
 }
 
 /// The colour filter came up some 30 s after sign-in, with the rest of the Run keys once the bar and the desktop are up (or
@@ -100,9 +100,9 @@ pub(crate) fn autostart() -> Vec<String> {
         }
     }
     let mut v = startup::dedup_commands(v); // the same program in the 64- and 32-bit keys starts once
-    v.retain(|c| !c.to_lowercase().contains("rs-shell")); // never start ourselves twice
+    v.retain(|c| !c.to_lowercase().contains("gd-rs-shell")); // never start ourselves twice
     // topbar's own helper (reshell) is started from our folder below, not from the Run entry that points into Program Files
-    v.retain(|c| !c.to_lowercase().contains(r"\topbar\"));
+    v.retain(|c| !c.to_lowercase().contains(r"\gd-topbar\"));
     // a Run entry whose exe is gone is skipped silently by explorer; `cmd /c start` would pop an error dialog (Rave did)
     v.retain(|c| exe_path(c).is_none_or(|p| exe_exists(&p)));
     v
@@ -157,7 +157,7 @@ pub(crate) fn mark_autostart_done() {
 /// Our own volatile marker, written after the overlay ends Explorer and starts any autostart entries it missed.
 /// A later overlay start in the same session must not reopen apps the user closed (#1296).
 pub(crate) fn autostart_handled() -> bool {
-    session_value("WinRustAutostartDone")
+    session_value("GamingDesktopAutostartDone")
 }
 
 /// The executable actually dispatched and its raw arguments, including Startup shortcut targets.

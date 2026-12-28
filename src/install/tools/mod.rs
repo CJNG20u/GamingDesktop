@@ -14,12 +14,12 @@ pub(crate) use wintools::{
 /// WinRust Disk's own folder. It used to be Program Files\wiztree, which on a case-blind file system is the folder of the
 /// real WizTree: installing overwrote its WizTree.exe, the updater kept doing so, and removing deleted the folder (#410).
 pub(crate) fn wz_dir() -> PathBuf {
-    program_files().join("winrust-disk")
+    program_files().join("gamingdesktop-disk")
 }
 
 /// Where v0.8.1 and older put WinRust Disk.
 fn wz_old() -> PathBuf {
-    program_files().join(r"wiztree\wiztree.exe")
+    program_files().join(r"wiztree\gd-wiztree.exe")
 }
 
 /// Our wiztree.exe, not the real WizTree.exe that may share its path: ours carries the WinRust name in its texts.
@@ -28,7 +28,7 @@ fn ours(exe: &Path) -> bool {
 }
 
 fn has_mark(b: &[u8]) -> bool {
-    b.windows(7).any(|w| w == b"WinRust")
+    b.windows(7).any(|w| w == b"GamingDesktop")
 }
 
 /// An install of v0.8.1 or older is still in Program Files\wiztree.
@@ -69,15 +69,15 @@ pub(super) fn retry(mut f: impl FnMut() -> std::io::Result<()>) -> Result<(), St
 }
 
 pub(crate) fn pv_dir() -> PathBuf {
-    program_files().join("photoview")
+    program_files().join("gd-photoview")
 }
 
 pub(crate) fn st_dir() -> PathBuf {
-    program_files().join("rust-settings")
+    program_files().join("gd-rust-settings")
 }
 
 pub(crate) fn ks_dir() -> PathBuf {
-    program_files().join("rust-shortcuts")
+    program_files().join("gd-rust-shortcuts")
 }
 
 pub(crate) fn pu_dir() -> PathBuf {

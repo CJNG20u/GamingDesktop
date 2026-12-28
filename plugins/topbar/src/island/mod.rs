@@ -36,7 +36,7 @@ use tick::*;
 pub(crate) use wnd::wake;
 use wnd::proc;
 
-const CLASS: &str = "topbar_island";
+const CLASS: &str = "gd-topbar_island";
 const TIMER: usize = 1;
 const SNIP_TIMER: usize = 2; // the screenshot starts once the island is off the screen
 const FRAME_MS: u32 = 16;

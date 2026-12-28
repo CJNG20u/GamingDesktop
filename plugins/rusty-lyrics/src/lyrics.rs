@@ -107,7 +107,7 @@ pub fn all(state: &State, pos_ms: i64) -> (Vec<String>, i32) {
 
 fn get(url: &str) -> Result<(HttpStatusCode, String)> {
     let client = HttpClient::new()?;
-    client.DefaultRequestHeaders()?.UserAgent()?.TryParseAdd(&concat!("rusty-lyrics/", env!("CARGO_PKG_VERSION")).into())?;
+    client.DefaultRequestHeaders()?.UserAgent()?.TryParseAdd(&concat!("gd-rusty-lyrics/", env!("CARGO_PKG_VERSION")).into())?;
     let answer = client.GetAsync(&Uri::CreateUri(&url.into())?)?.join()?;
     Ok((answer.StatusCode()?, answer.Content()?.ReadAsStringAsync()?.join()?.to_string()))
 }

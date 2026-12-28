@@ -31,7 +31,7 @@ mod tests {
 
     #[test]
     fn the_album_skips_folders_named_like_pictures() {
-        let dir = std::env::temp_dir().join(format!("photoview-album-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("gd-photoview-album-{}", std::process::id()));
         std::fs::create_dir(&dir).unwrap();
         std::fs::create_dir(dir.join("2.jpg")).unwrap();
         for name in ["10.PNG", "1.jpg", "notes.txt"] {

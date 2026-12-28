@@ -57,7 +57,7 @@ pub(super) fn follow_wallpaper(h: HWND) {
 /// Where the file manager window was when it last closed: %APPDATA%\rust-explorer\window.txt, `max|normal left top right bottom`
 /// (the restored rectangle, so un-maximizing goes back to the size it had).
 pub(super) fn place_file() -> PathBuf {
-    PathBuf::from(env::var_os("APPDATA").unwrap_or_default()).join(r"rust-explorer\window.txt")
+    PathBuf::from(env::var_os("APPDATA").unwrap_or_default()).join(r"gd-rust-explorer\window.txt")
 }
 
 pub(super) fn parse_place(s: &str) -> Option<(bool, RECT)> {
@@ -140,7 +140,7 @@ pub(super) fn work_strips() -> (i32, i32) {
     if unsafe { SystemParametersInfoW(SPI_GETWORKAREA, 0, &mut r as *mut _ as *mut _, 0) } == 0 { return (0, 0); }
     let sh = unsafe { GetSystemMetrics(SM_CYSCREEN) };
     let fallback = (r.top.clamp(0, (sh / 4).max(0)), (sh - r.bottom).clamp(0, (sh / 4).max(0)));
-    let bar = unsafe { FindWindowW(w("topbar").as_ptr(), ptr::null()) };
+    let bar = unsafe { FindWindowW(w("gd-topbar").as_ptr(), ptr::null()) };
     if bar.is_null() { return fallback; }
     use winrust_common::style::{self, Side, Style};
     let mut b: RECT = unsafe { std::mem::zeroed() };
@@ -173,7 +173,7 @@ pub(super) fn desk_sides() -> (i32, i32) {
         let g = ui::sc(4);
         (if l > 0 { l + g } else { 0 }, if r > 0 { r + g } else { 0 })
     };
-    let bar = unsafe { FindWindowW(w("topbar").as_ptr(), ptr::null()) };
+    let bar = unsafe { FindWindowW(w("gd-topbar").as_ptr(), ptr::null()) };
     if bar.is_null() { return pad(fallback); }
     if style::autohide() { return (0, 0); }
     let mut b: RECT = unsafe { std::mem::zeroed() };
@@ -196,6 +196,6 @@ pub(super) fn desk_bottom() -> i32 {
     let (top, reserved) = work_strips();
     if reserved > 0 { return reserved + ui::sc(4); }
     if top > 0 { return 0; } // a top bar leaves the bottom edge available for desktop icons
-    let bar_up = unsafe { !FindWindowW(w("topbar").as_ptr(), ptr::null()).is_null() };
+    let bar_up = unsafe { !FindWindowW(w("gd-topbar").as_ptr(), ptr::null()).is_null() };
     if bar_up && matches!(winrust_common::style::bar_style(), winrust_common::style::Style::Dock | winrust_common::style::Style::Mac) { ui::sc(52) } else { ui::sc(8) }
 }

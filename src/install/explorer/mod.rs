@@ -13,7 +13,7 @@ use dword_snapshot::{Dword, backup_and_set, restore, restore_once};
 use service_control::{change_start, current_state, ensure_state, is_stopped};
 
 pub(crate) fn rx_dir() -> PathBuf {
-    program_files().join("rust-explorer")
+    program_files().join("gd-rust-explorer")
 }
 
 // ---------- rust-explorer: file manager + Explorer replacement ----------
@@ -22,7 +22,7 @@ pub(crate) fn rx_dir() -> PathBuf {
 // installing user), rs-shell --overlay starts at sign-in and, with the ReplaceExplorer switch, ends the shell Explorer once topbar
 // and the rust-explorer desktop are on screen. AutoRestartShell is set to 0 so Windows does not bring Explorer back.
 // Uninstall puts everything back and starts Explorer again. rs-shell itself hands the session back to Explorer if topbar dies.
-pub(crate) const RX_STATE: &str = r"HKLM\SOFTWARE\plugin-launcher\rust-explorer";
+pub(crate) const RX_STATE: &str = r"HKLM\SOFTWARE\gd-plugin-launcher\gd-rust-explorer";
 const RX_USER_SID: &str = "UserSid";
 pub(crate) const WINLOGON_KEY: &str = r"HKLM\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Winlogon";
 const RX_SETUP_PENDING: Dword<'static> = (RX_STATE, "SetupPending");
@@ -38,7 +38,7 @@ const MISSING_AUTO_RESTART_BACKUP: Tr = Tr(
     "não há backup de AutoRestartShell; o valor atual foi mantido",
     "未备份 AutoRestartShell；已保留当前值",
 );
-pub(crate) const RX_SWITCH: &str = r"HKCU\Software\rs-shell";
+pub(crate) const RX_SWITCH: &str = r"HKCU\Software\gd-rs-shell";
 pub(crate) const RX_FOLDERS: [&str; 3] = [r"HKCU\Software\Classes\Directory\shell\open", r"HKCU\Software\Classes\Folder\shell\open", r"HKCU\Software\Classes\Drive\shell\open"];
 
 mod folder_backup;
@@ -53,7 +53,7 @@ use service_trim::{
 };
 
 pub(crate) fn rx_lnk() -> PathBuf {
-    program_data().join(r"plugin-launcher\rs-overlay.lnk")
+    program_data().join(r"gd-plugin-launcher\gd-rs-overlay.lnk")
 }
 
 fn remove_dword((key, name): Dword<'_>) -> Result<(), String> {
@@ -79,7 +79,7 @@ fn remove_dword((key, name): Dword<'_>) -> Result<(), String> {
 
 pub(crate) fn rx_installed() -> bool {
     // An interrupted or damaged installation can still have registry changes to undo.
-    rx_dir().join("rust-explorer.exe").is_file()
+    rx_dir().join("gd-rust-explorer.exe").is_file()
         || !matches!(AUTO_RESTART_SHELL.load(trim_read), Ok(None))
 }
 
@@ -106,13 +106,13 @@ pub(crate) fn rx_install() -> Result<(), String> {
         ).into());
         return Ok(());
     }
-    if !bar_dir().join("topbar.exe").is_file() {
-        return Err(t!("сначала установите topbar: без него после отключения Explorer не будет панели", "install topbar first: without it there will be no bar after Explorer is disabled", ar: "ثبّت topbar أولًا: فبدونه لن يكون هناك شريط بعد تعطيل مستكشف الملفات", ja: "先に topbar をインストールしてください。ないとエクスプローラーを無効にした後にバーがなくなります", pt: "instale a topbar primeiro: sem ela não haverá barra depois que o Explorer for desativado", zh: "请先安装 topbar：否则禁用 Explorer 后将没有任务栏", es: "instala primero la topbar: sin ella no habrá barra cuando se desactive el Explorador", de: "Installieren Sie zuerst topbar: Ohne topbar gibt es nach dem Deaktivieren des Explorers keine Leiste", fr: "installez d’abord topbar : sans lui, aucune barre ne sera disponible après la désactivation de l’Explorateur", tr: "önce üst çubuğu yükleyin: Bu yükleme olmazsa, Explorer devre dışı bırakıldıktan sonra çubuğa veda etmeniz gerekecek", tw: "請先安裝 topbar：否則停用檔案總管後將沒有工作列", uk: "спочатку встановіть topbar: без неї після вимкнення Провідника не буде панелі").into());
+    if !bar_dir().join("gd-topbar.exe").is_file() {
+        return Err(t!("сначала установите gd-topbar: без него после отключения Explorer не будет панели", "install gd-topbar first: without it there will be no bar after Explorer is disabled", ar: "ثبّت gd-topbar أولًا: فبدونه لن يكون هناك شريط بعد تعطيل مستكشف الملفات", ja: "先に gd-topbar をインストールしてください。ないとエクスプローラーを無効にした後にバーがなくなります", pt: "instale a gd-topbar primeiro: sem ela não haverá barra depois que o Explorer for desativado", zh: "请先安装 gd-topbar：否则禁用 Explorer 后将没有任务栏", es: "instala primero la gd-topbar: sin ella no habrá barra cuando se desactive el Explorador", de: "Installieren Sie zuerst gd-topbar: Ohne gd-topbar gibt es nach dem Deaktivieren des Explorers keine Leiste", fr: "installez d’abord gd-topbar : sans lui, aucune barre ne sera disponible après la désactivation de l’Explorateur", tr: "önce üst çubuğu yükleyin: Bu yükleme olmazsa, Explorer devre dışı bırakıldıktan sonra çubuğa veda etmeniz gerekecek", tw: "請先安裝 gd-topbar：否則停用檔案總管後將沒有工作列", uk: "спочатку встановіть gd-topbar: без неї після вимкнення Провідника не буде панелі").into());
     }
     // An older installation may already have applied the tweaks without saving the originals.
     let has_snapshot = AUTO_RESTART_SHELL.load(trim_read)?.is_some();
     let setup_pending = trim_read(RX_SETUP_PENDING)? == Some(1);
-    let first_setup = setup_pending || (!rx_dir().join("rust-explorer.exe").is_file() && !has_snapshot);
+    let first_setup = setup_pending || (!rx_dir().join("gd-rust-explorer.exe").is_file() && !has_snapshot);
     let session_sid = init()?.sid.as_str();
     let saved_sid = winrust_common::reg::get_text(RX_STATE, RX_USER_SID);
     let sid = folder_backup::resolve_target_sid(saved_sid.as_deref(), &export_sids(), Some(session_sid))
@@ -120,12 +120,12 @@ pub(crate) fn rx_install() -> Result<(), String> {
     let sid = sid.as_str();
     ensure_user_hive_loaded(sid)?;
     let mut stopped = false;
-    let r = with_payload(&["rust-explorer.exe", "rs-shell.exe"], |d| {
+    let r = with_payload(&["gd-rust-explorer.exe", "gd-rs-shell.exe"], |d| {
         // an antivirus may delete a freshly unpacked exe: find out before the running copies are stopped
-        for n in ["rust-explorer.exe", "rs-shell.exe"] {
+        for n in ["gd-rust-explorer.exe", "gd-rs-shell.exe"] {
             staged(&d.join(n))?;
         }
-        for n in ["rs-shell.exe", "rust-explorer.exe"] {
+        for n in ["gd-rs-shell.exe", "gd-rust-explorer.exe"] {
             let _ = run("taskkill", &["/f", "/im", n]); // an update: a running exe cannot be overwritten
         }
         stopped = true;
@@ -134,9 +134,9 @@ pub(crate) fn rx_install() -> Result<(), String> {
             run("reg", &["add", RX_STATE, "/f"])?;
             trim_write(RX_SETUP_PENDING, 1)?;
         }
-        let (fm, sh) = (rx_dir().join("rust-explorer.exe"), rx_dir().join("rs-shell.exe"));
-        put(&d.join("rust-explorer.exe"), &fm)?;
-        put(&d.join("rs-shell.exe"), &sh)?;
+        let (fm, sh) = (rx_dir().join("gd-rust-explorer.exe"), rx_dir().join("gd-rs-shell.exe"));
+        put(&d.join("gd-rust-explorer.exe"), &fm)?;
+        put(&d.join("gd-rs-shell.exe"), &sh)?;
         // folders and drives opened by other programs, the desktop, Win+R: rust-explorer. DelegateExecute is emptied on purpose:
         // while it is set, Windows ignores the command and uses Explorer's built-in handler.
         // Another file manager's verbs (Directory Opus, Total Commander) are exported first, once, and imported back on uninstall.
@@ -170,12 +170,12 @@ pub(crate) fn rx_install() -> Result<(), String> {
         // plain Windows on screen). Limited run level: the shell side must never run elevated. Fallback: the Run key.
         let run_key = i18n::reg::for_user(RUN_KEY, sid);
         let switch_key = i18n::reg::for_user(RX_SWITCH, sid);
-        let task_ok = crate::task::Task { name: "rs-overlay", exe: &sh, args: "--overlay", user: Some(sid), highest: false, when: crate::task::When::Logon }.register().is_ok();
+        let task_ok = crate::task::Task { name: "gd-rs-overlay", exe: &sh, args: "--overlay", user: Some(sid), highest: false, when: crate::task::When::Logon }.register().is_ok();
         if task_ok {
-            let _ = run("reg", &["delete", &run_key, "/v", "rs-overlay", "/f"]);
+            let _ = run("reg", &["delete", &run_key, "/v", "gd-rs-overlay", "/f"]);
         } else {
-            WARN.lock().unwrap().push(t!("задача rs-overlay не создана: запуск через Run, с задержкой Windows", "rs-overlay task was not created: it starts via Run, with a Windows startup delay", ar: "لم تُنشأ مهمة rs-overlay: فهي تبدأ عبر Run، مع تأخير بدء تشغيل Windows", ja: "rs-overlay タスクを作成できませんでした: Windows の起動遅延付きで Run 経由で起動します", pt: "a tarefa rs-overlay não foi criada: ela inicia pelo Run, com o atraso de inicialização do Windows", zh: "rs-overlay 计划任务未创建：它将通过 Run 启动，会有 Windows 启动延迟", es: "no se creó la tarea rs-overlay: se inicia mediante Run, con el retraso de inicio de Windows", de: "Aufgabe rs-overlay wurde nicht erstellt: Sie startet über Run, mit Windows-Startverzögerung", fr: "la tâche rs-overlay n’a pas été créée : elle démarre via Run, avec un délai au démarrage de Windows", tr: "rs-overlay görevi oluşturulmadı: Bu görev, “Çalıştır” üzerinden başlatılıyor ve Windows’un açılışında bir gecikme yaşanıyor", tw: "未建立 rs-overlay 排程工作：它將透過 Run 機碼啟動，並會有 Windows 啟動延遲", uk: "завдання rs-overlay не створено: запуск через Run, із затримкою Windows").into());
-            run("reg", &["add", &run_key, "/v", "rs-overlay", "/t", "REG_SZ", "/d", &format!("\"{}\" --overlay", sh.display()), "/f"])?;
+            WARN.lock().unwrap().push(t!("задача gd-rs-overlay не создана: запуск через Run, с задержкой Windows", "gd-rs-overlay task was not created: it starts via Run, with a Windows startup delay", ar: "لم تُنشأ مهمة gd-rs-overlay: فهي تبدأ عبر Run، مع تأخير بدء تشغيل Windows", ja: "gd-rs-overlay タスクを作成できませんでした: Windows の起動遅延付きで Run 経由で起動します", pt: "a tarefa gd-rs-overlay não foi criada: ela inicia pelo Run, com o atraso de inicialização do Windows", zh: "gd-rs-overlay 计划任务未创建：它将通过 Run 启动，会有 Windows 启动延迟", es: "no se creó la tarea gd-rs-overlay: se inicia mediante Run, con el retraso de inicio de Windows", de: "Aufgabe gd-rs-overlay wurde nicht erstellt: Sie startet über Run, mit Windows-Startverzögerung", fr: "la tâche gd-rs-overlay n’a pas été créée : elle démarre via Run, avec un délai au démarrage de Windows", tr: "gd-rs-overlay görevi oluşturulmadı: Bu görev, “Çalıştır” üzerinden başlatılıyor ve Windows’un açılışında bir gecikme yaşanıyor", tw: "未建立 gd-rs-overlay 排程工作：它將透過 Run 機碼啟動，並會有 Windows 啟動延遲", uk: "завдання gd-rs-overlay не створено: запуск через Run, із затримкою Windows").into());
+            run("reg", &["add", &run_key, "/v", "gd-rs-overlay", "/t", "REG_SZ", "/d", &format!("\"{}\" --overlay", sh.display()), "/f"])?;
         }
         // on by default, but an update keeps the user's choice: turning it off in the gear menu must survive a reinstall
         if first_setup || winrust_common::reg::get_dword(&switch_key, "ReplaceExplorer").is_none() {
@@ -198,15 +198,15 @@ pub(crate) fn rx_install() -> Result<(), String> {
         // (-2147219195)" instead of opening the shortcut.
         let lnk = rx_lnk();
         let _ = fs::create_dir_all(lnk.parent().unwrap());
-        soft(t!("overlay не запущен сейчас: он стартует при следующем входе", "overlay is not running now: it starts at the next logon", ar: "التراكب لا يعمل الآن: سيبدأ عند تسجيل الدخول التالي", ja: "オーバーレイは現在動作していません: 次回のログオン時に起動します", pt: "o overlay não está em execução agora: ele inicia no próximo logon", zh: "rs-overlay 当前未运行：它会在下次登录时启动", es: "el overlay no está en marcha ahora: se iniciará en el próximo inicio de sesión", de: "overlay läuft derzeit nicht: Es startet bei der nächsten Anmeldung", fr: "la surcouche n’est pas active pour le moment : elle démarrera à la prochaine ouverture de session", tr: "Arayüz şuan çalışmıyor:bir sonraki açışında belki gözükür", tw: "overlay 目前未執行：它將在下次登入時啟動", uk: "overlay зараз не запущено: він стартує під час наступного входу"), shortcut(&lnk, &sh, "--overlay"));
-        if !(task_ok && crate::task::run("rs-overlay").is_ok()) {
+        soft(t!("overlay не запущен сейчас: он стартует при следующем входе", "overlay is not running now: it starts at the next logon", ar: "التراكب لا يعمل الآن: سيبدأ عند تسجيل الدخول التالي", ja: "オーバーレイは現在動作していません: 次回のログオン時に起動します", pt: "o overlay não está em execução agora: ele inicia no próximo logon", zh: "gd-rs-overlay 当前未运行：它会在下次登录时启动", es: "el overlay no está en marcha ahora: se iniciará en el próximo inicio de sesión", de: "overlay läuft derzeit nicht: Es startet bei der nächsten Anmeldung", fr: "la surcouche n’est pas active pour le moment : elle démarrera à la prochaine ouverture de session", tr: "Arayüz şuan çalışmıyor:bir sonraki açışında belki gözükür", tw: "overlay 目前未執行：它將在下次登入時啟動", uk: "overlay зараз не запущено: він стартує під час наступного входу"), shortcut(&lnk, &sh, "--overlay"));
+        if !(task_ok && crate::task::run("gd-rs-overlay").is_ok()) {
             let _ = Command::new(winrust_common::launch::system_program("explorer.exe")).arg(&lnk).spawn();
         }
         Ok(())
     });
     // An update that failed after the overlay was stopped (the antivirus took the new rs-shell.exe, a registry write was
     // denied): start the installed one again instead of leaving the session without its desktop until the next sign-in.
-    if r.is_err() && stopped && !first_setup && rx_dir().join("rs-shell.exe").is_file() && crate::task::run("rs-overlay").is_err() {
+    if r.is_err() && stopped && !first_setup && rx_dir().join("gd-rs-shell.exe").is_file() && crate::task::run("gd-rs-overlay").is_err() {
         let _ = Command::new(winrust_common::launch::system_program("explorer.exe")).arg(rx_lnk()).spawn();
     }
     r
@@ -224,12 +224,12 @@ pub(crate) fn rx_uninstall() -> Result<(), String> {
         }
         return remove_dword(RX_SETUP_PENDING);
     }
-    if !has_snapshot && !rx_dir().join("rust-explorer.exe").is_file() {
+    if !has_snapshot && !rx_dir().join("gd-rust-explorer.exe").is_file() {
         return Ok(());
     }
     let service_restore = restore_service_trim();
     // Windows may restart its shell again; our hooks off; then the shell back, unelevated, only if none is running
-    if !AUTO_RESTART_SHELL.restore(trim_read, trim_write, remove_dword)? && rx_dir().join("rust-explorer.exe").is_file() {
+    if !AUTO_RESTART_SHELL.restore(trim_read, trim_write, remove_dword)? && rx_dir().join("gd-rust-explorer.exe").is_file() {
         WARN.lock().unwrap().push(MISSING_AUTO_RESTART_BACKUP.get().into());
     }
     let saved_sid = winrust_common::reg::get_text(RX_STATE, RX_USER_SID);
@@ -244,7 +244,7 @@ pub(crate) fn rx_uninstall() -> Result<(), String> {
     if let Some(ref sid) = target_sid {
         clear_user_switches(sid);
     }
-    let _ = crate::task::delete("rs-overlay");
+    let _ = crate::task::delete("gd-rs-overlay");
     let mut skip_sids = exports;
     let folder_restore = if target_sid.is_none() && skip_sids.is_empty() && has_backup {
         // Unparseable or legacy HKCU backups exist without a known user SID; keep bindings and backups intact.
@@ -264,7 +264,7 @@ pub(crate) fn rx_uninstall() -> Result<(), String> {
         }
         if errs.is_empty() { Ok(()) } else { Err(errs.join("; ")) }
     };
-    for n in ["rs-shell.exe", "rust-explorer.exe"] {
+    for n in ["gd-rs-shell.exe", "gd-rust-explorer.exe"] {
         let _ = run("taskkill", &["/f", "/im", n]);
     }
     winrust_common::settings::ensure_explorer_shell();

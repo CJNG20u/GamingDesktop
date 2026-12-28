@@ -97,7 +97,7 @@ pub(crate) unsafe fn show_tip(hwnd: HWND, k: i32) {
     let mut tw = TIPWND.get() as HWND;
     if tw.is_null() {
         let inst = GetModuleHandleW(ptr::null());
-        let class = w("RxTip");
+        let class = w("GdRxTip");
         let wc = WNDCLASSW { lpfnWndProc: Some(tip_proc), hInstance: inst, lpszClassName: class.as_ptr(), ..std::mem::zeroed() };
         RegisterClassW(&wc);
         tw = CreateWindowExW(WS_EX_TOPMOST | WS_EX_TOOLWINDOW | WS_EX_NOACTIVATE | WS_EX_TRANSPARENT, class.as_ptr(), ptr::null(), WS_POPUP, 0, 0, 1, 1, GetAncestor(hwnd, GA_ROOT), ptr::null_mut(), inst, ptr::null());
@@ -137,7 +137,7 @@ pub(crate) unsafe fn show_drag_hint(hwnd: HWND, x: i32, y: i32, text: &str) {
     let mut tw = TIPWND.get() as HWND;
     if tw.is_null() {
         let inst = GetModuleHandleW(ptr::null());
-        let class = w("RxTip");
+        let class = w("GdRxTip");
         let wc = WNDCLASSW { lpfnWndProc: Some(tip_proc), hInstance: inst, lpszClassName: class.as_ptr(), ..std::mem::zeroed() };
         RegisterClassW(&wc);
         tw = CreateWindowExW(WS_EX_TOPMOST | WS_EX_TOOLWINDOW | WS_EX_NOACTIVATE | WS_EX_TRANSPARENT, class.as_ptr(), ptr::null(), WS_POPUP, 0, 0, 1, 1, GetAncestor(hwnd, GA_ROOT), ptr::null_mut(), inst, ptr::null());

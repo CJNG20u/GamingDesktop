@@ -13,7 +13,7 @@
 use super::*;
 use std::hash::{Hash, Hasher};
 
-const CLASS: &str = "topbar_shelf";
+const CLASS: &str = "gd-topbar_shelf";
 // logical px
 const H: i32 = 26; // what shows of it
 const ICON: i32 = 16;

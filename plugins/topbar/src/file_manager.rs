@@ -4,7 +4,7 @@ use super::*;
 use i18n::files::{Target, windows_explorer};
 
 pub(super) const NAME: &str = "Rust Explorer";
-pub(super) const UNPINNED: &str = "winrust:file-manager|";
+pub(super) const UNPINNED: &str = "gamingdesktop:file-manager|";
 const EXPLORER_AUMID: &str = "microsoft.windows.explorer";
 
 // Process-wide: the low-level keyboard hook runs on its own thread and decides there whether default Win+E is ours (#1084).
@@ -24,7 +24,7 @@ fn default_rust_link(exe: &str, installed: &std::path::Path) -> bool {
     if key(&installed.to_string_lossy()) == exe {
         return true;
     }
-    [("LOCALAPPDATA", r"plugin-launcher\bin\rust-explorer.exe"), ("ProgramFiles", r"topbar\rust-explorer.exe")]
+    [("LOCALAPPDATA", r"gd-plugin-launcher\bin\gd-rust-explorer.exe"), ("ProgramFiles", r"gd-topbar\gd-rust-explorer.exe")]
         .iter().any(|(base, path)| std::env::var_os(base).is_some_and(|base| key(&PathBuf::from(base).join(path).to_string_lossy()) == exe))
 }
 
@@ -87,7 +87,7 @@ pub(super) unsafe fn target(path: &str, installed: &std::path::Path) -> Option<T
 }
 
 pub(super) unsafe fn window(w: HWND, exe: &str) -> bool {
-    if !std::path::Path::new(exe).file_name().is_some_and(|name| name.eq_ignore_ascii_case("rust-explorer.exe")) {
+    if !std::path::Path::new(exe).file_name().is_some_and(|name| name.eq_ignore_ascii_case("gd-rust-explorer.exe")) {
         return false;
     }
     let mut class = [0; 32];
@@ -110,7 +110,7 @@ mod tests {
 
     #[test]
     fn shortcuts_with_their_own_settings_keep_the_shell_path() {
-        let dir = std::env::temp_dir().join(format!("winrust-lnk-settings-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("gamingdesktop-lnk-settings-{}", std::process::id()));
         std::fs::create_dir(&dir).unwrap();
         let target = r"C:\Windows\System32\notepad.exe";
         let save = |sl: &IShellLinkW, name: &str| {
@@ -155,7 +155,7 @@ mod tests {
     fn replacement_is_visible_from_the_hook_thread() {
         // kb_hook (WH_KEYBOARD_LL) runs on its own thread: what load_pins sets on the UI thread must be process-wide
         let prev = replacement();
-        let exe = Some(PathBuf::from(r"C:\Program Files\rust-explorer\rust-explorer.exe"));
+        let exe = Some(PathBuf::from(r"C:\Program Files\gd-rust-explorer\gd-rust-explorer.exe"));
         set_replacement(exe.clone());
         let seen = std::thread::spawn(replacement).join().unwrap();
         set_replacement(prev);
@@ -164,7 +164,7 @@ mod tests {
 
     #[test]
     fn original_and_rust_shortcuts_share_the_first_slot_only_when_replacing_explorer() {
-        let dir = std::env::temp_dir().join(format!("winrust-explorer-pins-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("gamingdesktop-explorer-pins-{}", std::process::id()));
         std::fs::create_dir(&dir).unwrap();
         unsafe {
             CoInitializeEx(None, COINIT_APARTMENTTHREADED).ok().unwrap();

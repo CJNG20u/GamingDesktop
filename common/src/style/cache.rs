@@ -200,7 +200,7 @@ mod tests {
 
     #[test]
     fn warm_cache_hits_skip_dir_resolution_until_invalidated() {
-        let dir = std::env::temp_dir().join(format!("winrust-cache-lazy-dir-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("gamingdesktop-cache-lazy-dir-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&dir);
         std::fs::create_dir_all(&dir).unwrap();
         std::fs::write(dir.join("flag.txt"), "1").unwrap();

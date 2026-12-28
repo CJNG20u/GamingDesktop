@@ -100,7 +100,7 @@ pub(crate) unsafe fn package_dir(family: &str) -> Option<PathBuf> {
 }
 
 pub(crate) fn pin_order_file() -> PathBuf {
-    appdata_file("topbar-pin-order.txt")
+    appdata_file("gd-topbar-pin-order.txt")
 }
 
 /// The pins' current order, one per line: the pin's key (target and arguments) when it has one, else its .lnk file

@@ -5,14 +5,14 @@ use super::order::overflow_key;
 
 fn hide_onedrive() -> bool {
     // topbar.cfg sits next to the exe (the launcher writes it); no file or no line = OneDrive hidden
-    std::env::current_exe().ok().and_then(|e| std::fs::read_to_string(e.with_file_name("topbar.cfg")).ok()).is_none_or(|c| !c.contains("hide_onedrive=0"))
+    std::env::current_exe().ok().and_then(|e| std::fs::read_to_string(e.with_file_name("gd-topbar.cfg")).ok()).is_none_or(|c| !c.contains("hide_onedrive=0"))
 }
 
 /// Tray icons the user chose to hide, from topbar-hide-tray-icons.txt (in %APPDATA%, like the other settings): one icon
 /// per line, either the owner's exe name ("steam.exe") or the icon's GUID as 32 hex digits; "#" starts a comment.
 /// Most apps register with a zero GUID, so those are matched by exe name only.
 fn hidden_by_user(guid: &[u8; 16], exe: &str) -> bool {
-    std::fs::read_to_string(appdata_file("topbar-hide-tray-icons.txt")).is_ok_and(|c| hidden_line(&c, guid, exe))
+    std::fs::read_to_string(appdata_file("gd-topbar-hide-tray-icons.txt")).is_ok_and(|c| hidden_line(&c, guid, exe))
 }
 
 pub(super) fn hidden_line(content: &str, guid: &[u8; 16], exe: &str) -> bool {
@@ -115,7 +115,7 @@ pub(super) unsafe fn tray_msg(d: &[u8]) -> (bool, bool) {
                     None => {
                         let exe = exe_of(h);
                         let n = exe.rsplit('\\').next().unwrap_or("");
-                        if (n == "explorer.exe" && own_icon(&guid)) || n == "topbar.exe" || (n == "onedrive.exe" && hide_onedrive()) {
+                        if (n == "explorer.exe" && own_icon(&guid)) || n == "gd-topbar.exe" || (n == "onedrive.exe" && hide_onedrive()) {
                             return true; // the system's own icons are drawn by the bar itself; report success so they don't retry
                         }
                         if hidden_by_user(&guid, n) {

@@ -126,7 +126,7 @@ pub(crate) fn apply_file(path: &Path) -> Result<(), String> {
     // Windows' TranscodedWallpaper has no file extension; copy it briefly with its detected extension so WinRT accepts it.
     let _temp = if abs.extension().is_none() {
         let ext = sniff_image_ext(&abs).unwrap_or("jpg");
-        let tmp = std::env::temp_dir().join(format!("winrust-lockscreen-{}.{ext}", std::process::id()));
+        let tmp = std::env::temp_dir().join(format!("gamingdesktop-lockscreen-{}.{ext}", std::process::id()));
         std::fs::copy(&abs, &tmp).map_err(|e| format_winrt_error(0, &e.to_string()))?;
         Some(TempCopy(tmp))
     } else {
@@ -302,7 +302,7 @@ mod tests {
 
     #[test]
     fn validate_lock_image_path_checks_existence_and_extensions() {
-        let dir = std::env::temp_dir().join(format!("winrust-lock-test-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("gamingdesktop-lock-test-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&dir);
         std::fs::create_dir_all(&dir).unwrap();
 

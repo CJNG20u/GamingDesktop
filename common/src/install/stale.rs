@@ -15,18 +15,18 @@ pub enum CompState {
 pub fn component_exe_paths(id: &str) -> Vec<PathBuf> {
     let pf = PathBuf::from(crate::launch::program_files_dir());
     match id {
-        "topbar" => vec![pf.join(r"topbar\topbar.exe"), pf.join(r"topbar\reshell.exe"), pf.join(r"topbar\oxid-settings.exe"), pf.join(r"topbar\rusty-lyrics.exe")],
-        "rust-explorer" => vec![pf.join(r"rust-explorer\rs-shell.exe"), pf.join(r"rust-explorer\rust-explorer.exe")],
-        "rust-explorer-app" => vec![pf.join(r"winrust-files\rs-files.exe")],
-        "rust-search" => vec![pf.join(r"rs-search\rs-launcher.exe"), pf.join(r"rs-search\rs.exe")],
-        "rtaskmgr-win32" => vec![pf.join(r"rtaskmgr\rtaskmgr-win32.exe")],
-        "rust-settings" => vec![pf.join(r"rust-settings\rust-settings.exe"), pf.join(r"rust-settings\rs-wallpaper.exe")],
-        "rust-shortcuts" => vec![pf.join(r"rust-shortcuts\rust-shortcuts.exe")],
-        "photoview" => vec![pf.join(r"photoview\photoview.exe")],
-        "wiztree" => vec![pf.join(r"winrust-disk\wiztree.exe")],
-        "wintools" => vec![pf.join(r"wintools\wintools.exe")],
-        "debloat" => vec![pf.join(r"debloat\debloat.exe")],
-        "purge" => vec![pf.join(r"purge\purge.exe")],
+        "gd-topbar" => vec![pf.join(r"gd-topbar\gd-topbar.exe"), pf.join(r"gd-topbar\gd-reshell.exe"), pf.join(r"gd-topbar\gd-oxid-settings.exe"), pf.join(r"gd-topbar\gd-rusty-lyrics.exe")],
+        "gd-rust-explorer" => vec![pf.join(r"gd-rust-explorer\gd-rs-shell.exe"), pf.join(r"gd-rust-explorer\gd-rust-explorer.exe")],
+        "gd-rust-explorer-app" => vec![pf.join(r"gamingdesktop-files\rs-files.exe")],
+        "rust-search" => vec![pf.join(r"gd-rs-search\gd-rs-launcher.exe"), pf.join(r"gd-rs-search\gd-rs.exe")],
+        "gd-rtaskmgr-win32" => vec![pf.join(r"gd-rtaskmgr\gd-rtaskmgr-win32.exe")],
+        "gd-rust-settings" => vec![pf.join(r"gd-rust-settings\gd-rust-settings.exe"), pf.join(r"gd-rust-settings\gd-rs-wallpaper.exe")],
+        "gd-rust-shortcuts" => vec![pf.join(r"gd-rust-shortcuts\gd-rust-shortcuts.exe")],
+        "gd-photoview" => vec![pf.join(r"gd-photoview\gd-photoview.exe")],
+        "wiztree" => vec![pf.join(r"gamingdesktop-disk\gd-wiztree.exe")],
+        "wintools" => vec![pf.join(r"gd-wintools\gd-wintools.exe")],
+        "debloat" => vec![pf.join(r"gd-debloat\gd-debloat.exe")],
+        "purge" => vec![pf.join(r"gd-purge\gd-purge.exe")],
         _ => vec![],
     }
 }
@@ -121,7 +121,7 @@ pub fn component_statuses(latest: Option<&str>) -> Vec<(&'static str, &'static s
 /// (legacy releases write there instead of `update-state.txt`).
 pub fn read_last_install_log_autoupdate() -> Option<String> {
     let pd = crate::launch::program_data_dir();
-    let log = fs::read_to_string(PathBuf::from(pd).join(r"plugin-launcher\install.log")).ok()?;
+    let log = fs::read_to_string(PathBuf::from(pd).join(r"gd-plugin-launcher\install.log")).ok()?;
     let line = log.lines().rev().find(|l| l.contains("autoupdate:"))?;
     let msg = line.split_once("autoupdate:").map(|(_, rest)| rest.trim()).unwrap_or(line.trim());
     (!msg.is_empty()).then(|| msg.to_string())
@@ -169,22 +169,22 @@ pub fn restart_stale_component(
                 killed_any = true;
             }
         }
-        if id == "rust-explorer" {
+        if id == "gd-rust-explorer" {
             need_overlay = true;
-        } else if id == "rust-search" && target.ends_with(r"\rs.exe") {
+        } else if id == "rust-search" && target.ends_with(r"\gd-rs.exe") {
             need_rs_search = true;
         } else if path.is_file() {
             let file_name = path.file_name().map(|n| n.to_string_lossy().to_ascii_lowercase()).unwrap_or_default();
             let (task, should_relaunch) = match file_name.as_str() {
-                "topbar.exe" => (Some("topbar"), true),
-                "reshell.exe" => (Some("reshell"), true),
-                "rs-launcher.exe" => (Some("rs-launcher"), true),
-                "rust-settings.exe" => {
+                "gd-topbar.exe" => (Some("gd-topbar"), true),
+                "gd-reshell.exe" => (Some("gd-reshell"), true),
+                "gd-rs-launcher.exe" => (Some("gd-rs-launcher"), true),
+                "gd-rust-settings.exe" => {
                     // the night light is a hidden helper of the same exe; without it the filter goes at the next game or sleep
-                    night_light = crate::reg::get_dword(r"HKCU\Software\WinRust\NightLight", "Kelvin").is_some_and(|k| k > 0).then(|| path.clone());
+                    night_light = crate::reg::get_dword(r"HKCU\Software\GamingDesktop\NightLight", "Kelvin").is_some_and(|k| k > 0).then(|| path.clone());
                     (None, !windows.is_empty())
                 }
-                "oxid-settings.exe" | "photoview.exe" | "debloat.exe" | "purge.exe" => (None, false),
+                "gd-oxid-settings.exe" | "gd-photoview.exe" | "gd-debloat.exe" | "gd-purge.exe" => (None, false),
                 _ => (None, true),
             };
             if should_relaunch {
@@ -198,23 +198,23 @@ pub fn restart_stale_component(
     }
     std::thread::sleep(std::time::Duration::from_millis(250));
 
-    if need_overlay && !run_task("rs-overlay") {
+    if need_overlay && !run_task("gd-rs-overlay") {
         let pf = PathBuf::from(crate::launch::program_files_dir());
-        let sh = pf.join(r"rust-explorer\rs-shell.exe");
+        let sh = pf.join(r"gd-rust-explorer\gd-rs-shell.exe");
         // Prefer starting rs-shell directly with the desktop user's normal token: `explorer.exe <shortcut>`
         // shows error -2147219195 when Explorer is replaced by WinRust.
         if !(sh.is_file() && crate::launch::executable_args(&sh, &["--overlay"])) {
             let pd = crate::launch::program_data_dir();
-            let lnk = PathBuf::from(pd).join(r"plugin-launcher\rs-overlay.lnk");
+            let lnk = PathBuf::from(pd).join(r"gd-plugin-launcher\gd-rs-overlay.lnk");
             if lnk.is_file() {
                 let _ = std::process::Command::new(crate::launch::system_program("explorer.exe")).arg(&lnk).spawn();
             }
         }
     }
-    if need_rs_search && run_task_prefix("rs-search-") == 0 {
+    if need_rs_search && run_task_prefix("gd-rs-search-") == 0 {
         use std::os::windows::process::CommandExt;
         let pf = PathBuf::from(crate::launch::program_files_dir());
-        let rs = pf.join(r"rs-search\rs.exe");
+        let rs = pf.join(r"gd-rs-search\gd-rs.exe");
         if rs.is_file() {
             let _ = std::process::Command::new(rs).arg("--install").creation_flags(0x0800_0000).status();
         }
@@ -225,7 +225,7 @@ pub fn restart_stale_component(
     for (exe, task) in relaunch {
         let started = task.is_some_and(&run_task);
         if !started {
-            if matches!(task, Some("topbar")) {
+            if matches!(task, Some("gd-topbar")) {
                 // Keep topbar elevated if task launch is unavailable (e.g. from Settings helper).
                 let _ = std::process::Command::new(&exe).spawn();
             } else {
@@ -265,7 +265,7 @@ pub fn restart_all_stale_components(
     run_task_prefix: impl Fn(&str) -> usize,
 ) -> Result<usize, String> {
     let mut comps = installed_components();
-    comps.sort_by_key(|&(id, _)| usize::from(id == "rust-settings"));
+    comps.sort_by_key(|&(id, _)| usize::from(id == "gd-rust-settings"));
     let stale = stale_components(&comps);
     let mut restarted = 0;
     let mut errs = vec![];
@@ -288,8 +288,8 @@ mod tests {
     fn rust_settings_component_tracks_wallpaper_player() {
         let pf = PathBuf::from(crate::launch::program_files_dir());
         assert_eq!(
-            component_exe_paths("rust-settings"),
-            vec![pf.join(r"rust-settings\rust-settings.exe"), pf.join(r"rust-settings\rs-wallpaper.exe")]
+            component_exe_paths("gd-rust-settings"),
+            vec![pf.join(r"gd-rust-settings\gd-rust-settings.exe"), pf.join(r"gd-rust-settings\gd-rs-wallpaper.exe")]
         );
     }
 }

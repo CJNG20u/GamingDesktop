@@ -237,7 +237,7 @@ fn on_grip(cr: &RECT, x: i32) -> bool { cr.right > 0 && x >= 0 && x < sc(GRIP_DI
 pub(super) unsafe fn init(parent: HWND) {
     ENABLED.set(marker().exists());
     let inst = GetModuleHandleW(ptr::null());
-    let h = CreateWindowExW(0, w("RxDetails").as_ptr(), ptr::null(), WS_CHILD | WS_VISIBLE, 0, 0, 0, 0, parent, 0 as _, inst, ptr::null());
+    let h = CreateWindowExW(0, w("GdRxDetails").as_ptr(), ptr::null(), WS_CHILD | WS_VISIBLE, 0, 0, 0, 0, parent, 0 as _, inst, ptr::null());
     WND.with(|w| w.set(h as isize));
 }
 

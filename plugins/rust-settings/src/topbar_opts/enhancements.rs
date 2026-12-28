@@ -3,7 +3,7 @@ use super::sections::{ch, ch_h, sw};
 use crate::*;
 use winrust_common::reg;
 
-const KEY: &str = r"HKCU\Software\WinRust\Enhancements";
+const KEY: &str = r"HKCU\Software\GamingDesktop\Enhancements";
 const SWITCHES: [(&str, bool); 8] = [
     ("BlockF1", false),
     ("DragPreviews", false),

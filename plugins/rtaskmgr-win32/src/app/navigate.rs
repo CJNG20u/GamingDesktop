@@ -193,7 +193,7 @@ mod tests {
     #[test]
     fn the_message_loop_lets_the_list_have_its_keys() {
         unsafe {
-            let class = wide("rtaskmgr-test-keys");
+            let class = wide("gd-rtaskmgr-test-keys");
             let mut wc: WNDCLASSW = std::mem::zeroed();
             wc.lpfnWndProc = Some(record);
             wc.lpszClassName = class.as_ptr();

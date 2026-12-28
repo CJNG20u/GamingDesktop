@@ -175,7 +175,7 @@ pub(crate) fn choice_at_screen(screen: POINT) -> Option<DropAction> {
 unsafe fn ensure_window(owner: HWND) -> Option<HWND> {
     if let Some(h) = window_hwnd() { return Some(h); }
     let inst = GetModuleHandleW(ptr::null());
-    let class = w("RxFenceDropChoice");
+    let class = w("GdRxFenceDropChoice");
     let wc = WNDCLASSW { lpfnWndProc: Some(choice_proc), hInstance: inst, hCursor: LoadCursorW(null_mut(), IDC_ARROW), lpszClassName: class.as_ptr(), ..std::mem::zeroed() };
     RegisterClassW(&wc);
     let h = CreateWindowExW(WS_EX_LAYERED | WS_EX_TOOLWINDOW | WS_EX_TOPMOST | WS_EX_NOACTIVATE, class.as_ptr(), ptr::null(), WS_POPUP, 0, 0, 1, 1, owner, ptr::null_mut(), inst, ptr::null());

@@ -6,7 +6,7 @@ use super::*;
 
 const PERSONALIZE: &str = r"HKCU\Software\Microsoft\Windows\CurrentVersion\Themes\Personalize";
 const KEY: &str = "SystemUsesLightTheme";
-const BACKUP_NAME: &str = "topbar-system-theme.txt";
+const BACKUP_NAME: &str = "gd-topbar-system-theme.txt";
 
 thread_local! {
     static LAST_LIGHT: Cell<Option<bool>> = const { Cell::new(None) };

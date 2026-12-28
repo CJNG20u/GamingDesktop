@@ -66,7 +66,7 @@ pub(crate) fn show_default_link() -> bool {
 pub(crate) fn text_default_is_ours() -> bool {
     let base = r"HKCU\Software\Microsoft\Windows\CurrentVersion\Explorer\FileExts\.txt";
     let choice = reg_str(&format!(r"{base}\UserChoiceLatest\ProgId"), "ProgId").or_else(|| reg_str(&format!(r"{base}\UserChoice"), "ProgId"));
-    choice.is_some_and(|p| p.eq_ignore_ascii_case("WinRustText"))
+    choice.is_some_and(|p| p.eq_ignore_ascii_case("GamingDesktopText"))
 }
 
 /// On/off switch inside the settings panel's first row.
@@ -77,7 +77,7 @@ pub(crate) fn switch_box(w: f32) -> Box4 {
 }
 
 pub(crate) const LANG_ITEM_H: f32 = 26.0; // one item of the open list
-pub(crate) const LANG_LIST: &str = "WinRustLangList";
+pub(crate) const LANG_LIST: &str = "GamingDesktopLangList";
 
 /// Dialog panel and its (cancel, ok) buttons. Grows with the text: warnings must not end in "...".
 pub(crate) fn dialog_boxes(w: f32) -> (Box4, Box4, Box4) {

@@ -3,7 +3,7 @@
 use super::*;
 
 thread_local! {
-    pub(super) static OVER_ORDER: RefCell<OverflowOrder> = RefCell::new(OverflowOrder::read(appdata_file("topbar-overflow-order.txt")));
+    pub(super) static OVER_ORDER: RefCell<OverflowOrder> = RefCell::new(OverflowOrder::read(appdata_file("gd-topbar-overflow-order.txt")));
     static LAST_CLICK: Cell<(usize, u32, u32)> = const { Cell::new((0, 0, 0)) }; // (icon window, icon id, tick) of the last left click
 }
 
@@ -102,7 +102,7 @@ pub(crate) fn drag_shown(key: &str, target: &str) {
     // "show every icon": what is on the bar need not be in the list yet
     let keys: Vec<String> = TAPPS.with_borrow(|t| bar_idx().into_iter().map(|i| t[i].key.clone()).collect());
     move_registered(&mut cur, keys, key, target);
-    let _ = std::fs::write(appdata_file("topbar-tray.txt"), cur.join("\n"));
+    let _ = std::fs::write(appdata_file("gd-topbar-tray.txt"), cur.join("\n"));
     SHOWN.set(Some(cur));
 }
 
@@ -248,7 +248,7 @@ pub(super) fn flip_shown(cur: &mut Vec<String>, key: &str) {
 
 /// Back to the icons a fresh install keeps on the bar.
 pub(crate) fn reset_shown() {
-    let _ = std::fs::remove_file(appdata_file("topbar-tray.txt"));
+    let _ = std::fs::remove_file(appdata_file("gd-topbar-tray.txt"));
     SHOWN.set(windows_promoted());
     OVER_ORDER.with_borrow_mut(|order| { let _ = std::fs::remove_file(&order.file); order.keys.clear(); });
 }
@@ -256,7 +256,7 @@ pub(crate) fn reset_shown() {
 pub(crate) fn toggle_shown(key: &str) {
     let mut cur = SHOWN.with_borrow(|s| s.clone()).unwrap_or_else(|| TAPPS.with_borrow(|t| bar_idx().into_iter().map(|i| t[i].key.clone()).collect()));
     flip_shown(&mut cur, key);
-    let _ = std::fs::write(appdata_file("topbar-tray.txt"), cur.join("\n"));
+    let _ = std::fs::write(appdata_file("gd-topbar-tray.txt"), cur.join("\n"));
     SHOWN.set(Some(cur));
 }
 

@@ -39,7 +39,7 @@ pub(crate) fn init() {
 
 pub(crate) fn changed_msg() -> u32 {
     static MSG: OnceLock<u32> = OnceLock::new();
-    *MSG.get_or_init(|| unsafe { RegisterWindowMessageW(crate::w("WinRustDeskShadowChanged").as_ptr()) })
+    *MSG.get_or_init(|| unsafe { RegisterWindowMessageW(crate::w("GamingDesktopDeskShadowChanged").as_ptr()) })
 }
 
 pub(crate) fn label() -> &'static str {

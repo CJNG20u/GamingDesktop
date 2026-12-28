@@ -4,9 +4,9 @@ use winrust_common::{Lang, lang, reload_lang, shortcuts::Action, tables};
 
 #[test]
 fn language_switch_preserves_commands_and_refreshes_labels() {
-    let root = env::temp_dir().join(format!("winrust-tw-{}", std::process::id()));
+    let root = env::temp_dir().join(format!("gamingdesktop-tw-{}", std::process::id()));
     fs::create_dir(&root).unwrap();
-    let dir = root.join("WinRust");
+    let dir = root.join("GamingDesktop");
     fs::create_dir(&dir).unwrap();
     let status = Command::new(env::current_exe().unwrap())
         .args(["--ignored", "--exact", "isolated_switch"])
@@ -30,16 +30,16 @@ fn isolated_switch() {
         ("zh-Hant", Lang::ZhTw, "開啟檔案搜尋"),
         ("invalid", Lang::En, "Open search"),
     ] {
-        fs::write(root.join("WinRust/lang.txt"), tag).unwrap();
+        fs::write(root.join("GamingDesktop/lang.txt"), tag).unwrap();
         reload_lang();
         assert_eq!(lang(), want);
         assert_eq!(Action::SearchOpen.label(), label);
         assert_eq!(Action::SearchOpen.id(), "search.open");
-        assert_eq!(tables::start_name("WinRust Notepad"), if want == Lang::ZhTw { "WinRust 記事本" } else { "WinRust Notepad" });
+        assert_eq!(tables::start_name("GamingDesktop Notepad"), if want == Lang::ZhTw { "GamingDesktop 記事本" } else { "GamingDesktop Notepad" });
         assert_eq!(tables::start_name("My Notepad"), "My Notepad");
         if want == Lang::ZhTw {
             assert_eq!(tables::extra("Notepad", "Notepad"), "記事本");
-            assert_eq!(tables::extra("WinRust Notepad", "WinRust Notepad"), "WinRust 記事本");
+            assert_eq!(tables::extra("GamingDesktop Notepad", "GamingDesktop Notepad"), "GamingDesktop 記事本");
             assert_eq!(tables::extra("File search", "File search"), "檔案搜尋");
         }
     }

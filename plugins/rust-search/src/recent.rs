@@ -11,7 +11,7 @@ pub const MAX: usize = 30;
 type Entry = (u64, String);
 
 fn history_file() -> Option<PathBuf> {
-    std::env::var_os("LOCALAPPDATA").map(|p| PathBuf::from(p).join("WinRust").join("search-history.tsv"))
+    std::env::var_os("LOCALAPPDATA").map(|p| PathBuf::from(p).join("GamingDesktop").join("search-history.tsv"))
 }
 
 fn read_file(f: &Path) -> Vec<Entry> {

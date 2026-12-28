@@ -445,6 +445,6 @@ mod tests {
         assert_ne!(name, "?");
         let resolved = lookup_sid(&name).expect("lookup localized Users account");
         assert!(same_sid(&resolved, &users));
-        assert!(lookup_sid("NonExistentWinRustAccount_2830").is_err());
+        assert!(lookup_sid("NonExistentGamingDesktopAccount_2830").is_err());
     }
 }

@@ -242,7 +242,7 @@ pub(super) unsafe fn draw_color_emojis(mem: HDC, rc: &RECT, draws: &[(&str, RECT
 /// Win+. / Win+;: opens the emoji picker near the active caret (or cursor), toggling closed if already open.
 pub unsafe fn show() {
     static REG: Once = Once::new();
-    let cls = wide("topbar_emoji");
+    let cls = wide("gd-topbar_emoji");
     REG.call_once(|| {
         let wc = WNDCLASSW {
             lpfnWndProc: Some(wnd_proc),

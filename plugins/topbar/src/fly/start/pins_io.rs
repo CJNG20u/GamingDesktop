@@ -12,7 +12,7 @@ pub(in crate::fly) fn score(name: &str, q: &str) -> Option<u8> {
 }
 
 fn pin_file() -> PathBuf {
-    appdata_file("topbar-start.txt")
+    appdata_file("gd-topbar-start.txt")
 }
 
 pub(in crate::fly) fn pinned_load() {
@@ -158,7 +158,7 @@ fn loose_worker() -> &'static (Mutex<Option<(u64, String, isize)>>, Condvar) {
     LOOSE_WORK.get_or_init(|| {
         let pair = (Mutex::new(None), Condvar::new());
         crate::shared::spawn(|| {
-            let rs = PathBuf::from(std::env::var_os("ProgramFiles").unwrap_or_default()).join(r"rs-search\rs.exe");
+            let rs = PathBuf::from(std::env::var_os("ProgramFiles").unwrap_or_default()).join(r"gd-rs-search\gd-rs.exe");
             let (lock, cvar) = LOOSE_WORK.get().unwrap();
             let mut last_done = 0u64;
             loop {

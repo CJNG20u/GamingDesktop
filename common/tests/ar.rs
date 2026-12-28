@@ -10,9 +10,9 @@ impl Drop for TempDir {
 #[test]
 fn language_switch_activates_arabic() {
     let nanos = SystemTime::now().duration_since(UNIX_EPOCH).unwrap_or_default().as_nanos();
-    let root = TempDir(env::temp_dir().join(format!("winrust-ar-{}-{nanos}", std::process::id())));
+    let root = TempDir(env::temp_dir().join(format!("gamingdesktop-ar-{}-{nanos}", std::process::id())));
     let _ = fs::remove_dir_all(&root.0);
-    fs::create_dir_all(root.0.join("WinRust")).unwrap();
+    fs::create_dir_all(root.0.join("GamingDesktop")).unwrap();
     let status = Command::new(env::current_exe().unwrap())
         .args(["--ignored", "--exact", "isolated_switch"])
         .env("ProgramData", &root.0)
@@ -33,7 +33,7 @@ fn isolated_switch() {
         ("ar_SA", Lang::Ar, "فتح البحث"),
         ("invalid", Lang::En, "Open search"),
     ] {
-        fs::write(root.join("WinRust/lang.txt"), tag).unwrap();
+        fs::write(root.join("GamingDesktop/lang.txt"), tag).unwrap();
         reload_lang();
         assert_eq!(lang(), want);
         assert_eq!(Action::SearchOpen.label(), label);
@@ -41,9 +41,9 @@ fn isolated_switch() {
         if want == Lang::Ar {
             assert_eq!(tables::extra("Text file", "Text file"), "ملف نصي");
             assert_eq!(tables::extra("Media file", "Media file"), "ملف وسائط");
-            assert_eq!(tables::extra("WinRust Notepad", "WinRust Notepad"), "مفكرة WinRust");
+            assert_eq!(tables::extra("GamingDesktop Notepad", "GamingDesktop Notepad"), "مفكرة GamingDesktop");
             assert_eq!(tables::extra("File search", "File search"), "بحث الملفات");
-            assert_eq!(tables::start_name("WinRust Notepad"), "مفكرة WinRust");
+            assert_eq!(tables::start_name("GamingDesktop Notepad"), "مفكرة GamingDesktop");
         }
     }
 }

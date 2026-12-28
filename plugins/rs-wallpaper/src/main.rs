@@ -83,7 +83,7 @@ impl Surface {
         unsafe {
             let mut at = POINT { x: l, y: t };
             ScreenToClient(host, &mut at);
-            let class = wide("WinRustWallpaper");
+            let class = wide("GamingDesktopWallpaper");
             let hwnd = CreateWindowExW(0, class.as_ptr(), null(), WS_CHILD, at.x, at.y, r - l, b - t, host, null_mut(), GetModuleHandleW(null()), null());
             if hwnd.is_null() {
                 return Err(windows_core::Error::from_thread());
@@ -202,7 +202,7 @@ fn heard(surfaces: &[Surface]) -> Vec<bool> {
 
 fn main() -> windows_core::Result<()> {
     unsafe {
-        let name = wide(r"Local\WinRustWallpaper");
+        let name = wide(r"Local\GamingDesktopWallpaper");
         CreateMutexW(null(), 0, name.as_ptr());
         if GetLastError() == ERROR_ALREADY_EXISTS {
             return Ok(()); // the running one follows the settings file
@@ -210,7 +210,7 @@ fn main() -> windows_core::Result<()> {
         SetProcessDpiAwarenessContext(DPI_AWARENESS_CONTEXT_PER_MONITOR_AWARE_V2);
         CoInitializeEx(None, COINIT_MULTITHREADED).ok()?;
         MFStartup(MF_VERSION, MFSTARTUP_FULL)?;
-        let class = wide("WinRustWallpaper");
+        let class = wide("GamingDesktopWallpaper");
         let wc = WNDCLASSW { lpfnWndProc: Some(DefWindowProcW), hInstance: GetModuleHandleW(null()), lpszClassName: class.as_ptr(), hbrBackground: GetStockObject(BLACK_BRUSH) as _, ..std::mem::zeroed() };
         RegisterClassW(&wc);
 

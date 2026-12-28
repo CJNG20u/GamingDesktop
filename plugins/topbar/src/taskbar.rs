@@ -78,7 +78,7 @@ pub(super) unsafe fn ours_to_hide() -> Vec<HWND> {
 }
 
 pub(super) fn taskbar_state_file() -> PathBuf {
-    appdata_file("topbar-taskbar-state.txt")
+    appdata_file("gd-topbar-taskbar-state.txt")
 }
 
 /// The taskbar mode (always on top / auto-hide bits) the user had before the bar hid it. It lives in a file so that

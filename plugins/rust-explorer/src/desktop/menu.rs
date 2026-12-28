@@ -67,7 +67,7 @@ pub(crate) unsafe fn bg_menu(h: HWND, at: Option<POINT>) {
     let mut apps = super::app_menu::Menu::default();
     // One row per family: two kinds of "new", five ways to open a terminal here, six switches of how the desktop looks.
     // A column of nineteen equal rows is read from the top every time; each family is a submenu now.
-    let disk = env::var_os("ProgramFiles").map(|p| PathBuf::from(p).join(r"winrust-disk\wiztree.exe")).filter(|p| p.is_file());
+    let disk = env::var_os("ProgramFiles").map(|p| PathBuf::from(p).join(r"gamingdesktop-disk\gd-wiztree.exe")).filter(|p| p.is_file());
     let paste_lbl = t!("Вставить", "Paste", ar: "لصق", ja: "貼り付け", pt: "Colar", zh: "粘贴", es: "Pegar", de: "Einfügen", fr: "Coller", tr: "Yapıştır", tw: "貼上", uk: "Вставити");
     let new = CreatePopupMenu();
     let choices = newfile::populate(new);
@@ -129,7 +129,7 @@ pub(crate) unsafe fn bg_menu(h: HWND, at: Option<POINT>) {
             menu::item(m, 46, "\u{E9D9}", calc_all_sizes_label(), false);
         }
         menu::item(m, 4, "\u{E72C}", t!("Обновить", "Refresh", ar: "التحديث", ja: "最新の情報に更新", pt: "Atualizar", zh: "刷新", es: "Actualizar", de: "Aktualisieren", fr: "Actualiser", tr: "Yenile", tw: "重新整理", uk: "Оновити"), false);
-        if disk.is_some() { menu::item(m, 6, "\u{EDA2}", t!("Занятое место (WinRust Disk)", "Disk usage (WinRust Disk)", ar: "استخدام القرص (WinRust Disk)", ja: "ディスク使用量 (WinRust Disk)", pt: "Uso do disco (WinRust Disk)", zh: "磁盘占用（WinRust Disk）", es: "Uso del disco (WinRust Disk)", de: "Speicherbelegung (WinRust Disk)", fr: "Utilisation du disque (WinRust Disk)", tr: "Disk kullanımı (WinRust Disk)", tw: "磁碟使用量（WinRust Disk）", uk: "Зайняте місце (WinRust Disk)"), false); }
+        if disk.is_some() { menu::item(m, 6, "\u{EDA2}", t!("Занятое место (GamingDesktop Disk)", "Disk usage (GamingDesktop Disk)", ar: "استخدام القرص (GamingDesktop Disk)", ja: "ディスク使用量 (GamingDesktop Disk)", pt: "Uso do disco (GamingDesktop Disk)", zh: "磁盘占用（GamingDesktop Disk）", es: "Uso del disco (GamingDesktop Disk)", de: "Speicherbelegung (GamingDesktop Disk)", fr: "Utilisation du disque (GamingDesktop Disk)", tr: "Disk kullanımı (GamingDesktop Disk)", tw: "磁碟使用量（GamingDesktop Disk）", uk: "Зайняте місце (GamingDesktop Disk)"), false); }
         menu::item(m, 5, "\u{E946}", t!("Свойства", "Properties", ar: "خصائص", ja: "プロパティ", pt: "Propriedades", zh: "属性", es: "Propiedades", de: "Eigenschaften", fr: "Propriétés", tr: "Özellikler", tw: "內容", uk: "Властивості"), false);
         if real_dir { menu::item(m, MENU_MORE as usize, "\u{E712}", more_label(), false); }
     } else {
@@ -162,12 +162,12 @@ pub(crate) unsafe fn bg_menu(h: HWND, at: Option<POINT>) {
         menu::item(view, 45, "\u{E74D}", t!("Показать корзину", "Show Recycle Bin", ar: "إظهار سلة المحذوفات", ja: "ごみ箱を表示", pt: "Mostrar Lixeira", zh: "显示回收站", es: "Mostrar Papelera de reciclaje", de: "Papierkorb anzeigen", fr: "Afficher la Corbeille", tr: "Geri Dönüşüm Kutusu'nu göster", tw: "顯示資源回收筒", ko: "휴지통 표시", uk: "Показати Кошик"), !bin_hidden());
         menu::item(view, 63, "\u{E74D}", ask_delete::label(), ask_delete::on());
         menu::item(view, viewmode::ICONS_ONLY, "\u{E8A5}", icons_only::label(), icons_only::on());
-        menu::item(view, 44, "\u{E790}", t!("Стиль WinRust для меню значков", "Use WinRust theme for icon menus", ar: "استخدام سمة WinRust لقوائم الرموز",
-            ja: "アイコンのメニューに WinRust テーマを使う", pt: "Usar o tema WinRust nos menus dos ícones",
-            zh: "图标右键菜单使用 WinRust 主题", es: "Usar el tema de WinRust para los menús de iconos",
-            de: "WinRust-Design für Symbolmenüs verwenden", fr: "Utiliser le thème WinRust pour les menus d’icônes",
-            tr: "Simge menüleri için WinRust temasını kullan", tw: "圖示選單使用 WinRust 佈景主題",
-            ko: "아이콘 메뉴에 WinRust 테마 사용", uk: "Стиль WinRust для меню значків"), desktop_menu_theme().exists());
+        menu::item(view, 44, "\u{E790}", t!("Стиль GamingDesktop для меню значков", "Use GamingDesktop theme for icon menus", ar: "استخدام سمة GamingDesktop لقوائم الرموز",
+            ja: "アイコンのメニューに GamingDesktop テーマを使う", pt: "Usar o tema GamingDesktop nos menus dos ícones",
+            zh: "图标右键菜单使用 GamingDesktop 主题", es: "Usar el tema de GamingDesktop para los menús de iconos",
+            de: "GamingDesktop-Design für Symbolmenüs verwenden", fr: "Utiliser le thème GamingDesktop pour les menus d’icônes",
+            tr: "Simge menüleri için GamingDesktop temasını kullan", tw: "圖示選單使用 GamingDesktop 佈景主題",
+            ko: "아이콘 메뉴에 GamingDesktop 테마 사용", uk: "Стиль GamingDesktop для меню значків"), desktop_menu_theme().exists());
         let program = folder_program();
         menu::item(view, 64, "\u{E8B7}", &folder_program_label(program.as_deref()), program.is_some());
         menu::item(view, 57, "\u{E712}", full_menu_label(), full_menu_marker().exists());
@@ -176,7 +176,7 @@ pub(crate) unsafe fn bg_menu(h: HWND, at: Option<POINT>) {
         apps.append(m);
         menu::sep(m);
         menu::item(m, 4, "\u{E72C}", t!("Обновить", "Refresh", ar: "التحديث", ja: "最新の情報に更新", pt: "Atualizar", zh: "刷新", es: "Actualizar", de: "Aktualisieren", fr: "Actualiser", tr: "Yenile", tw: "重新整理", uk: "Оновити"), false);
-        if disk.is_some() { menu::item(m, 6, "\u{EDA2}", t!("Занятое место (WinRust Disk)", "Disk usage (WinRust Disk)", ar: "استخدام القرص (WinRust Disk)", ja: "ディスク使用量 (WinRust Disk)", pt: "Uso do disco (WinRust Disk)", zh: "磁盘占用（WinRust Disk）", es: "Uso del disco (WinRust Disk)", de: "Speicherbelegung (WinRust Disk)", fr: "Utilisation du disque (WinRust Disk)", tr: "Disk kullanımı (WinRust Disk)", tw: "磁碟使用量（WinRust Disk）", uk: "Зайняте місце (WinRust Disk)"), false); }
+        if disk.is_some() { menu::item(m, 6, "\u{EDA2}", t!("Занятое место (GamingDesktop Disk)", "Disk usage (GamingDesktop Disk)", ar: "استخدام القرص (GamingDesktop Disk)", ja: "ディスク使用量 (GamingDesktop Disk)", pt: "Uso do disco (GamingDesktop Disk)", zh: "磁盘占用（GamingDesktop Disk）", es: "Uso del disco (GamingDesktop Disk)", de: "Speicherbelegung (GamingDesktop Disk)", fr: "Utilisation du disque (GamingDesktop Disk)", tr: "Disk kullanımı (GamingDesktop Disk)", tw: "磁碟使用量（GamingDesktop Disk）", uk: "Зайняте місце (GamingDesktop Disk)"), false); }
         menu::item(m, 5, "\u{E946}", t!("Свойства", "Properties", ar: "خصائص", ja: "プロパティ", pt: "Propriedades", zh: "属性", es: "Propiedades", de: "Eigenschaften", fr: "Propriétés", tr: "Özellikler", tw: "內容", uk: "Властивості"), false);
         menu::sep(m);
         menu::item(m, 56, "\u{E710}", t!("Новый фенс", "New fence", ja: "フェンスを新規作成", pt: "Nova cerca", zh: "新建收纳格", es: "Nueva valla", de: "Neuer Fence", fr: "Nouvelle fence", tr: "Yeni çit", tw: "新建收納格", ko: "새 펜스", uk: "Новий фенс"), false);

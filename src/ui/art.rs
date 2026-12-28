@@ -44,13 +44,13 @@ pub(crate) unsafe fn art(ui: &Ui, plugin: &Plugin, b: Box4, on: bool) {
                 p.rect(22.0, y, w, 5.0, n, 153);
             }
         }
-        "rtaskmgr-win32" => {
+        "gd-rtaskmgr-win32" => {
             let g = [(12.0, 70.0), (30.0, 58.0), (44.0, 66.0), (60.0, 34.0), (78.0, 52.0), (96.0, 24.0), (112.0, 48.0), (130.0, 40.0), (148.0, 56.0)];
             p.rect(12.0, 12.0, 136.0, 76.0, c, 45);
             p.poly(&[&g[..], &[(148.0, 88.0), (12.0, 88.0)]].concat(), c, 90);
             p.line(&g, 3.0, c);
         }
-        "rust-explorer" => {
+        "gd-rust-explorer" => {
             p.rect(4.0, 4.0, 38.0, 92.0, n, 77);
             for x in [54.0, 90.0, 126.0] {
                 for y in [18.0, 58.0] {
@@ -59,7 +59,7 @@ pub(crate) unsafe fn art(ui: &Ui, plugin: &Plugin, b: Box4, on: bool) {
                 }
             }
         }
-        "rust-explorer-app" => {
+        "gd-rust-explorer-app" => {
             p.rect(8.0, 6.0, 144.0, 14.0, c, 255);
             for y in [30.0, 46.0, 62.0, 78.0] {
                 p.rect(12.0, y, 9.0, 9.0, c, 255);
@@ -72,19 +72,19 @@ pub(crate) unsafe fn art(ui: &Ui, plugin: &Plugin, b: Box4, on: bool) {
                 p.rect(x, y, w, h, c, a);
             }
         }
-        "photoview" => {
+        "gd-photoview" => {
             p.rect(12.0, 8.0, 136.0, 84.0, c, 64);
             p.round(102.0, 20.0, 20.0, 20.0, 10.0, if on { rgb(255, 214, 10) } else { white }, 255);
             p.poly(&[(12.0, 92.0), (58.0, 38.0), (86.0, 70.0), (104.0, 54.0), (148.0, 92.0)], c, 255);
         }
-        "rust-settings" => {
+        "gd-rust-settings" => {
             for (y, up) in [(20.0, true), (48.0, false), (76.0, true)] {
                 p.rect(14.0, y, 74.0, 6.0, n, 178);
                 p.round(112.0, y - 5.0, 32.0, 16.0, 8.0, if up && on { ACCENT } else { GREY }, 255);
                 p.round(if up { 130.0 } else { 114.0 }, y - 3.0, 12.0, 12.0, 6.0, white, 255);
             }
         }
-        "rust-shortcuts" => {
+        "gd-rust-shortcuts" => {
             for (x, y, w) in [(14.0, 16.0, 40.0), (60.0, 16.0, 40.0), (106.0, 16.0, 40.0), (14.0, 54.0, 26.0), (46.0, 54.0, 74.0), (126.0, 54.0, 20.0)] {
                 p.round(x, y + 4.0, w, 28.0, 4.0, c, 115);
                 p.round(x, y, w, 28.0, 4.0, c, 255);

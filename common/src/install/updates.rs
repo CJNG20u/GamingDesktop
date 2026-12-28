@@ -28,10 +28,10 @@ pub fn parse_ver(s: &str) -> Option<Vec<u64>> {
 pub fn parse_apply_uri(uri: &str) -> Option<String> {
     let raw = uri.trim().trim_matches('"');
     let rest = raw
-        .strip_prefix("winrust-update://apply/")
+        .strip_prefix("gamingdesktop-update://apply/")
         .or_else(|| {
             let (scheme, tail) = raw.split_once("://apply/")?;
-            scheme.eq_ignore_ascii_case("winrust-update").then_some(tail)
+            scheme.eq_ignore_ascii_case("gamingdesktop-update").then_some(tail)
         })?;
     let ver = rest.trim_end_matches('/');
     parse_ver(ver)?;
@@ -51,7 +51,7 @@ pub fn parse_manifest_version(text: &str) -> Option<String> {
     };
     for line in text.lines() {
         let l = line.trim();
-        if l.is_empty() || l.starts_with('#') || l.starts_with("winrust-manifest") {
+        if l.is_empty() || l.starts_with('#') || l.starts_with("gamingdesktop-manifest") {
             continue;
         }
         if let Some(v) = l.strip_prefix("version=").or_else(|| l.strip_prefix("version ")) {
@@ -222,6 +222,7 @@ pub fn friendly_update_error(raw: &str) -> String {
 /// Strictly read-only (for showing whether an update is available before prompting UAC).
 /// Full Ed25519 signature + SHA-256 verification still runs in the elevated updater before applying anything.
 pub fn check_latest_unelevated(installed_ver: &str) -> Result<Option<String>, String> {
+    if !super::UPSTREAM_UPDATES { return Err(super::UPDATES_OFF.into()); }
     use std::os::windows::process::CommandExt;
     if !RELEASES_FIT_CPU {
         return Err(no_release_for_cpu());
@@ -256,17 +257,17 @@ pub fn check_latest_unelevated(installed_ver: &str) -> Result<Option<String>, St
     };
     let Some(cur) = parse_ver(installed_ver.trim()) else {
         return Err(t!(
-            "Версия установленного WinRust не найдена.",
-            "Installed WinRust version not found.", ar: "لم يتم العثور على إصدار WinRust المثبت.",
-            ja: "インストール済み WinRust のバージョンが見つかりません。",
-            pt: "Versão instalada do WinRust não encontrada.",
-            zh: "未找到已安装的 WinRust 版本。",
-            es: "No se encontró la versión instalada de WinRust.",
-            de: "Installierte WinRust-Version nicht gefunden.",
-            fr: "Version installée de WinRust introuvable.",
-            tr: "Kurulu WinRust sürümü bulunamadı.",
-            tw: "找不到已安裝的 WinRust 版本。",
-            ko: "설치된 WinRust 버전을 찾을 수 없습니다.", uk: "Версію встановленого WinRust не знайдено."
+            "Версия установленного GamingDesktop не найдена.",
+            "Installed GamingDesktop version not found.", ar: "لم يتم العثور على إصدار GamingDesktop المثبت.",
+            ja: "インストール済み GamingDesktop のバージョンが見つかりません。",
+            pt: "Versão instalada do GamingDesktop não encontrada.",
+            zh: "未找到已安装的 GamingDesktop 版本。",
+            es: "No se encontró la versión instalada de GamingDesktop.",
+            de: "Installierte GamingDesktop-Version nicht gefunden.",
+            fr: "Version installée de GamingDesktop introuvable.",
+            tr: "Kurulu GamingDesktop sürümü bulunamadı.",
+            tw: "找不到已安裝的 GamingDesktop 版本。",
+            ko: "설치된 GamingDesktop 버전을 찾을 수 없습니다.", uk: "Версію встановленого GamingDesktop не знайдено."
         ).into());
     };
     let new_v = parse_ver(&latest).ok_or_else(|| format!("Invalid version: {latest}"))?;

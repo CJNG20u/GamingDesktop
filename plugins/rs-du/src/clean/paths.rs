@@ -79,7 +79,7 @@ mod tests {
 
     #[test]
     fn junctions_and_everything_under_them_are_linked() {
-        let d = env::temp_dir().join(format!("rs-du-test-linked-{}", std::process::id()));
+        let d = env::temp_dir().join(format!("gd-rs-du-test-linked-{}", std::process::id()));
         let _ = fs::remove_dir_all(&d);
         fs::create_dir_all(d.join("real/sub")).unwrap();
         let link = d.join("link");
@@ -109,7 +109,7 @@ mod tests {
                 let _ = fs::remove_dir_all(&self.0);
             }
         }
-        let d = env::temp_dir().join(format!("rs-du-test-idle-unreadable-{}", std::process::id()));
+        let d = env::temp_dir().join(format!("gd-rs-du-test-idle-unreadable-{}", std::process::id()));
         let locked = d.join("locked");
         let _ = fs::remove_dir_all(&d);
         fs::create_dir_all(&locked).unwrap();
@@ -125,7 +125,7 @@ mod tests {
 
     #[test]
     fn idle_checks_nested_files_and_skips_junctions() {
-        let d = env::temp_dir().join(format!("rs-du-test-idle-nested-{}", std::process::id()));
+        let d = env::temp_dir().join(format!("gd-rs-du-test-idle-nested-{}", std::process::id()));
         let _ = fs::remove_dir_all(&d);
         let target = d.join("target");
         let deps = target.join("debug").join("deps");

@@ -21,7 +21,7 @@ thread_local! {
     static SCROLLS: RefCell<HashMap<isize, SmoothScroll>> = RefCell::new(HashMap::new());
 }
 
-fn dir() -> PathBuf { PathBuf::from(env::var_os("APPDATA").unwrap_or_default()).join("rust-explorer") }
+fn dir() -> PathBuf { PathBuf::from(env::var_os("APPDATA").unwrap_or_default()).join("gd-rust-explorer") }
 
 /// Reads the persisted smooth-scrolling flag from `dir` (default false when absent).
 pub(crate) fn load_in(dir: &Path) -> bool { dir.join(FILE).exists() }
@@ -326,7 +326,7 @@ mod tests {
 
     #[test]
     fn persistence_round_trips_in_temp_dir() {
-        let tmp = std::env::temp_dir().join(format!("winrust-smooth-test-{}", std::process::id()));
+        let tmp = std::env::temp_dir().join(format!("gamingdesktop-smooth-test-{}", std::process::id()));
         let _ = fs::remove_dir_all(&tmp);
         assert!(!load_in(&tmp), "defaults to off when missing");
         set_in(&tmp, true);

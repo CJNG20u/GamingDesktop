@@ -4,7 +4,7 @@ use super::*;
 
 const FIRST: [&str; 7] = ["🔥", "👍", "😂", "🎉", "❤️", "🦀", "🚀"]; // nothing used yet
 
-fn file() -> std::path::PathBuf { crate::appdata_file("topbar-emoji.txt") }
+fn file() -> std::path::PathBuf { crate::appdata_file("gd-topbar-emoji.txt") }
 
 /// The lines of `text` that are emoji of ours, each once.
 fn parse(text: &str) -> Vec<&'static str> {

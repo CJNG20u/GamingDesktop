@@ -36,7 +36,7 @@ pub(super) fn page_for_with(arg: &str, has_topbar: bool) -> usize {
         return DEFAULT_APPS_PAGE;
     }
     // "winrust-update://..." and "ms-settings:winrust-updates" also contain Windows Update's word "update"
-    if a.contains("winrust") {
+    if a.contains("gamingdesktop") {
         return WINRUST_UPDATE_PAGE;
     }
     if a.contains("personalization-background") || a.contains("lockscreen") {

@@ -196,7 +196,7 @@ fn is_full(bar: HWND, b: Area) -> bool {
 
 /// The bars on the other monitors, from left to right.
 pub fn others() -> Vec<HWND> {
-    let mut all: Vec<_> = windows(w!("topbar_second"), null()).filter_map(|h| area(h).map(|a| (a.x, a.y, h))).collect();
+    let mut all: Vec<_> = windows(w!("gd-topbar_second"), null()).filter_map(|h| area(h).map(|a| (a.x, a.y, h))).collect();
     all.sort_unstable();
     all.into_iter().map(|b| b.2).collect()
 }
@@ -204,7 +204,7 @@ pub fn others() -> Vec<HWND> {
 /// The main bar, and where its tray begins on the screen.
 unsafe fn main_bar() -> Option<(HWND, i32)> {
     unsafe {
-        let bar = windows(w!("topbar"), null()).next()?;
+        let bar = windows(w!("gd-topbar"), null()).next()?;
         let pid = |h| {
             let mut p = 0;
             GetWindowThreadProcessId(h, &mut p);

@@ -73,7 +73,7 @@ pub(crate) fn on() -> bool {
 }
 
 fn file() -> PathBuf {
-    appdata_file("topbar-tiler.txt")
+    appdata_file("gd-topbar-tiler.txt")
 }
 
 fn save() {

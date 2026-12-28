@@ -2,10 +2,11 @@
 name = "oxid-settings"
 version = "0.1.0"
 edition = "2024"
+autobins = false
 description = "Oxid's settings: a Liquid Glass dock for WinRust, drawn with rust-glass"
 
 [[bin]]
-name = "oxid-settings"
+name = "gd-oxid-settings"
 path = "src/main.rs"
 
 [dependencies]

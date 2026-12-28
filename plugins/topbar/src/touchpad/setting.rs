@@ -27,7 +27,7 @@ thread_local! {
 }
 
 fn backup_file() -> PathBuf {
-    appdata_file("topbar-touchpad-swipes.txt")
+    appdata_file("gd-topbar-touchpad-swipes.txt")
 }
 
 fn saved_backup() -> Option<Backup> {
@@ -208,7 +208,7 @@ mod live {
     #[ignore = "changes the user's touchpad swipe setting for a moment, and tells Explorer"]
     fn live_swipe_setting() {
         unsafe {
-            assert!(FindWindowW(wide("topbar").as_ptr(), null()).is_null(), "close the bar first: it would take the test's values for yours");
+            assert!(FindWindowW(wide("gd-topbar").as_ptr(), null()).is_null(), "close the bar first: it would take the test's values for yours");
             let _ = windows::Win32::System::Com::CoInitializeEx(None, windows::Win32::System::Com::COINIT_APARTMENTTHREADED);
             let _keep = Keep(read_windows(), std::fs::read_to_string(backup_file()).ok());
             let cache = settings_cache().expect("Explorer's settings cache");
@@ -338,11 +338,11 @@ mod live {
     #[ignore = "changes the user's touchpad swipe setting for a moment, and tells Explorer"]
     fn live_swipe_setting_with_a_bar_window() {
         unsafe {
-            assert!(FindWindowW(wide("topbar").as_ptr(), null()).is_null(), "close the bar first: it would take the test's values for yours");
+            assert!(FindWindowW(wide("gd-topbar").as_ptr(), null()).is_null(), "close the bar first: it would take the test's values for yours");
             let _ = windows::Win32::System::Com::CoInitializeEx(None, windows::Win32::System::Com::COINIT_APARTMENTTHREADED);
             let _keep = Keep(read_windows(), std::fs::read_to_string(backup_file()).ok());
             let cache = settings_cache().expect("Explorer's settings cache");
-            let class = wide("topbar_swipes_test");
+            let class = wide("gd-topbar_swipes_test");
             let hi = GetModuleHandleW(null());
             RegisterClassW(&WNDCLASSW { lpfnWndProc: Some(bar_proc), hInstance: hi, lpszClassName: class.as_ptr(), ..zeroed() });
             let open = || {

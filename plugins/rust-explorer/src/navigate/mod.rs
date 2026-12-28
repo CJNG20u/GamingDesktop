@@ -320,7 +320,7 @@ mod path_tests {
     #[test]
     fn expands_folder_variables_not_commands_or_literal_paths() {
         let variable = "WINRUST_TEST_ADDRESS_1932";
-        let folder = r"C:\WinRust QA\Données";
+        let folder = r"C:\GamingDesktop QA\Données";
         // This changes only the unique environment variable of this Windows test process.
         unsafe { std::env::set_var(variable, folder); std::env::set_var("WINRUST TEST ADDRESS 1932", folder); }
         let with_tail = address_path(r"%winrust_test_address_1932%\Sub folder");

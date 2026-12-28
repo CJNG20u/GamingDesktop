@@ -75,7 +75,7 @@ mod tests {
             return;
         }
         // Reproduce the PS7 -> PS5.1 module autoload failure with a fake PS7-only Security module ahead of PS5.1's.
-        let tmp = TempDir(std::env::temp_dir().join(format!("winrust-psmod-{}", std::process::id())));
+        let tmp = TempDir(std::env::temp_dir().join(format!("gamingdesktop-psmod-{}", std::process::id())));
         let sec_dir = tmp.0.join("Microsoft.PowerShell.Security");
         fs::create_dir_all(&sec_dir).unwrap();
         fs::write(

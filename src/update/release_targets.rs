@@ -5,18 +5,18 @@ use super::*;
 pub(super) fn targets(name: &str) -> Vec<PathBuf> {
     let pf = program_files();
     match name {
-        "WinRust.exe" => vec![self_exe()],
-        "rs.exe" | "rs-launcher.exe" => vec![prog_dir().join(name)],
-        "Task manager.exe" => vec![tm_dir().join("rtaskmgr-win32.exe")],
-        "rs-du.exe" => vec![tm_dir().join(name)],
-        "debloat.exe" => vec![tm_dir().join(name), db_dir().join(name)],
-        "topbar.exe" | "reshell.exe" | "oxid-settings.exe" | "rusty-lyrics.exe" => vec![bar_dir().join(name)],
-        "rust-explorer.exe" => vec![rx_dir().join(name), files_dir().join(FILES_EXE)],
-        "rs-shell.exe" => vec![rx_dir().join(name)],
-        "rs-wallpaper.exe" => vec![st_dir().join(name)],
-        "wintools.exe" => vec![wt_dir().join(name)],
-        "wiztree.exe" => vec![wz_dir().join(name)], // never Program Files\wiztree: that path is also the real WizTree.exe (#410)
-        "photoview.exe" | "rust-settings.exe" | "rust-shortcuts.exe" | "purge.exe" => vec![pf.join(name.trim_end_matches(".exe")).join(name)],
+        "GamingDesktop.exe" => vec![self_exe()],
+        "gd-rs.exe" | "gd-rs-launcher.exe" => vec![prog_dir().join(name)],
+        "gd-Task manager.exe" => vec![tm_dir().join("gd-rtaskmgr-win32.exe")],
+        "gd-rs-du.exe" => vec![tm_dir().join(name)],
+        "gd-debloat.exe" => vec![tm_dir().join(name), db_dir().join(name)],
+        "gd-topbar.exe" | "gd-reshell.exe" | "gd-oxid-settings.exe" | "gd-rusty-lyrics.exe" => vec![bar_dir().join(name)],
+        "gd-rust-explorer.exe" => vec![rx_dir().join(name), files_dir().join(FILES_EXE)],
+        "gd-rs-shell.exe" => vec![rx_dir().join(name)],
+        "gd-rs-wallpaper.exe" => vec![st_dir().join(name)],
+        "gd-wintools.exe" => vec![wt_dir().join(name)],
+        "gd-wiztree.exe" => vec![wz_dir().join(name)], // never Program Files\wiztree: that path is also the real WizTree.exe (#410)
+        "gd-photoview.exe" | "gd-rust-settings.exe" | "gd-rust-shortcuts.exe" | "gd-purge.exe" => vec![pf.join(name.trim_end_matches(".exe")).join(name)],
         _ => vec![],
     }
 }
@@ -25,18 +25,18 @@ pub(super) fn targets(name: &str) -> Vec<PathBuf> {
 /// Used to tell whether an installed component differs from the copy this installer carries (the Update page).
 pub(super) fn plugin_files(plugin: &str) -> Vec<(&'static str, PathBuf)> {
     match plugin {
-        "rust-search" => vec![("rs.exe", prog_dir().join("rs.exe")), ("rs-launcher.exe", prog_dir().join("rs-launcher.exe"))],
-        "rtaskmgr-win32" => vec![("Task manager.exe", tm_dir().join("rtaskmgr-win32.exe")), ("rs-du.exe", tm_dir().join("rs-du.exe")), ("debloat.exe", tm_dir().join("debloat.exe"))],
-        "topbar" => {
-            let mut v = vec![("topbar.exe", bar_dir().join("topbar.exe")), ("reshell.exe", bar_dir().join("reshell.exe")), ("oxid-settings.exe", bar_dir().join("oxid-settings.exe")), ("rusty-lyrics.exe", bar_dir().join("rusty-lyrics.exe")), ("rs-du.exe", tm_dir().join("rs-du.exe"))];
-            v.extend(crate::install::vbs_exe().map(|p| ("view-bar-spotify.exe", p)));
+        "rust-search" => vec![("gd-rs.exe", prog_dir().join("gd-rs.exe")), ("gd-rs-launcher.exe", prog_dir().join("gd-rs-launcher.exe"))],
+        "gd-rtaskmgr-win32" => vec![("gd-Task manager.exe", tm_dir().join("gd-rtaskmgr-win32.exe")), ("gd-rs-du.exe", tm_dir().join("gd-rs-du.exe")), ("gd-debloat.exe", tm_dir().join("gd-debloat.exe"))],
+        "gd-topbar" => {
+            let mut v = vec![("gd-topbar.exe", bar_dir().join("gd-topbar.exe")), ("gd-reshell.exe", bar_dir().join("gd-reshell.exe")), ("gd-oxid-settings.exe", bar_dir().join("gd-oxid-settings.exe")), ("gd-rusty-lyrics.exe", bar_dir().join("gd-rusty-lyrics.exe")), ("gd-rs-du.exe", tm_dir().join("gd-rs-du.exe"))];
+            v.extend(crate::install::vbs_exe().map(|p| ("gd-view-bar-spotify.exe", p)));
             v
         }
-        "rust-explorer" => vec![("rust-explorer.exe", rx_dir().join("rust-explorer.exe")), ("rs-shell.exe", rx_dir().join("rs-shell.exe"))],
-        "wiztree" => vec![("wiztree.exe", wz_dir().join("wiztree.exe"))],
-        "photoview" => vec![("photoview.exe", pv_dir().join("photoview.exe"))],
-        "rust-settings" => vec![("rust-settings.exe", st_dir().join("rust-settings.exe")), ("rs-wallpaper.exe", st_dir().join("rs-wallpaper.exe"))],
-        "rust-shortcuts" => vec![("rust-shortcuts.exe", ks_dir().join("rust-shortcuts.exe"))],
+        "gd-rust-explorer" => vec![("gd-rust-explorer.exe", rx_dir().join("gd-rust-explorer.exe")), ("gd-rs-shell.exe", rx_dir().join("gd-rs-shell.exe"))],
+        "wiztree" => vec![("gd-wiztree.exe", wz_dir().join("gd-wiztree.exe"))],
+        "gd-photoview" => vec![("gd-photoview.exe", pv_dir().join("gd-photoview.exe"))],
+        "gd-rust-settings" => vec![("gd-rust-settings.exe", st_dir().join("gd-rust-settings.exe")), ("gd-rs-wallpaper.exe", st_dir().join("gd-rs-wallpaper.exe"))],
+        "gd-rust-shortcuts" => vec![("gd-rust-shortcuts.exe", ks_dir().join("gd-rust-shortcuts.exe"))],
         _ => vec![],
     }
 }

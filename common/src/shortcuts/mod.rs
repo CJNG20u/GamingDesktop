@@ -218,10 +218,10 @@ mod tests {
         t[Action::BarTile as usize] = sc(C | S, 0x54);
         t[Action::DiskUp as usize] = NONE;
         let text = format_table(&t);
-        assert_eq!(text, "topbar.tile = Ctrl+Shift+T\nwiztree.up = none\n");
+        assert_eq!(text, "gd-topbar.tile = Ctrl+Shift+T\nwiztree.up = none\n");
         assert_eq!(parse_table(&text), t);
-        assert_eq!(parse_table("# c\nbogus = x\ntopbar.tile = Q\nwiztree.up = F9\n")[Action::DiskUp as usize], sc(0, 0x78));
-        assert_eq!(parse_table("topbar.tile = Q")[Action::BarTile as usize], Action::BarTile.default(), "bare letter refused for a global one");
+        assert_eq!(parse_table("# c\nbogus = x\ngd-topbar.tile = Q\nwiztree.up = F9\n")[Action::DiskUp as usize], sc(0, 0x78));
+        assert_eq!(parse_table("gd-topbar.tile = Q")[Action::BarTile as usize], Action::BarTile.default(), "bare letter refused for a global one");
     }
 
     #[test]
@@ -244,7 +244,7 @@ mod tests {
 
     #[test]
     fn write_atomic_handles_bare_and_nested_paths() {
-        let base = std::env::temp_dir().join(format!("winrust-atomic-{}", std::process::id()));
+        let base = std::env::temp_dir().join(format!("gamingdesktop-atomic-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&base);
         let nested = base.join("sub").join("shortcuts.txt");
         write_atomic(&nested, "search.open = Ctrl+Space\n").unwrap();
@@ -257,10 +257,10 @@ mod tests {
 
     #[test]
     fn migrates_legacy_launcher_hotkey_once() {
-        let base = std::env::temp_dir().join(format!("winrust-hotkey-mig-{}", std::process::id()));
+        let base = std::env::temp_dir().join(format!("gamingdesktop-hotkey-mig-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&base);
         std::fs::create_dir_all(&base).unwrap();
-        let shortcuts = base.join("WinRust").join("shortcuts.txt");
+        let shortcuts = base.join("GamingDesktop").join("shortcuts.txt");
         let legacy = base.join("launcher-hotkey.txt");
 
         // 1. "off" (with BOM/whitespace/case) migrates to "none" and deletes the legacy file
@@ -278,7 +278,7 @@ mod tests {
 
         // 3. Custom combo migrates and preserves other existing shortcuts in shortcuts.txt
         std::fs::create_dir_all(shortcuts.parent().unwrap()).unwrap();
-        std::fs::write(&shortcuts, "topbar.tile = Ctrl+Shift+T\n").unwrap();
+        std::fs::write(&shortcuts, "gd-topbar.tile = Ctrl+Shift+T\n").unwrap();
         std::fs::write(&legacy, "Ctrl+Alt+Space\n").unwrap();
         migrate_legacy_launcher_hotkey(&shortcuts, &legacy);
         assert!(!legacy.exists());
@@ -299,7 +299,7 @@ mod tests {
 
     #[test]
     fn migration_leaves_an_unreadable_shortcuts_file_alone() {
-        let base = std::env::temp_dir().join(format!("winrust-hotkey-unreadable-{}", std::process::id()));
+        let base = std::env::temp_dir().join(format!("gamingdesktop-hotkey-unreadable-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&base);
         std::fs::create_dir_all(&base).unwrap();
         let (shortcuts, legacy) = (base.join("shortcuts.txt"), base.join("launcher-hotkey.txt"));
@@ -315,7 +315,7 @@ mod tests {
 
     #[test]
     fn only_a_missing_or_blank_file_gets_the_template_not_an_unreadable_one() {
-        let f = std::env::temp_dir().join(format!("winrust-shortcuts-seed-{}.txt", std::process::id()));
+        let f = std::env::temp_dir().join(format!("gamingdesktop-shortcuts-seed-{}.txt", std::process::id()));
         let _ = std::fs::remove_file(&f);
         let missing = needs_seed(&f);
         std::fs::write(&f, " \r\n").unwrap();
@@ -344,11 +344,11 @@ mod tests {
         // #2612: `set` used to build from the up-to-a-second-old cache, so a binding written to the file
         // by another editor in between was silently reverted by the next save.
         let _guard = ENV_LOCK.lock().unwrap_or_else(|e| e.into_inner());
-        let f = std::env::temp_dir().join(format!("winrust-shortcuts-set-{}-{}.txt", std::process::id(), std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).unwrap().as_nanos()));
+        let f = std::env::temp_dir().join(format!("gamingdesktop-shortcuts-set-{}-{}.txt", std::process::id(), std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).unwrap().as_nanos()));
         let _ = std::fs::remove_file(&f);
         unsafe { std::env::set_var("WINRUST_SHORTCUTS", &f) };
         super::store::reload(); // cache the (empty) file
-        std::fs::write(&f, "topbar.emoji = none\n").unwrap(); // another editor, no reload in between
+        std::fs::write(&f, "gd-topbar.emoji = none\n").unwrap(); // another editor, no reload in between
         super::store::set(Action::SearchOpen, NONE).unwrap();
         let t = parse_table(&std::fs::read_to_string(&f).unwrap());
         assert_eq!(t[Action::BarEmoji as usize], NONE, "the other editor's change must survive");
@@ -362,7 +362,7 @@ mod tests {
         // #2612: two writers reading the same file and replacing it in turn used to lose the first one's
         // binding; the cross-process lock in `save` must keep both.
         let _guard = ENV_LOCK.lock().unwrap_or_else(|e| e.into_inner());
-        let f = std::env::temp_dir().join(format!("winrust-shortcuts-concurrent-{}-{}.txt", std::process::id(), std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).unwrap().as_nanos()));
+        let f = std::env::temp_dir().join(format!("gamingdesktop-shortcuts-concurrent-{}-{}.txt", std::process::id(), std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).unwrap().as_nanos()));
         let _ = std::fs::remove_file(&f);
         unsafe { std::env::set_var("WINRUST_SHORTCUTS", &f) };
         super::store::reload();

@@ -45,7 +45,7 @@ pub(crate) fn is_helper_window(class: &str, title: &str) -> bool {
     matches!(
         class,
         "TApplication"
-            | "topbar"
+            | "gd-topbar"
             | "QTrayIconMessageWindow"
             | "Chrome_MessageWindow"
             | "Default IME"
@@ -212,7 +212,7 @@ mod tests {
         assert!(is_helper_window("DummyDWMListenerWindow", ""));
         assert!(is_helper_window("WorkerW", ""));
         assert!(is_helper_window("Progman", ""));
-        assert!(is_helper_window("topbar", ""));
+        assert!(is_helper_window("gd-topbar", ""));
         assert!(is_helper_window("OleMainThreadWndClass", ""));
         assert!(is_helper_window("CicMarshalWndClass", ""));
         assert!(is_helper_window("GDI+ Hook Window Class", ""));

@@ -111,7 +111,7 @@ pub fn run() {
     let mut seen: Option<BarProcess> = None;
     loop {
         thread::sleep(Duration::from_secs(5));
-        let (bar, tray) = unsafe { (FindWindowW(wide("topbar").as_ptr(), std::ptr::null()), FindWindowW(wide("Shell_TrayWnd").as_ptr(), std::ptr::null())) };
+        let (bar, tray) = unsafe { (FindWindowW(wide("gd-topbar").as_ptr(), std::ptr::null()), FindWindowW(wide("Shell_TrayWnd").as_ptr(), std::ptr::null())) };
         if !bar.is_null() {
             let mut pid = 0;
             unsafe { GetWindowThreadProcessId(bar, &mut pid) };
@@ -127,7 +127,7 @@ pub fn run() {
             // is handled like a crashed one and comes back: better than no taskbar at all
             seen = None;
             if let Ok(exe) = std::env::current_exe() {
-                log(&recover(&exe.with_file_name("topbar.exe"), end, act == Act::Recover));
+                log(&recover(&exe.with_file_name("gd-topbar.exe"), end, act == Act::Recover));
             }
         }
     }
@@ -143,11 +143,11 @@ fn recover(topbar: &Path, end: End, restart: bool) -> String {
         End::Stopped(c) => format!("ended, exit code {c:#X}"),
         End::Unknown => "exit code unknown".into(),
     };
-    let done = format!("topbar gone ({how}), taskbar hidden: --restore {}", shown(&restore));
+    let done = format!("gd-topbar gone ({how}), taskbar hidden: --restore {}", shown(&restore));
     if !restart {
         return format!("{done}, bar left closed");
     }
-    let start = match Command::new("schtasks").args(["/run", "/tn", "topbar"]).creation_flags(NO_WINDOW).status() {
+    let start = match Command::new("schtasks").args(["/run", "/tn", "gd-topbar"]).creation_flags(NO_WINDOW).status() {
         Ok(s) if s.success() => "bar started by its task".to_string(),
         task => {
             let exe = Command::new(topbar).creation_flags(NO_WINDOW).spawn(); // detached: the bar outlives this call

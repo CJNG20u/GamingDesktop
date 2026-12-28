@@ -86,7 +86,7 @@ pub fn saved(done: std::io::Result<()>) {
 }
 
 fn main() {
-    winrust_common::crash::log_panics("rusty-lyrics");
+    winrust_common::crash::log_panics("gd-rusty-lyrics");
     let args: Vec<String> = winrust_common::launch::args().skip(1).collect();
     let show = (args.first().map(String::as_str) == Some("--show")).then(|| args.get(1).map(String::as_str) != Some("off"));
     let _ = settings::prepare(show);
@@ -97,7 +97,7 @@ fn main() {
     let Some(set) = settings::Settings::read().filter(|s| s.show) else { return }; // one that is running sees the file, too
     unsafe {
         // the search starts its mods again whenever it restarts itself: one of us is enough
-        CreateMutexW(null(), 0, w!("rusty-lyrics"));
+        CreateMutexW(null(), 0, w!("gd-rusty-lyrics"));
         if GetLastError() == ERROR_ALREADY_EXISTS { return; }
         SetProcessDpiAwarenessContext(DPI_AWARENESS_CONTEXT_PER_MONITOR_AWARE_V2);
         CoInitializeEx(null(), COINIT_MULTITHREADED as u32);

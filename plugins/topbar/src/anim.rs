@@ -336,7 +336,7 @@ mod tests {
         assert_eq!(SlideSpeed::from_opt(3), Normal);
         assert_eq!(SlideSpeed::from_opt(u32::MAX), Normal);
         assert_eq!([Normal as u32, Fast as u32, Off as u32], [0, 1, 2]);
-        assert_eq!(OPTS[Opt::HideSlide as usize].1, "topbar-hide-slide.txt");
+        assert_eq!(OPTS[Opt::HideSlide as usize].1, "gd-topbar-hide-slide.txt");
     }
 
     #[test]

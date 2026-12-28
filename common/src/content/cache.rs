@@ -110,7 +110,7 @@ impl Cache {
     }
 
     fn file() -> Option<PathBuf> {
-        Some(PathBuf::from(std::env::var_os("LOCALAPPDATA")?).join(r"rs-search\content.bin"))
+        Some(PathBuf::from(std::env::var_os("LOCALAPPDATA")?).join(r"gd-rs-search\content.bin"))
     }
 
     pub(super) fn load() -> Cache {
