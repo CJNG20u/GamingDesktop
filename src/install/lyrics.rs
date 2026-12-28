@@ -14,7 +14,7 @@ pub(crate) fn add(mods: &Path) -> bool {
     for f in OLD {
         let _ = fs::remove_file(mods.join(f));
     }
-    fs::create_dir_all(mods).is_ok() && fs::write(mods.join(MOD), include_str!("../../mods/gd-rusty-lyrics.txt")).is_ok()
+    fs::create_dir_all(mods).is_ok() && fs::write(mods.join(MOD), include_str!("mods/gd-rusty-lyrics.txt")).is_ok()
 }
 
 /// Takes it away together with the settings: after another install the lyrics are off again.
@@ -68,7 +68,7 @@ mod tests {
 
     #[test]
     fn the_mod_starts_the_program_where_the_bar_is_installed() {
-        let text = include_str!("../../mods/gd-rusty-lyrics.txt");
+        let text = include_str!("mods/gd-rusty-lyrics.txt");
         assert!(text.contains("\nstartup Rusty lyrics = \"%ProgramFiles%\\gd-topbar\\gd-rusty-lyrics.exe\"\n"));
     }
 }

@@ -22,3 +22,18 @@ An independent development fork of [WinRust](https://github.com/HuhDept/WinRust)
 Some switches belong to Windows, not to a program: the shell itself, the Task Manager redirect, Windows Search. No rename can
 split those, which is why the installer is locked. Do not start `gd-topbar`, `gd-rs` or `gd-rust-explorer --desktop` beside an
 installed WinRust either: two bars would fight over one taskbar.
+
+## Gaming mode
+
+`plugins/gaming-desktop` is new in this fork: a fullscreen window drawn with Direct2D, over whatever desktop is running. It
+replaces nothing, so switching between the two modes only shows or hides that window.
+
+    cargo build --release -p gaming-desktop
+    target\release\gaming-desktop.exe            start, or bring it up
+    target\release\gaming-desktop.exe --desktop  back to the traditional desktop
+    target\release\gaming-desktop.exe --toggle | --guide | --quit | --scan
+
+- Ctrl+Alt+G (Settings) or the Xbox Home button opens the guide. Neither appears over a fullscreen game unless Settings allow it.
+- D-pad or left stick moves, A selects, B goes back, X favorite, Y search, Menu plays, View opens Settings, LB/RB change page.
+- Settings and artwork: `%LOCALAPPDATA%\GamingDesktop\gaming`. Missing covers come from the game's own store, over https.
+- `--shot file.png 3840 2160 library` draws any page without a window.

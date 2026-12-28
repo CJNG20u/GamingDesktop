@@ -84,7 +84,7 @@ fn widget_install(src: &Path) {
         let _ = fs::create_dir_all(exe.parent().unwrap());
         let mods = ra.join(r"GamingDesktop\mods");
         let _ = fs::create_dir_all(&mods);
-        let _ = fs::write(mods.join("gd-view-bar-spotify.txt"), include_str!("../../mods/gd-view-bar-spotify.txt"));
+        let _ = fs::write(mods.join("gd-view-bar-spotify.txt"), include_str!("mods/gd-view-bar-spotify.txt"));
         let wa = la.join(r"Microsoft\WindowsApps");
         let _ = fs::create_dir_all(&wa);
         let _ = fs::write(wa.join("viewbar.cmd"), format!("@echo off\r\nrem View Bar Spotify\r\nset \"how=\"\r\nif /i \"%~1\"==\"off\" set \"how=--close\"\r\nstart \"\" \"{}\" %how%\r\n", exe.display()));
