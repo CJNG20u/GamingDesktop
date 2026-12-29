@@ -1,16 +1,17 @@
-//! Discover: the chosen game over its picture, the row of games to choose from, and the four cards below it.
+//! Discover: the chosen game over its picture, and the row of games to choose from. Nothing else.
 use super::*;
 
 pub(super) const TILES: u32 = 20;
-const CARDS: u32 = 25;
-/// The left edge of the text; tiles and cards begin a little before it.
+/// The left edge of the text; tiles begin a little before it.
 const EDGE_X: f32 = 84.0;
 const SIDE_X: f32 = 61.0;
 /// A tile, the chosen one, the gap between them.
-const TILE: (f32, f32) = (201.0, 196.0);
-pub(super) const BIG: (f32, f32) = (317.0, 230.0);
+const TILE: (f32, f32) = (230.0, 224.0);
+pub(super) const BIG: (f32, f32) = (364.0, 264.0);
 const BETWEEN: f32 = 21.0;
-const ADD: f32 = 160.0;
+const ADD: f32 = 184.0;
+/// The name and the row are this much lower than the name on a game's page: the picture has the room above.
+const LOWER: f32 = 205.0;
 const MOST: usize = 24;
 
 impl Ui {
@@ -40,9 +41,8 @@ impl Ui {
         let down = (self.height - 1080.0).max(0.0) * 0.45;
         let at = |y: f32| y * k + down;
         let slide = 22.0 * (1.0 - self.enter);
-        self.headline(c, &at, slide);
-        self.tiles_row(c, at(582.0) + slide, k);
-        self.cards(c, R::new(SIDE_X, at(753.0) + slide, self.width - 2.0 * SIDE_X, (112.0 * k).max(84.0)));
+        self.headline(c, &|y| at(y + LOWER), slide);
+        self.tiles_row(c, at(808.0) + slide, k);
     }
 
     fn badge(&self, c: &Canvas, x: f32, y: f32, text: &str) {
@@ -189,32 +189,6 @@ impl Ui {
     fn named(&self, c: &Canvas, g: &Game, scale: f32) -> bool {
         let px = |v: f32| (v * scale * c.scale).round().max(1.0) as u32;
         self.shown.get(&art::Key { id: format!("{}#wide", g.id), w: px(BIG.0), h: px(BIG.1) }).is_some_and(|s| s.bitmap.is_some() && !s.icon) && g.platform == Platform::Steam
-    }
-
-    fn cards(&mut self, c: &Canvas, r: R) {
-        let gap = 29.0_f32.min(self.width * 0.015);
-        let w = (r.w - 3.0 * gap) / 4.0;
-        let platforms = if self.launchers.is_empty() { "No launcher found".into() } else { self.launchers.iter().map(|l| l.name).collect::<Vec<_>>().join(" • ") };
-        let on = self.boost.on();
-        let boost = if self.boost.quiet() { "Optimize for performance".into() } else { self.boost.text() };
-        let cards: [(Act, char, &str, String); 4] = [
-            (Act::Boost, '\u{e945}', "Gaming Mode", boost),
-            (Act::Go(Page::Perf), '\u{e9d9}', "Performance", "CPU • GPU • RAM • VRAM".into()),
-            (Act::Go(Page::Look), '\u{e790}', "Customize", "Themes • Backgrounds • Layout".into()),
-            (Act::Go(Page::Platforms), '\u{e81e}', "Game Platforms", platforms),
-        ];
-        for (i, (act, icon, name, about)) in cards.into_iter().enumerate() {
-            let b = R::new(r.x + i as f32 * (w + gap), r.y, w, r.h);
-            let l = self.hit(b, CARDS, act);
-            self.glass(c, b, 22.0);
-            c.fill(b, 22.0, WHITE.a(0.09 * l.hot));
-            c.icon(icon, R::new(b.x + 26.0, b.y, 48.0, b.h), 40, if i == 0 && on { accent() } else { TEXT });
-            let (x, end) = (b.x + 93.0, if i == 0 { 104.0 } else { 18.0 });
-            c.text(name, R::new(x, b.y + b.h / 2.0 - 32.0, b.right() - x - end, 32.0), semibold(22), TEXT, Align::Left);
-            c.text(&about, R::new(x, b.y + b.h / 2.0 + 3.0, b.right() - x - end, 26.0), regular(18), TEXT.a(0.74), Align::Left);
-            if i == 0 { self.toggle(c, R::new(b.right() - 98.0, b.y + b.h / 2.0 - 19.0, 68.0, 38.0), on) }
-            self.ring(c, b, 22.0, &l);
-        }
     }
 
     /// The large switch of the reference.

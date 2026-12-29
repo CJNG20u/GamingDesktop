@@ -60,7 +60,7 @@ replaces nothing unless asked to (below), so switching between the two modes onl
   selling Gaming Desktop, or advertising in it, needs a paid plan or another service.
 - "Pause the desktop while gaming" (Settings, on at first; `src/rest.rs`) ends WinRust's desktop and its watcher while Gaming Desktop covers
   them, and starts them again for "Switch to desktop", or when Gaming Desktop ends in any way. A small copy (`--rest-desktop`) sees to it.
-- Gaming Mode (Discover) first asks on its own page what to stop, then stops services a game does not need (`GROUPS` in `src/boost.rs`) and starts them again when it is
+- Gaming Mode (menu of the person) first asks on its own page what to stop, then stops services a game does not need (`GROUPS` in `src/boost.rs`) and starts them again when it is
   switched off or Gaming Desktop ends. An administrator copy (`--pause-services`) does it; no start mode is changed, so a restart brings
   everything back too. It also slows common background apps (`src/calmer.rs`: efficiency mode, low memory priority; not the one in
   front, none with sound) and turns Windows' transparency off. `gaming-mode.json` remembers that until it is put back.

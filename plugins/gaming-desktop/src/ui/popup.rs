@@ -91,6 +91,8 @@ impl Ui {
                 item(Act::Go(Page::Look), '\u{e790}', "Customize"), item(Act::Desktop, '\u{e8fc}', "Switch to desktop"), item(Act::Power(PowerAct::Menu), '\u{e7e8}', "Power"),
             ],
             Popup::Me => vec![
+                item(Act::Boost, '\u{e945}', if self.boost.on() { "Turn off Gaming Mode" } else { "Gaming Mode" }), item(Act::Go(Page::Perf), '\u{e9d9}', "Performance"),
+                item(Act::Go(Page::Look), '\u{e790}', "Customize"), item(Act::Go(Page::Platforms), '\u{e81e}', "Game Platforms"),
                 item(Act::Desktop, '\u{e8fc}', "Switch to desktop"), item(Act::Update(UpdateAct::Start), '\u{e777}', self.updates.label()), item(Act::Go(Page::Audio), '\u{e995}', "Audio"),
                 item(Act::Go(Page::Settings), '\u{e713}', "Settings"), item(Act::Power(PowerAct::Lock), '\u{e72e}', "Lock"), item(Act::Power(PowerAct::Menu), '\u{e7e8}', "Power"),
             ],
@@ -122,10 +124,13 @@ impl Ui {
         }
     }
 
-    fn popup_area(&self, p: &Popup) -> R {
+    /// How tall an entry is: less where the long menu of the person would leave the screen.
+    fn row(&self, p: &Popup) -> f32 { ((self.height - 104.0 - 78.0 - 18.0 - 12.0) / self.items(p).len().max(1) as f32).min(ROW) }
+
+    pub(super) fn popup_area(&self, p: &Popup) -> R {
         let (_, lines, w) = self.about(p);
         let rows = self.items(p).len() as f32;
-        let h = 78.0 + lines.len() as f32 * if *p == Popup::Bell { 50.0 } else { 36.0 } + match p { Popup::Power => 190.0 + INSET, Popup::Sure(_) => 56.0 + INSET + 14.0, _ => rows * ROW + 18.0 };
+        let h = 78.0 + lines.len() as f32 * if *p == Popup::Bell { 50.0 } else { 36.0 } + match p { Popup::Power => 190.0 + INSET, Popup::Sure(_) => 56.0 + INSET + 14.0, _ => rows * self.row(p) + 18.0 };
         match p {
             Popup::Bell | Popup::Pad | Popup::Me => R::new(self.width - 32.0 - w, 104.0, w, h),
             _ => R::new((self.width - w) / 2.0, (self.height - h) / 2.0, w, h),
@@ -172,13 +177,14 @@ impl Ui {
                 self.button(c, R::new(x + half + GAP, y + 14.0, half, 56.0), SEC, Act::Power(PowerAct::Sure(*e)), None, e.words().1, true);
             }
             _ => for i in self.items(&p) {
-                let r = R::new(area.x + 14.0, y, area.w - 28.0, ROW - 4.0);
+                let r = R::new(area.x + 14.0, y, area.w - 28.0, self.row(&p) - 4.0);
+                let lit = i.act == Act::Boost && self.boost.on();
                 let l = self.hit(r, SEC, i.act);
                 c.fill(r, 12.0, WHITE.a(0.13 * l.hot));
-                c.icon(i.icon, R::new(r.x + 16.0, r.y, 26.0, r.h), 20, TEXT);
+                c.icon(i.icon, R::new(r.x + 16.0, r.y, 26.0, r.h), 20, if lit { accent() } else { TEXT });
                 c.text(&i.name, R::new(r.x + 58.0, r.y, r.w - 66.0, r.h), semibold(18), TEXT, Align::Left);
                 self.ring(c, r, 12.0, &l);
-                y += ROW;
+                y += self.row(&p);
             },
         }
         c.close_faded();

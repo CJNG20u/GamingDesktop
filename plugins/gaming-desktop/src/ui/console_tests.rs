@@ -172,10 +172,43 @@ fn the_layout_settings_are_switched_and_kept() {
 #[test]
 fn the_performance_panel_can_be_hidden() {
     let mut b = Bench::new(1920, 1080, 2);
-    (b.ui.s.backdrop, b.ui.s.bar) = (2, 0);
+    (b.ui.s.backdrop, b.ui.s.bar, b.ui.page) = (2, 0, Page::Library);
     let shot = |b: &mut Bench, on: bool| { b.ui.s.stats = on; b.draw(); let p = b.s.pixels().unwrap(); (p.px[(1000 * 1920 + 60) * 4..(1000 * 1920 + 620) * 4].to_vec(), p.px[(300 * 1920) * 4..(301 * 1920) * 4].to_vec()) };
     let (on, off) = (shot(&mut b, true), shot(&mut b, false));
     assert!(on.0 != off.0 && on.1 == off.1);
+}
+
+/// Only the games and the top bar: the user's own wish. What was there is in the menu of the person.
+#[test]
+fn discover_shows_only_games_and_the_top_bar() {
+    let mut b = Bench::new(1920, 1080, 6);
+    (b.ui.s.backdrop, b.ui.s.bar) = (2, 0);
+    let low = |b: &mut Bench, on: bool| { (b.ui.s.stats, b.ui.s.hints) = (on, on); b.draw(); b.s.pixels().unwrap().px[(960 * 1920) * 4..].to_vec() };
+    assert!(low(&mut b, true) == low(&mut b, false), "no panels at the bottom");
+    assert!(b.ui.view.hits.iter().all(|h| [top::SEC, taskbar::SEC_BAR, 11, discover::TILES, STAR].contains(&h.sec)));
+    assert!(!b.ui.shows_load(), "nothing to measure for");
+    b.ui.open_popup(Popup::Me);
+    b.draw();
+    b.ui.s.stats = true;
+    let four: Vec<Act> = b.ui.view.hits.iter().take(4).map(|h| h.act.clone()).collect();
+    assert_eq!(four, [Act::Boost, Act::Go(Page::Perf), Act::Go(Page::Look), Act::Go(Page::Platforms)]);
+    for page in [Page::Perf, Page::Look, Page::Platforms] {
+        b.ui.open_popup(Popup::Me);
+        b.ui.act(Act::Go(page.clone()));
+        b.draw();
+        assert!(b.ui.page == page && b.ui.popup.is_none() && b.ui.shows_load());
+    }
+}
+
+#[test]
+fn the_menu_of_the_person_stays_on_the_screen() {
+    for (w, h) in [(1280, 720), (1920, 1080), (1280, 1024), (3440, 1440)] { for scale in SCALES {
+        let mut b = Bench::new(w, h, 3);
+        b.ui.s.scale = scale;
+        b.draw();
+        let r = b.ui.popup_area(&Popup::Me);
+        assert!(r.bottom() <= b.ui.height && r.h > 360.0, "{w}x{h} {scale}: {r:?} in {}", b.ui.height);
+    } }
 }
 
 #[test]
@@ -314,15 +347,15 @@ fn the_guide_leads_back_to_the_running_game() {
     assert_eq!(b.ui.act(Act::Boost), [Effect::Boost(true)], "Gaming Mode starts without a page");
 }
 
-/// Cards, tiles and buttons stay clear of the floating panels, at every size of screen and interface.
+/// Tiles and buttons stay clear of the taskbar, at every size of screen and interface.
 #[test]
-fn discover_leaves_room_for_the_panels() {
+fn discover_leaves_room_for_the_taskbar() {
     for (w, h) in [(1280, 720), (1920, 1080), (2560, 1440), (3840, 2160), (3440, 1440), (5120, 1440), (1280, 1024)] { for scale in SCALES { for bar in [0, 1] {
         let mut b = Bench::new(w, h, 14);
         (b.ui.s.scale, b.ui.s.bar) = (scale, bar);
         b.ui.s.place = Some(crate::weather::Place { city: "Llanfairpwllgwyngyll".into(), region: String::new(), country: String::new(), lat: 1.0, lon: 1.0 });
         b.draw();
-        let floor = b.ui.height - 32.0 - panels::LOW - if bar == 1 { 62.0 * (b.ui.height / 1080.0).min(1.0) } else { 0.0 };
+        let floor = if bar == 1 { b.ui.dock.y } else { b.ui.height - 80.0 * (b.ui.height / 1080.0).min(1.0) };
         let hits: Vec<_> = b.ui.view.hits.iter().filter(|h| h.sec != taskbar::SEC_BAR && h.sec != STAR).cloned().collect();
         for (i, a) in hits.iter().enumerate() {
             assert!(!a.page || a.r.bottom() <= floor, "{w}x{h} {scale} {bar}: {:?} {:?} below {floor}", a.act, a.r);

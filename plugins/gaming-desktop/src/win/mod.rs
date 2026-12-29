@@ -121,7 +121,7 @@ impl Host {
             while let Ok(r) = self.results.try_recv() { self.finished(r) }
             self.tick();
             self.shop();
-            self.monitor.watch((self.gaming && !self.asleep) || self.guide_open);
+            self.monitor.watch(((self.gaming && !self.asleep) || self.guide_open) && self.ui.shows_load());
             if (self.gaming && !self.asleep) || self.guide_open { self.paint()? }
         }
         self.save();

@@ -57,8 +57,8 @@ impl Ui {
         let rows: [(usize, &str, &str, Result<bool, String>); 6] = [
             (0, "Interface size", "On top of the size your screen's resolution gives.", Err(format!("{:.0}%", self.s.scale * 100.0))),
             (1, "Taskbar", "Auto-hide shows it at the bottom edge. Disabled leaves the console alone.", Err(BARS[self.s.bar].into())),
-            (12, "Performance panel", "Processor, graphics card and memory at the bottom left.", Ok(self.s.stats)),
-            (13, "Button hints", "What the buttons do, at the bottom right.", Ok(self.s.hints)),
+            (12, "Performance panel", "Processor, graphics card and memory at the bottom left, except on Discover.", Ok(self.s.stats)),
+            (13, "Button hints", "What the buttons do, at the bottom right, except on Discover.", Ok(self.s.hints)),
             (2, "Animations", "Follows Windows as well: off there is off here.", Ok(self.s.animations)),
             (14, "Reduced effects", "No glass, glow or cross-fades, and smaller backgrounds. For slower PCs.", Ok(self.s.reduced)),
         ];

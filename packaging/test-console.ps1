@@ -101,7 +101,7 @@ try {
         Keep $v[2]; Copy-Item "$back\in\$($v[0]).exe" "C:\$($v[0]).exe" -Force
         $null = [W]::SetCursorPos($w / 2, $h * 0.2); Begin "C:\$($v[0]).exe"; Start-Sleep 3
         $still = Load 10; $mem = Private
-        $busy = Load 12 { 1..10 | ForEach-Object { Press $DOWN; Press $RIGHT $RIGHT $LEFT $LEFT $UP; Start-Sleep -Milliseconds 300 } }; $after = Private
+        $busy = Load 12 { 1..10 | ForEach-Object { Press $RIGHT $RIGHT $LEFT $LEFT; Start-Sleep -Milliseconds 300 } }; $after = Private
         Start-Process $app.Path '--desktop' -Wait; Start-Sleep 1; $hidden = Load 10; $away = Private
         Start-Process $app.Path -Wait; Start-Sleep 3; $g = Game; $null = Wait-For 15 { [W]::Front() -like 'WindowsForms*' }; Start-Sleep 5; $behind = Load 15; $under = Private; $g.Kill(); Start-Sleep 1
         Say ("MEASURED  {0}  at rest {1:n1} % of one core, {2} | moving {3:n1} %, {4} | hidden {5:n1} %, {6} | behind a game {7:n2} %, {8}" -f $v[1], $still, $mem, $busy, $after, $hidden, $away, $behind, $under)
@@ -114,9 +114,10 @@ try {
     Picture '1-discover'
     $empty = Dock
     Test 'the taskbar is hidden, comes at the bottom edge and goes again' { Point ($w / 2) ($h - 1); $up = Dock; Picture '2-taskbar'; Point ($w / 2) ($h * 0.2); ($up -ne $empty) -and ((Dock) -eq $empty) }
-    Test 'keys: down past the cards brings the taskbar, Esc hides it' { Press $DOWN $DOWN $DOWN $DOWN; Start-Sleep 1; $up = Dock; Press $ESC; Start-Sleep 1; ($up -ne $empty) -and ((Dock) -eq $empty) }
-    Test 'the row of games changes the background' { Press $UP; Start-Sleep 1; $a = [W]::Look($w * 0.8, $h * 0.2, 200, 200, $null); Press $RIGHT; Start-Sleep 2; $b = [W]::Look($w * 0.8, $h * 0.2, 200, 200, $null); Picture '3-next-game'; $a -ne $b }
+    Test 'keys: down from the games brings the taskbar, Esc hides it' { Press $DOWN $DOWN $DOWN $DOWN; Start-Sleep 1; $up = Dock; Press $ESC; Start-Sleep 1; ($up -ne $empty) -and ((Dock) -eq $empty) }
+    Test 'the row of games changes the background' { Start-Sleep 1; $a = [W]::Look($w * 0.8, $h * 0.2, 200, 200, $null); Press $RIGHT; Start-Sleep 2; $b = [W]::Look($w * 0.8, $h * 0.2, 200, 200, $null); Picture '3-next-game'; $a -ne $b }
     Press $MENU; Picture '4-options'; Press $ESC
+    Test 'the person''s menu leads to Performance' { $x = $w - 56 * $u; Point $x (53 * $u); [W]::Click($false); Picture '4-person'; $a = [W]::Look($w * 0.05, $h * 0.25, 300, 200, $null); Point ($w - 222 * $u) (253 * $u); [W]::Click($false); Picture '4-performance'; $b = [W]::Look($w * 0.05, $h * 0.25, 300, 200, $null); Press $ESC; Start-Sleep 1; $a -ne $b }
     Test 'a right click opens the options, a click beside closes them' { Point ($w * 0.9) ($h * 0.3); $a = [W]::Look($w / 2 - 100, $h / 2 - 60, 200, 100, $null); Point ($w * 0.5) ($h * 0.13); [W]::Click($true); Start-Sleep 1; $b = [W]::Look($w / 2 - 100, $h / 2 - 60, 200, 100, $null); Point ($w * 0.9) ($h * 0.5); [W]::Click($false); Start-Sleep 1; ($a -ne $b) -and ($a -eq [W]::Look($w / 2 - 100, $h / 2 - 60, 200, 100, $null)) }
     foreach ($p in '5-library', '6-apps', '7-search', '8-settings') { Press $TAB; Picture $p }
     Press $TAB

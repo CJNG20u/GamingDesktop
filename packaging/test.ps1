@@ -139,7 +139,9 @@ try {
         if ((& $spooler) -ne 'Running') { Skip 'live: Gaming Mode' 'the print service does not run here' } else {
             $before = & $clear
             $null = $stage.Start($live, ''); Start-Sleep 2
-            $stage.Click($main, 425, 809); Start-Sleep 3 # its card on Discover opens the page
+            $px = $stage.Size($main) -split 'x'; $wide = $px[0] / [math]::Max(0.5, [math]::Min($px[0] / 1920, $px[1] / 1080))
+            $stage.Click($main, $wide - 56, 53); Start-Sleep 2 # the person at the top right
+            $stage.Click($main, $wide - 222, 199); Start-Sleep 3 # Gaming Mode, the first in that menu, opens its page
             Test 'live: Gaming Mode asks first' { (& $spooler) -eq 'Running' }
             $stage.Click($main, 169, 232) # Start Gaming Mode
             Test 'live: Gaming Mode pauses services' { Wait-For 30 { (& $spooler) -eq 'Stopped' } }

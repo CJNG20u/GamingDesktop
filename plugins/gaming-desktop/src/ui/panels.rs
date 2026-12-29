@@ -1,4 +1,4 @@
-//! The two panels at the bottom: how busy the PC is, and what the buttons do.
+//! The two panels at the bottom: how busy the PC is, and what the buttons do. Discover has neither: only games and the top bar.
 use super::*;
 
 pub(super) const LOW: f32 = 76.0;
@@ -12,13 +12,16 @@ impl Ui {
     }
 
     pub(super) fn panels(&mut self, c: &Canvas) {
-        // the Performance page shows the same in large
+        if self.page == Page::Discover { return }
         let Some((y, a)) = self.panels_at() else { return };
         if a < 1.0 { c.open_faded(R::new(0.0, y - 20.0, self.width, LOW + 60.0), a) }
-        let left = if self.s.stats && self.page != Page::Perf { self.load_panel(c, y) } else { 0.0 };
+        let left = if self.s.stats && self.page != Page::Perf { self.load_panel(c, y) } else { 0.0 }; // that page shows the same in large
         if self.s.hints { self.hints_panel(c, y, left) }
         if a < 1.0 { c.close_faded() }
     }
+
+    /// Whether anything on the screen says how busy the PC is. Otherwise nobody has to measure it.
+    pub fn shows_load(&self) -> bool { self.guide_open || self.page == Page::Perf || (self.s.stats && self.page != Page::Discover) }
 
     fn load_panel(&mut self, c: &Canvas, y: f32) -> f32 {
         let now = self.perf.now();

@@ -10,8 +10,8 @@ impl Ui {
         let rows: [(Act, &str, &str, Result<bool, String>); 20] = [
             (go(Page::Look), "Customize", "Themes, accent color, background and layout.", open()),
             (Act::Set(1), "Taskbar", "Auto-hide: at the bottom edge, or Down at the end of a page. Always visible. Disabled: only the console.", Err(BARS[self.s.bar].into())),
-            (Act::Set(12), "Performance panel", "Processor, graphics card and memory at the bottom left.", Ok(self.s.stats)),
-            (Act::Set(13), "Button hints", "What the buttons do, at the bottom right.", Ok(self.s.hints)),
+            (Act::Set(12), "Performance panel", "Processor, graphics card and memory at the bottom left, except on Discover.", Ok(self.s.stats)),
+            (Act::Set(13), "Button hints", "What the buttons do, at the bottom right, except on Discover.", Ok(self.s.hints)),
             (Act::Set(0), "Interface size", "Applied on top of the size your screen's resolution gives.", Err(format!("{:.0}%", self.s.scale * 100.0))),
             (Act::Set(2), "Animations", "Follows Windows as well: off there is off here.", Ok(self.s.animations)),
             (Act::Set(14), "Reduced effects", "No glass, glow or cross-fades, and smaller backgrounds. For slower PCs.", Ok(self.s.reduced)),

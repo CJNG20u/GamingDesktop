@@ -7,20 +7,21 @@ with a controller, mouse or keyboard, and steps aside when you want the normal d
 > **Experimental.** Gaming Desktop is in early development and has been tested on very few PCs. Only a [test version](https://github.com/CJNG20u/GamingDesktop/releases/tag/gaming-desktop-v0.1.0-test.4)
 > has been published; this branch is 0.2.0, out as a test version only. Read [Recovery](#recovery) before you let it replace the Windows desktop.
 
-![The Discover page: the chosen game's picture over the whole screen, tabs, a row of games, four cards and floating panels](docs/gaming-desktop/discover.png)
+![The Discover page: the chosen game's picture over the whole screen, the bar with the tabs, and a row of games](docs/gaming-desktop/discover.png)
 
 *The screenshots show the real interface with made-up sample games and artwork.*
 
 ## Features
 
-- **Discover**: the chosen game's artwork fills the screen, with a row of your games below it.
+- **Discover**: the chosen game's artwork fills the screen, with a row of your games below it and nothing else.
+- **Your picture at the top right** opens Gaming Mode, Performance, Customize, Game Platforms, audio and power.
 - **Library**: favorites, filters by platform, sorting, play time and size on disk. Games and apps
   can also be added by hand.
 - **Search** over games and apps. If Steam or the Xbox app is installed, it also searches their stores for games you do not have, and
   opens the result in that launcher. Gaming Desktop itself never buys or installs a game.
 - **Tools & Apps**: every program of the Start menu.
 - **Auto-hiding taskbar**, **gaming guide** and **Gaming Mode**: see below.
-- **Performance**: processor, memory, graphics card and video memory in a small panel, and with graphs and free storage on a page.
+- **Performance**: processor, memory, graphics card and video memory in a small panel on every page but Discover, and with graphs and free storage on a page.
 - **Customize**: themes, accent colors, your own background, and which panels are shown. *Reduced effects* is for slower PCs.
 - **Game Platforms**: opens the launchers installed on this PC.
 - **Speed test** with Ookla's Speedtest program, which you install yourself (see [Optional](#optional)).
@@ -106,9 +107,10 @@ How much this helps depends on the PC; no performance gain is promised.
 
 ## Memory use
 
-In a Windows Sandbox (1520 x 823, seven games) Gaming Desktop 0.2.0 took about **35 MB** for itself, 90 MB with the parts of Windows it
-shares, as much as 0.1.0. On the developer's PC at 1920 x 1080, 0.1.0 took about 128 MB with everything counted. It changes with the
-screen, the artwork, the graphics driver and the size of the library. Hidden or behind a fullscreen game, its own threads sleep.
+In a Windows Sandbox (1520 x 823, seven games) Gaming Desktop 0.2.0 took about **14 MB** for itself on Discover and 38 MB once the load
+meters of other pages were shown; 67 and 105 MB with the parts of Windows it shares. On the developer's PC at 1920 x 1080, 0.1.0 took
+about 128 MB with everything counted. It changes with the screen, the artwork, the graphics driver and the size of the library. Hidden or
+behind a fullscreen game, its own threads sleep.
 
 ## Requirements
 

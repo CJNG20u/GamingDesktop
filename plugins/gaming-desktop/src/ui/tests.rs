@@ -382,7 +382,8 @@ fn gaming_mode_asks_what_to_stop_before_it_starts() {
     b.ui.controller = true;
     b.ui.pad = true;
     b.draw();
-    b.ui.view.focus = Some((25, Act::Boost));
+    b.ui.open_popup(popup::Popup::Me);
+    b.draw();
     assert_eq!(b.press(Button::A), [Effect::LookForChoices], "the switch only opens the page");
     b.ui.found_choices(some_choices());
     b.draw();
@@ -398,11 +399,11 @@ fn gaming_mode_asks_what_to_stop_before_it_starts() {
     if let Some(f) = std::env::var_os("GD_BOOST") { crate::art::save_png(std::path::Path::new(&f), &b.s.pixels().unwrap()).unwrap() }
     b.ui.act(Act::Go(Page::Discover));
     b.draw();
-    b.ui.view.focus = Some((25, Act::Boost));
-    assert_eq!(b.press(Button::A), [Effect::Boost(false)], "off at once");
-    assert!(b.press(Button::A).is_empty(), "they are still starting");
+    let again = |b: &mut Bench| { b.ui.open_popup(popup::Popup::Me); b.draw(); b.press(Button::A) };
+    assert_eq!(again(&mut b), [Effect::Boost(false)], "off at once");
+    assert!(again(&mut b).is_empty(), "they are still starting");
     b.ui.boost.heard(Msg::Off(Some("Permission was not given".into())));
-    assert_eq!(b.press(Button::A), [Effect::LookForChoices]);
+    assert_eq!(again(&mut b), [Effect::LookForChoices]);
 }
 
 #[test]
