@@ -1,5 +1,5 @@
 //! Without a window: the list of games, and any page drawn to a PNG with this PC's real library.
-use crate::{art::{self, Loader}, gfx::*, library, model::Launch, settings::{self, Settings}, system, ui::{AppRow, Page, Ui, guide_size}};
+use crate::{art::{self, Loader}, gfx::*, library, model::Launch, settings::{self, Settings}, system, ui::{AppRow, Page, Ui, boost_page::Choices, guide_size}};
 use std::{io::Write, path::Path, time::{Duration, Instant}};
 
 pub fn scan() -> i32 {
@@ -35,7 +35,7 @@ pub fn shot(args: &[String]) -> i32 {
     ui.scanned = true;
     ui.apps = apps(&ui.s);
     ui.windows = system::windows();
-    ui.volume = system::volume();
+    (ui.sound, ui.net, ui.pins) = ([system::sound(false), system::sound(true)], system::network(), system::pins());
     let (name, value) = page.split_once('=').unwrap_or((page, ""));
     let guide = name == "guide";
     ui.page = match name {
@@ -43,11 +43,27 @@ pub fn shot(args: &[String]) -> i32 {
         "library" => Page::Library,
         "apps" => Page::Apps,
         "settings" => Page::Settings,
+        "audio" => Page::Audio,
+        "weather" => { ui.weather.typed = value.into(); Page::Weather }
+        "boost" => { ui.found_choices(Choices { apps: crate::closer::running(), services: crate::boost::running() }); Page::Boost }
         "updates" => { ui.updates.heard(crate::updates::look()); Page::Updates }
         "search" => { ui.query = value.into(); Page::Search }
         "game" => Page::Game(value.into()),
         _ => return 2,
     };
+    measure(&mut ui);
+    if name == "discover" && value == "speed" { test_speed(&mut ui) }
+    if let Some(p) = ui.weather_due() { ui.weather_came(&p, crate::weather::now(&p)) }
+    if ui.page == Page::Weather {
+        ui.city_due();
+        std::thread::sleep(Duration::from_millis(700));
+        if let Some(q) = ui.city_due() { ui.city_found(&q, crate::weather::find(&q)) }
+    }
+    if ui.page == Page::Search {
+        ui.shop_for(Vec::new);
+        std::thread::sleep(Duration::from_millis(700));
+        if let Some((q, all)) = ui.shop_for(crate::stores::launchers) { for p in all { ui.offered(crate::stores::search(p, &q)) } }
+    }
     let k = scale(w, h, ui.s.scale);
     let (w, h) = if guide { guide_size(k) } else { (w, h) };
     let made = Gfx::new().and_then(|g| {
@@ -67,11 +83,28 @@ pub fn shot(args: &[String]) -> i32 {
     match made { Ok(()) => 0, Err(e) => { eprintln!("{e}"); 1 } }
 }
 
+/// A few seconds of this PC.
+fn measure(ui: &mut Ui) {
+    let (send, got) = std::sync::mpsc::channel();
+    let mut m = crate::perf::Monitor::new(std::sync::Arc::new(move |m| { let _ = send.send(m); }));
+    m.watch(true);
+    let start = Instant::now();
+    while start.elapsed() < Duration::from_secs(4) { if let Ok(m) = got.recv_timeout(Duration::from_millis(200)) { ui.heard(m) } }
+}
+
+/// `discover=speed`: a real test of this connection, also told line by line.
+fn test_speed(ui: &mut Ui) {
+    let (send, got) = std::sync::mpsc::channel();
+    ui.act(crate::ui::Act::Speed);
+    std::thread::spawn(move || crate::speed::run(&Default::default(), &|m| { let _ = send.send(m); }));
+    for m in got { println!("{m:?}"); ui.speed.heard(m) }
+}
+
 /// Controller presses after the page name: `down right a`.
 fn press(ui: &mut Ui, what: &str, guide: bool) {
     use crate::{pad::Button, ui::nav::Dir};
     ui.controller = true;
-    let b = match what { "up" => Button::Go(Dir::Up), "down" => Button::Go(Dir::Down), "left" => Button::Go(Dir::Left), "right" => Button::Go(Dir::Right), "a" => Button::A, "b" => Button::B, "y" => Button::Y, "next" => Button::Next, _ => return };
+    let b = match what { "up" => Button::Go(Dir::Up), "down" => Button::Go(Dir::Down), "left" => Button::Go(Dir::Left), "right" => Button::Go(Dir::Right), "a" => Button::A, "b" => Button::B, "y" => Button::Y, "view" => Button::View, "next" => Button::Next, _ => return };
     ui.button_pressed(b, guide); // effects are not carried out: a picture must not start a game
 }
 

@@ -1,3 +1,6 @@
+> **This is Gaming Desktop, a fork.** For anything about Gaming Desktop use https://github.com/CJNG20u/GamingDesktop/issues.
+> The rest of this file is WinRust's own guide, kept as it was: its links, bots and `/claim` belong to the WinRust project.
+
 # Contributing to WinRust
 
 Thank you for your interest in improving WinRust. Bug reports, focused fixes, thoughtful feature proposals, and translations are welcome.

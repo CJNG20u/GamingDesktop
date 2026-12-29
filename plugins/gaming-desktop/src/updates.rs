@@ -1,20 +1,18 @@
 //! Windows Update through the documented Windows Update Agent interface. Looking needs no rights. Downloading and installing
 //! do: a second copy of this program does that behind Windows' own permission prompt and reports over a pipe, so the window
 //! itself never runs as administrator. Nothing here restarts the PC by itself.
+use crate::elevated;
 use serde_json::{Value, json};
-use std::{fs::File, io::{BufRead, BufReader, Read, Write}, os::windows::{fs::OpenOptionsExt, io::FromRawHandle}, sync::atomic::{AtomicBool, Ordering::Relaxed}, time::Duration};
+use std::{fs::File, io::{BufRead, BufReader, Read, Write}, sync::atomic::{AtomicBool, Ordering::Relaxed}, time::Duration};
 use windows::{
     Win32::{
         Foundation::*,
-        Storage::FileSystem::{FILE_FLAG_FIRST_PIPE_INSTANCE, PIPE_ACCESS_DUPLEX},
-        System::{Com::*, Pipes::*, Threading::WaitForSingleObject, UpdateAgent::*, Variant::VARIANT},
-        UI::{Shell::*, WindowsAndMessaging::SW_HIDE},
+        System::{Com::*, UpdateAgent::*, Variant::VARIANT},
     },
-    core::{BSTR, HSTRING, Interface, PCWSTR, Ref, implement, w},
+    core::{BSTR, Interface, Ref, implement},
 };
 
 pub const HELPER: &str = "--install-updates";
-const PIPE: &str = r"\\.\pipe\GamingDesktop-updates-";
 
 /// `optional`: Windows would not install it by itself (drivers, previews). `terms`: it has a licence nobody accepted yet.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -112,51 +110,33 @@ fn is_id(s: &str) -> bool { s.len() == 36 && s.chars().enumerate().all(|(i, c)| 
 pub fn install(ids: &[String], cancel: &AtomicBool, tell: impl Fn(Msg)) {
     let ids: Vec<&str> = ids.iter().map(String::as_str).filter(|i| is_id(i)).collect();
     if ids.is_empty() { return tell(Msg::Failed("Nothing was chosen to install.".into())) }
-    match unsafe { follow(&std::env::current_exe().unwrap_or_default(), &ids, cancel, &tell) } {
+    match follow(&std::env::current_exe().unwrap_or_default(), &ids, cancel, &tell) {
         Ok(last) => tell(last),
         Err(e) if e.code() == ERROR_CANCELLED.to_hresult() => tell(Msg::Cancelled), // "No" at the prompt
         Err(e) => tell(Msg::Failed(explain(e.code().0 as u32, &e.message()))),
     }
 }
 
-unsafe fn follow(exe: &std::path::Path, ids: &[&str], cancel: &AtomicBool, tell: &impl Fn(Msg)) -> R<Msg> {
-    unsafe {
-        let tag = format!("{}-{:x}", std::process::id(), windows::Win32::System::SystemInformation::GetTickCount64());
-        // PIPE_NOWAIT only until the other side is there: it may also end without ever connecting
-        let pipe = CreateNamedPipeW(&HSTRING::from(format!("{PIPE}{tag}")), PIPE_ACCESS_DUPLEX | FILE_FLAG_FIRST_PIPE_INSTANCE, PIPE_NOWAIT | PIPE_REJECT_REMOTE_CLIENTS, 1, 4096, 4096, 0, None);
-        if pipe.is_invalid() { return Err(windows::core::Error::from_thread()) }
-        let file = File::from_raw_handle(pipe.0);
-        let exe = HSTRING::from(exe);
-        let args = HSTRING::from(format!("{HELPER} {tag} {}", ids.join(" ")));
-        let mut run = SHELLEXECUTEINFOW { cbSize: size_of::<SHELLEXECUTEINFOW>() as u32, fMask: SEE_MASK_NOCLOSEPROCESS | SEE_MASK_NOASYNC, lpVerb: w!("runas"), lpFile: PCWSTR(exe.as_ptr()), lpParameters: PCWSTR(args.as_ptr()), nShow: SW_HIDE.0, ..Default::default() };
-        ShellExecuteExW(&mut run)?;
-        let ended = || WaitForSingleObject(run.hProcess, 0) == WAIT_OBJECT_0;
-        let gone = || Msg::Failed("The installation ended unexpectedly. Check for updates again to see what is left.".into());
-        loop {
-            match ConnectNamedPipe(pipe, None) { Err(e) if e.code() == ERROR_PIPE_CONNECTED.to_hresult() => break, _ => {} }
-            if ended() { let _ = CloseHandle(run.hProcess); return Ok(gone()) }
-            std::thread::sleep(Duration::from_millis(50));
-        }
-        SetNamedPipeHandleState(pipe, Some(&PIPE_WAIT), None, None)?;
-        let _ = CloseHandle(run.hProcess);
-        let mut asked = false;
-        for line in BufReader::new(&file).lines().map_while(Result::ok) {
-            let Some(m) = read(&line) else { continue };
-            match m {
-                // closing the pipe stops a download; once Windows installs, it must be left to finish
-                Msg::Download { .. } if cancel.load(Relaxed) => return Ok(Msg::Cancelled),
-                Msg::Install { .. } if !asked => {
-                    if cancel.load(Relaxed) { return Ok(Msg::Cancelled) }
-                    asked = true;
-                    let _ = (&file).write_all(b"y");
-                    tell(m);
-                }
-                Msg::Download { .. } | Msg::Install { .. } => tell(m),
-                last => return Ok(last),
+fn follow(exe: &std::path::Path, ids: &[&str], cancel: &AtomicBool, tell: &impl Fn(Msg)) -> R<Msg> {
+    let gone = || Msg::Failed("The installation ended unexpectedly. Check for updates again to see what is left.".into());
+    let Some(file) = elevated::start(exe, HELPER, &ids.join(" "))? else { return Ok(gone()) };
+    let mut asked = false;
+    for line in BufReader::new(&file).lines().map_while(Result::ok) {
+        let Some(m) = read(&line) else { continue };
+        match m {
+            // closing the pipe stops a download; once Windows installs, it must be left to finish
+            Msg::Download { .. } if cancel.load(Relaxed) => return Ok(Msg::Cancelled),
+            Msg::Install { .. } if !asked => {
+                if cancel.load(Relaxed) { return Ok(Msg::Cancelled) }
+                asked = true;
+                let _ = (&file).write_all(b"y");
+                tell(m);
             }
+            Msg::Download { .. } | Msg::Install { .. } => tell(m),
+            last => return Ok(last),
         }
-        Ok(gone())
     }
+    Ok(gone())
 }
 
 // ---------- the administrator's side ----------
@@ -171,10 +151,8 @@ impl IInstallationCompletedCallback_Impl for Quiet_Impl { fn Invoke(&self, _: Re
 /// `--install-updates <pipe> <id>...`, started by `install`.
 pub fn helper(args: &[String]) -> i32 {
     let [tag, ids @ ..] = args else { return 2 };
-    if ids.is_empty() || !ids.iter().all(|i| is_id(i)) || !tag.chars().all(|c| c.is_ascii_hexdigit() || c == '-') { return 2 }
-    // whoever holds the other end may know who we are, but not act with our rights
-    const SECURITY_IDENTIFICATION: u32 = 0x1_0000;
-    let Ok(mut pipe) = File::options().read(true).write(true).security_qos_flags(SECURITY_IDENTIFICATION).open(format!("{PIPE}{tag}")) else { return 1 };
+    if ids.is_empty() || !ids.iter().all(|i| is_id(i)) || !elevated::is_tag(tag) { return 2 }
+    let Some(mut pipe) = elevated::open(tag) else { return 1 };
     let end = unsafe { work(ids, &mut pipe) }.unwrap_or_else(|e| Msg::Failed(explain(e.code().0 as u32, &e.message())));
     let _ = pipe.write_all(write(&end).as_bytes());
     0
@@ -256,7 +234,7 @@ mod tests {
     fn the_two_halves_talk_to_each_other() {
         let exe = std::path::PathBuf::from(std::env::var("GD_EXE").unwrap());
         let told = std::cell::RefCell::new(vec![]);
-        let run = |cancel| unsafe { follow(&exe, &["00000000-0000-0000-0000-000000000000"], &AtomicBool::new(cancel), &|m| told.borrow_mut().push(m)) }.unwrap();
+        let run = |cancel| follow(&exe, &["00000000-0000-0000-0000-000000000000"], &AtomicBool::new(cancel), &|m| told.borrow_mut().push(m)).unwrap();
         assert_eq!(run(false), Msg::Failed("Windows no longer offers these updates. Check again.".into()));
         assert_eq!(told.borrow()[..], [Msg::Download { n: 0, of: 1, percent: 0 }]);
         assert_eq!(run(true), Msg::Cancelled);

@@ -1,11 +1,21 @@
 //! The interface: what is on the screen, where the focus is, and what a press does. It draws on a `Canvas` and answers with
 //! `Effect`s; the window (win.rs) carries them out. So everything here also runs without a window, in tests and screenshots.
 pub mod nav;
+mod audio_page;
+mod boost_tile;
+pub mod boost_page;
+mod weather_page;
+pub use audio_page::SoundAct;
 mod chrome;
 mod guide;
 pub use guide::guide_size;
 mod input;
+mod offers;
 mod pages;
+mod power_menu;
+mod stats;
+pub use power_menu::PowerAct;
+mod taskbar;
 mod updates_page;
 #[cfg(test)]
 mod tests;
@@ -26,16 +36,16 @@ pub const ACCENT: Color = rgb(0x3fb56b);
 pub const EDGE: Color = Color(0xffffff, 0.08);
 pub const SIDEBAR: f32 = 268.0;
 /// What the taskbar covers at the bottom.
-pub const BAR: f32 = 84.0;
+pub const BAR: f32 = 78.0;
 
 #[derive(Clone, Debug, PartialEq, Eq, Hash)]
-pub enum Page { Discover, Library, Apps, Settings, Search, Updates, Game(String) }
+pub enum Page { Discover, Library, Apps, Settings, Audio, Boost, Weather, Search, Updates, Game(String) }
 
 #[derive(Clone, Debug, PartialEq, Eq, Hash)]
 pub enum Act {
-    Go(Page), Back, Play(String), Favorite(String), Folder(String), Manage(String), Remove(String),
+    Go(Page), Drawer, Back, Play(String), Favorite(String), Folder(String), Manage(String), Remove(String),
     RunApp(String), RemoveApp(String), Add { game: bool }, Scan, Desktop, Search, ClearSearch, Key(char), Platform(Option<Platform>), Favorites, Installed, Sort,
-    Set(usize), Window(isize), Slide(u32, bool), Hero(usize), Volume(i32), Gaming, CloseGuide, GameBar, Update(UpdateAct),
+    Set(usize), Window(isize), Slide(u32, bool), Hero(usize), Volume(i32), Gaming, CloseGuide, GameBar, Update(UpdateAct), Speed, Boost, ChooseBoost, StartBoost, PickApp(&'static str), PickService(usize), PickPlace(usize), ForgetPlace, Degrees, WeatherCredit, Offer(String), Pin(String), Network, Sound(SoundAct), SoundSettings, Power(PowerAct),
 }
 
 #[derive(Clone, Debug, PartialEq, Eq, Hash)]
@@ -43,7 +53,7 @@ pub enum UpdateAct { Start, Look, Pick(String), Install, Cancel, Restart, Window
 
 /// What the window has to do for a press.
 #[derive(Clone, Debug, PartialEq)]
-pub enum Effect { Launch { id: Option<String>, name: String, what: Launch }, Desktop, Gaming, CloseGuide, Folder(std::path::PathBuf), Pick { game: bool }, Scan, Save, Hotkey, Window(isize), Volume(i32), HomeButton, LookForUpdates, InstallUpdates(Vec<String>), CancelUpdates, Restart }
+pub enum Effect { Launch { id: Option<String>, name: String, what: Launch }, Desktop, Gaming, CloseGuide, Folder(std::path::PathBuf), Pick { game: bool }, Scan, Save, Hotkey, Window(isize), HomeButton, LookForUpdates, InstallUpdates(Vec<String>), CancelUpdates, Restart, Speed(bool), Boost(bool), LookForChoices, Mute { mic: bool }, Level { mic: bool, to: i32 }, Device(String), Replace(bool), Lock, TurnOff }
 
 #[derive(Clone)]
 pub struct Hit { pub r: R, pub clip: R, pub act: Act, pub sec: u32, pub lane: Option<u32>, pub page: bool }
@@ -63,15 +73,24 @@ struct Shown { bitmap: Option<Bitmap>, icon: bool, used: u64, since: Instant }
 
 pub struct Ui {
     pub s: Settings,
+    /// Windows starts us at sign-in instead of its desktop.
+    pub replaces: bool,
     pub games: Vec<Game>,
     pub apps: Vec<AppRow>,
     pub drives: Vec<system::Drive>,
     pub windows: Vec<system::Win>,
     pub clock: (String, String),
-    pub volume: Option<i32>,
+    /// Playback and the microphone.
+    pub sound: [system::Sound; 2],
+    /// The slider the pointer holds; true = the microphone's.
+    held: Option<bool>,
+    pub net: system::Net,
+    /// The apps pinned to the Windows taskbar.
+    pub pins: Vec<system::Pin>,
     pub page: Page,
     before: Vec<Page>,
     pub query: String,
+    offers: offers::Offers,
     platform: Option<Platform>,
     favorites: bool,
     hero: usize,
@@ -81,6 +100,12 @@ pub struct Ui {
     pub scanned: bool,
     pub note: Option<(String, Instant)>,
     pub updates: updates_page::Updates,
+    pub perf: stats::Perf,
+    pub speed: stats::Speed,
+    pub boost: boost_tile::Boost,
+    pub weather: weather_page::Weather,
+    /// What Gaming Mode could stop; None until it was looked for.
+    choices: Option<boost_page::Choices>,
     pub view: View,
     pub guide: View,
     /// The controller or the keys were used last: show the ring, not the hover.
@@ -95,6 +120,12 @@ pub struct Ui {
     /// The last pointer position Windows told, and whether it was over the guide.
     pointed: (f32, f32, bool),
     bar: f32,
+    /// Where the taskbar was drawn, and the item the controller left for it.
+    dock: R,
+    left: Option<Id>,
+    /// The power menu is open, and what the controller was on before.
+    power: bool,
+    under: Option<Id>,
     enter: f32,
     pub loader: Loader,
     shown: HashMap<art::Key, Shown>,
@@ -115,9 +146,9 @@ pub struct Look { pub hot: f32, pub focus: bool }
 impl Ui {
     pub fn new(s: Settings, loader: Loader) -> Ui {
         Ui {
-            s, loader, games: vec![], apps: vec![], drives: system::drives(), windows: vec![], clock: system::clock(), volume: None, page: Page::Discover, before: vec![], query: String::new(),
-            platform: None, favorites: false, hero: 0, scroll: Scroll::default(), lanes: HashMap::new(), scanning: false, scanned: false, note: None, updates: Default::default(), view: View::default(), guide: View::default(),
-            pad: false, controller: false, home_button: false, guide_open: false, gaming: false, mouse: (-1.0, -1.0), pointed: (-1.0, -1.0, false), bar: 1.0, enter: 1.0, shown: HashMap::new(), frame: 0, last: Instant::now(), dt: 0.0, width: 1920.0, height: 1080.0,
+            s, replaces: false, loader, games: vec![], apps: vec![], drives: system::drives(), windows: vec![], clock: system::clock(), sound: Default::default(), held: None, net: Default::default(), pins: vec![], page: Page::Discover, before: vec![], query: String::new(), offers: Default::default(),
+            platform: None, favorites: false, hero: 0, scroll: Scroll::default(), lanes: HashMap::new(), scanning: false, scanned: false, note: None, updates: Default::default(), perf: Default::default(), speed: Default::default(), boost: Default::default(), choices: None, weather: Default::default(), view: View::default(), guide: View::default(),
+            pad: false, controller: false, home_button: false, guide_open: false, gaming: false, mouse: (-1.0, -1.0), pointed: (-1.0, -1.0, false), bar: 1.0, dock: R::default(), left: None, power: false, under: None, enter: 1.0, shown: HashMap::new(), frame: 0, last: Instant::now(), dt: 0.0, width: 1920.0, height: 1080.0,
             busy: Cell::new(false), in_guide: false, lane: None, clip: R::default(), paged: false,
         }
     }
@@ -151,6 +182,7 @@ impl Ui {
         self.page(c, R::new(SIDEBAR, 0.0, w - SIDEBAR, h));
         self.sidebar(c, R::new(0.0, 0.0, SIDEBAR, h));
         self.taskbar(c);
+        self.power_menu(c);
         self.message(c);
         self.end();
     }

@@ -22,6 +22,9 @@ impl Ui {
             Page::Search => self.search(c, r, top),
             Page::Updates => self.updates_page(c, r, top),
             Page::Settings => self.settings(c, r, top),
+            Page::Audio => self.audio_page(c, r, top),
+            Page::Weather => self.weather_page(c, r, top),
+            Page::Boost => self.boost_page(c, r, top),
             Page::Game(id) => self.details(c, r, top, id),
         };
         c.close();
@@ -32,14 +35,15 @@ impl Ui {
 
     pub(super) fn head(&mut self, c: &Canvas, r: R, y: f32, title: &str) {
         if !title.is_empty() { c.text(title, R::new(r.x + PAD, y + 26.0, 500.0, 48.0), bold(30), TEXT, Align::Left) }
-        let w = 420.0;
-        let b = R::new(r.right() - PAD - w, y + 28.0, w, 46.0);
+        let w = 520.0;
+        let b = R::new(r.x + (r.w - w) / 2.0, y + 28.0, w, 46.0); // over the middle of the taskbar
         let l = self.hit(b, 10, Act::Search);
         c.fill(b, 12.0, PANEL.to(RAISED, l.hot));
         c.line(b, 12.0, EDGE, 1.0);
         c.icon('\u{e721}', R::new(b.x + 16.0, b.y, 20.0, b.h), 16, DIM);
         c.text("Search games and apps", R::new(b.x + 48.0, b.y, w - 60.0, b.h), regular(15), DIM, Align::Left);
         self.ring(c, b, 12.0, &l);
+        self.corner(c, r, y + 28.0, b.right());
     }
 
     // ---------- Discover ----------
@@ -119,9 +123,15 @@ impl Ui {
 
     /// A titled row that scrolls sideways.
     fn shelf(&mut self, c: &Canvas, r: R, y: f32, sec: u32, name: &str, games: &[Game]) -> f32 {
+        self.rack(c, r, y, sec, name, games.len(), &mut |ui, c, b, i| ui.card(c, &games[i], b, sec))
+    }
+
+    /// `n` cards in one row that scrolls sideways; `draw` gets the place of each.
+    #[allow(clippy::too_many_arguments)]
+    pub(super) fn rack(&mut self, c: &Canvas, r: R, y: f32, sec: u32, name: &str, n: usize, draw: &mut dyn FnMut(&mut Ui, &Canvas, R, usize)) -> f32 {
         c.text(name, R::new(r.x + PAD, y, 600.0, 32.0), semibold(20), TEXT, Align::Left);
         let view = R::new(r.x, y + 36.0, r.w, CARD.1 + 14.0);
-        let all = games.len() as f32 * (CARD.0 + GAP) - GAP;
+        let all = n as f32 * (CARD.0 + GAP) - GAP;
         let mut s = self.lanes.get(&sec).copied().unwrap_or_default();
         s.max = (all + 2.0 * PAD - r.w).max(0.0);
         s.to = s.to.clamp(0.0, s.max);
@@ -138,7 +148,7 @@ impl Ui {
         }
         let clip = self.clip;
         (self.clip, self.lane) = (view.cut(clip), Some(sec));
-        for (i, g) in games.iter().enumerate() { self.card(c, g, R::new(r.x + PAD + i as f32 * (CARD.0 + GAP) - s.at, y + 44.0, CARD.0, CARD.1), sec) }
+        for i in 0..n { draw(self, c, R::new(r.x + PAD + i as f32 * (CARD.0 + GAP) - s.at, y + 44.0, CARD.0, CARD.1), i) }
         (self.clip, self.lane) = (clip, None);
         y + 44.0 + CARD.1
     }
@@ -203,7 +213,7 @@ impl Ui {
         r.right() + 10.0
     }
 
-    fn switch(&self, c: &Canvas, x: f32, y: f32, on: bool) {
+    pub(super) fn switch(&self, c: &Canvas, x: f32, y: f32, on: bool) {
         let r = R::new(x, y, 38.0, 20.0);
         c.fill(r, 10.0, if on { ACCENT } else { WHITE.a(0.2) });
         c.dot(if on { r.right() - 10.0 } else { r.x + 10.0 }, r.y + 10.0, 7.0, WHITE);
@@ -218,6 +228,7 @@ impl Ui {
         };
         let x = r.x + PAD;
         self.button(c, R::new(x, y + 28.0, 104.0, 44.0), 10, Act::Back, Some('\u{e72b}'), "Back", false);
+        self.corner(c, r, y + 27.0, x + 104.0);
         let b = R::new(x, y + 92.0, r.w - 2.0 * PAD, (self.height * 0.56).clamp(460.0, 680.0));
         self.banner(c, b, &g);
         let mut facts = vec![("Platform", g.platform.name().to_string()), ("Last played", ago_text(g.last_played, now()).trim_start_matches("Played ").to_string())];
@@ -265,7 +276,8 @@ impl Ui {
     // ---------- Search ----------
 
     fn search(&mut self, c: &Canvas, r: R, y: f32) -> f32 {
-        let b = R::new(r.x + PAD, y + 28.0, (r.w - 2.0 * PAD).min(900.0), 58.0);
+        let w = (r.w - 2.0 * PAD).min(900.0);
+        let b = R::new(r.x + (r.w - w) / 2.0, y + 28.0, w, 58.0);
         c.fill(b, 14.0, PANEL);
         c.line(b, 14.0, WHITE.a(0.3), 1.5);
         c.icon('\u{e721}', R::new(b.x + 20.0, b.y, 22.0, b.h), 19, TEXT);
@@ -281,22 +293,22 @@ impl Ui {
             c.icon('\u{e711}', x, 14, TEXT);
             self.ring(c, x, 9.0, &l);
         }
+        self.corner(c, r, y + 34.0, b.right());
         let mut y = b.bottom() + 20.0;
-        if self.pad && self.controller { y = self.keyboard(c, r.x + PAD, y) + 24.0 }
+        if self.pad && self.controller { y = self.keyboard(c, r.x + (r.w - 614.0) / 2.0, y) + 24.0 }
         if q.trim().is_empty() { return y }
         let games: Vec<Game> = self.games.iter().filter(|g| matches(&g.name, &q)).take(24).cloned().collect();
         let apps: Vec<AppRow> = self.apps.iter().filter(|a| matches(&a.name, &q)).take(24).cloned().collect();
-        if games.is_empty() && apps.is_empty() { c.text(&format!("Nothing found for “{}”", q.trim()), R::new(r.x + PAD, y, 900.0, 30.0), semibold(18), DIM, Align::Left); return y + 40.0 }
         if !games.is_empty() { y = self.shelf(c, r, y, 30, "Games", &games) + 26.0 }
         if !apps.is_empty() {
             c.text("Apps", R::new(r.x + PAD, y, 400.0, 32.0), semibold(20), TEXT, Align::Left);
-            y = self.tiles(c, r, y + 44.0, 31, &apps);
+            y = self.tiles(c, r, y + 44.0, 31, &apps) + 18.0;
         }
-        y
+        self.offer_shelves(c, r, y, !games.is_empty() || !apps.is_empty())
     }
 
     /// Letters for the controller. The keyboard types straight into the search box.
-    fn keyboard(&mut self, c: &Canvas, x: f32, y: f32) -> f32 {
+    pub(super) fn keyboard(&mut self, c: &Canvas, x: f32, y: f32) -> f32 {
         for (row, line) in ["1234567890", "qwertyuiop", "asdfghjkl\u{8}", "zxcvbnm  "].iter().enumerate() {
             for (i, ch) in line.trim_end().chars().chain((row == 3).then_some(' ')).enumerate() {
                 let wide = ch == ' ';
@@ -315,21 +327,26 @@ impl Ui {
     fn settings(&mut self, c: &Canvas, r: R, y: f32) -> f32 {
         self.head(c, r, y, "Settings");
         let home = if self.home_button { "Opens the guide. Windows' Game Bar may open as well while another program is in front." } else { "This version of Windows does not give the button to programs. Use the shortcut below." };
-        let rows: [(&str, &str, Result<bool, String>); 8] = [
+        let rows: [(&str, &str, Result<bool, String>); 13] = [
+            ("Audio", "Volume, microphone, and which device plays the sound.", Err("Open".into())),
             ("Interface size", "Applied on top of the size your screen's resolution gives.", Err(format!("{:.0}%", self.s.scale * 100.0))),
-            ("Hide the taskbar", "It comes back when the pointer reaches the bottom edge.", Ok(self.s.hide_bar)),
+            ("Hide the taskbar automatically", "Move the pointer to the bottom edge to see it. On the controller, press View, or Down at the end of a page.", Ok(self.s.hide_bar)),
             ("Animations", "Follows Windows as well: off there is off here.", Ok(self.s.animations)),
             ("Download missing artwork", "Asks the game's own store for a cover this PC does not have. Kept on this PC.", Ok(self.s.download_art)),
             ("Xbox Home button", home, Ok(self.s.guide_button)),
             ("Guide shortcut", "Opens the guide from the keyboard, also over the traditional desktop.", Err(HOTKEYS[self.s.hotkey].0.into())),
             ("Guide over fullscreen games", "Off: the guide never appears over a game. On: it appears without taking the focus.", Ok(self.s.guide_over_games)),
             ("Windows Game Bar", "Choose in Windows whether the Home button opens the Game Bar too.", Err("Open".into())),
+            ("Replace the Windows desktop", "Windows opens Gaming Desktop at sign-in instead of the desktop. \"Switch to desktop\" still works.", Ok(self.replaces)),
+            ("Gaming Mode", "Choose the services it pauses and the apps it closes.", Err("Open".into())),
+            ("Weather", "The city and state whose weather is shown at the top right.", Err(self.s.place.as_ref().map_or("Set your city".into(), |p| p.name()))),
+            ("Pause the desktop while gaming", "Frees about 45 MB. For WinRust's desktop, and only while Gaming Desktop replaces the Windows desktop.", Ok(self.s.rest_desktop)),
         ];
         let mut y = y + 100.0;
         let w = (r.w - 2.0 * PAD).min(1100.0);
         for (i, (name, text, value)) in rows.into_iter().enumerate() {
             let b = R::new(r.x + PAD, y, w, 76.0);
-            let l = self.hit(b, 17, if i == 7 { Act::GameBar } else { Act::Set(i) });
+            let l = self.hit(b, 17, match i { 0 => Act::Go(Page::Audio), 8 => Act::GameBar, 10 => Act::ChooseBoost, 11 => Act::Go(Page::Weather), _ => Act::Set(i - 1) });
             c.fill(b, 12.0, PANEL.to(RAISED, l.hot));
             c.line(b, 12.0, EDGE, 1.0);
             c.text(name, R::new(b.x + 22.0, b.y + 14.0, w - 320.0, 24.0), semibold(17), TEXT, Align::Left);

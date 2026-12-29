@@ -59,29 +59,34 @@ pub fn folder() -> PathBuf { crate::settings::dir().join("art") }
 
 fn cache_name(what: &str) -> PathBuf { let mut h = DefaultHasher::new(); what.hash(&mut h); folder().join(format!("{:016x}", h.finish())) }
 
-/// The picture of an address, from the cache or fetched into it. A failure is remembered for a week.
+/// The picture of an address, from the cache or fetched into it. That there is none is remembered for a week; a network that
+/// failed is not.
 fn cached(url: &str, online: bool) -> Option<PathBuf> {
     let file = cache_name(url);
     if file.is_file() { return Some(file) }
     let miss = file.with_extension("miss");
     if !online || miss.metadata().and_then(|m| m.modified()).is_ok_and(|t| t.elapsed().is_ok_and(|e| e < Duration::from_secs(7 * 86_400))) { return None }
     fs::create_dir_all(folder()).ok()?;
-    let got = gog(url).map_or_else(|| fetch(url), |(id, kind)| fetch(&gog_picture(id, kind)?)).filter(|b| picture(b));
+    let got = match gog(url) { None => ask(url), Some((id, kind)) => gog_picture(id, kind).map_or(Err(true), |u| ask(&u)) };
     match got {
-        Some(b) => { let new = file.with_extension("new"); fs::write(&new, b).ok()?; fs::rename(&new, &file).ok()?; Some(file) }
-        None => { let _ = fs::write(miss, ""); None }
+        Ok(b) if picture(&b) => { let new = file.with_extension("new"); fs::write(&new, b).ok()?; fs::rename(&new, &file).ok()?; Some(file) }
+        Err(false) => None,
+        _ => { let _ = fs::write(miss, ""); None }
     }
 }
 
 fn picture(b: &[u8]) -> bool { b.starts_with(&[0xff, 0xd8, 0xff]) || b.starts_with(b"\x89PNG\r\n") || (b.starts_with(b"RIFF") && b.get(8..12) == Some(b"WEBP")) }
 
 /// Windows' own curl, as WinRust's store does: no TLS code of ours. Only https, also after a redirect.
-fn fetch(url: &str) -> Option<Vec<u8>> {
+pub fn fetch(url: &str) -> Option<Vec<u8>> { ask(url).ok() }
+
+/// Err(true) = the server answered that there is nothing.
+fn ask(url: &str) -> std::result::Result<Vec<u8>, bool> {
     use std::os::windows::process::CommandExt;
-    if !url.starts_with("https://") { return None }
+    if !url.starts_with("https://") { return Err(true) }
     let o = std::process::Command::new(winrust_common::launch::system_program("curl.exe"))
-        .args(["-q", "-sSfL", "--proto", "=https", "--max-time", "20", "--max-filesize", "20000000", "--", url]).creation_flags(0x0800_0000).output().ok()?;
-    o.status.success().then_some(o.stdout)
+        .args(["-q", "-sSfL", "--proto", "=https", "--max-time", "20", "--max-filesize", "20000000", "--", url]).creation_flags(0x0800_0000).output().map_err(|_| false)?;
+    if o.status.success() { Ok(o.stdout) } else { Err(o.status.code() == Some(22)) } // 22 = an HTTP error
 }
 
 /// `gog:<id>:<kind>`: GOG gives picture addresses through its public catalogue.

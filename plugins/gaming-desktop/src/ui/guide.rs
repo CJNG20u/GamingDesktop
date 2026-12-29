@@ -37,8 +37,8 @@ impl Ui {
         for (dx, by, icon) in [(0.0, -5, '\u{e949}'), (w - 48.0, 5, '\u{e948}')] { self.button(c, R::new(x + dx, 508.0, 48.0, 44.0), SEC, Act::Volume(by), Some(icon), "", false) }
         let line = R::new(x + 64.0, 526.0, w - 172.0, 8.0);
         c.fill(line, 4.0, WHITE.a(0.12));
-        if let Some(v) = self.volume { c.fill(R { w: line.w * v as f32 / 100.0, ..line }, 4.0, TEXT) }
-        c.text(&self.volume.map_or("—".into(), |v| format!("{v}%")), R::new(line.right() + 4.0, 508.0, 44.0, 44.0), semibold(14), TEXT, Align::Right);
+        if let Some(v) = self.side(false).level { c.fill(R { w: line.w * v as f32 / 100.0, ..line }, 4.0, TEXT) }
+        c.text(&self.side(false).level.map_or("—".into(), |v| format!("{v}%")), R::new(line.right() + 4.0, 508.0, 44.0, 44.0), semibold(14), TEXT, Align::Right);
         let (act, name) = if self.gaming { (Act::Desktop, "Switch to desktop") } else { (Act::CloseGuide, "Close") };
         self.item(c, R::new(x, 568.0, w, 52.0), act, if self.gaming { '\u{e8fc}' } else { '\u{e711}' }, name);
         self.end();

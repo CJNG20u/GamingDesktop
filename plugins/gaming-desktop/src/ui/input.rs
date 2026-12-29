@@ -14,8 +14,10 @@ impl Ui {
     fn over(&mut self, x: f32, y: f32, guide: bool) -> bool {
         let was = std::mem::replace(&mut self.pad, false);
         if !guide { self.mouse = (x, y) }
+        // the page goes on under the taskbar, but is not reached through it
+        let bar = !guide && !self.power && self.dock.has(x, y);
         let v = if guide { &mut self.guide } else { &mut self.view };
-        let on = v.hits.iter().rev().find(|h| h.r.cut(h.clip).has(x, y)).map(|h| (h.sec, h.act.clone()));
+        let on = v.hits.iter().rev().filter(|h| !bar || h.sec == super::taskbar::SEC_BAR).find(|h| h.r.cut(h.clip).has(x, y)).map(|h| (h.sec, h.act.clone()));
         let changed = on != v.hover || was || (!guide && self.s.hide_bar);
         v.hover = on;
         changed
@@ -23,12 +25,14 @@ impl Ui {
 
     pub fn click(&mut self, x: f32, y: f32, guide: bool) -> Vec<Effect> {
         self.over(x, y, guide);
+        if !guide && self.beside_power(x, y) { self.close_power(); return vec![] }
         let v = if guide { &self.guide } else { &self.view };
         v.hover.clone().map_or(vec![], |(_, a)| self.act(a))
     }
 
     /// The wheel: the page, or the row under the pointer when turned sideways (or with Shift).
     pub fn wheel(&mut self, by: f32, sideways: bool) {
+        if self.power { return }
         if sideways {
             let (x, y) = self.mouse;
             let lane = self.view.hits.iter().find(|h| h.lane.is_some() && y >= h.clip.y && y < h.clip.bottom() && x >= h.clip.x).and_then(|h| h.lane);
@@ -36,8 +40,14 @@ impl Ui {
         } else { self.scroll.to = (self.scroll.to - by).clamp(0.0, self.scroll.max) }
     }
 
-    /// A character from the keyboard: typing anywhere starts a search.
+    /// A character from the keyboard: typing anywhere but on the weather page starts a search.
     pub fn typed(&mut self, ch: char) {
+        if self.power { return }
+        if self.page == Page::Weather {
+            let t = &mut self.weather.typed;
+            if ch == '\u{8}' { t.pop(); } else if !ch.is_control() && t.chars().count() < 60 { t.push(ch) }
+            return
+        }
         if ch == '\u{8}' { self.query.pop(); return }
         if ch.is_control() || (ch == ' ' && self.page != Page::Search) || self.query.chars().count() >= 80 { return }
         if self.page != Page::Search { self.query.clear(); self.go(Page::Search) }
@@ -72,23 +82,28 @@ impl Ui {
     pub fn button_pressed(&mut self, b: Button, guide: bool) -> Vec<Effect> {
         let was = std::mem::replace(&mut self.pad, true);
         let focus = if guide { &self.guide.focus } else { &self.view.focus };
+        let slider = match focus { Some((_, Act::Sound(SoundAct::Level { mic }))) if was => Some(*mic), _ => None };
         let game = focus.as_ref().and_then(|(_, a)| match a { Act::Go(Page::Game(id)) | Act::Play(id) => Some(id.clone()), _ => None });
         match b {
+            Button::Go(d @ (Dir::Left | Dir::Right)) if let Some(mic) = slider => self.turn(mic, if d == Dir::Left { -5 } else { 5 }),
             // the first press only shows where the focus is
             Button::Go(_) if !was && self.visible_focus(guide) => vec![],
             Button::Go(d) => { self.step(d, guide); vec![] }
-            Button::A => if self.visible_focus(guide) { let a = if guide { self.guide.focus.clone() } else { self.view.focus.clone() }; self.act(a.unwrap().1) } else { self.step(Dir::Right, guide); vec![] },
+            Button::A => if self.visible_focus(guide) { let a = if guide { self.guide.focus.clone() } else { self.view.focus.clone() }; { let (sec, act) = a.unwrap(); if sec == super::taskbar::SEC_BAR && matches!(act, Act::Go(_) | Act::Search) { self.view.focus = None } self.act(act) } } else { self.step(Dir::Right, guide); vec![] },
             Button::B if guide => vec![Effect::CloseGuide],
+            Button::B if self.power => { self.close_power(); vec![] }
+            Button::B if self.in_bar() => { self.leave_bar(); vec![] }
             Button::B => { if !self.back() && self.page != Page::Discover { self.go(Page::Discover) } vec![] }
             _ if guide => vec![],
+            _ if self.power => vec![],
             Button::X => game.map_or(vec![], |id| self.act(Act::Favorite(id))),
             Button::Y => self.act(Act::Search),
             Button::Menu => game.map_or(vec![], |id| self.act(Act::Play(id))),
-            Button::View => self.act(Act::Go(Page::Settings)),
+            Button::View => { self.jump_to_bar(); vec![] }
             Button::Prev | Button::Next => {
                 let tabs = [Page::Discover, Page::Library, Page::Apps];
                 let at = tabs.iter().position(|p| *p == self.page).unwrap_or(0);
-                self.go(tabs[(at + if b == Button::Next { 1 } else { 2 }) % 3].clone());
+                self.go(tabs[(at + if b == Button::Next { 1 } else { tabs.len() - 1 }) % tabs.len()].clone());
                 vec![]
             }
         }
@@ -114,11 +129,17 @@ impl Ui {
                     let shown = h.r.cut(h.clip);
                     (shown.w > 8.0 && shown.h > 8.0) || (h.page && from.page && (h.lane.is_none() || h.lane == from.lane))
                 }).collect();
-                let rects: Vec<R> = near.iter().map(|&j| v.hits[j].r).collect();
-                nav::next(from.r, d, &rects).map(|k| near[k])
+                let nearest = |near: &[usize]| nav::next(from.r, d, &near.iter().map(|&j| v.hits[j].r).collect::<Vec<_>>()).map(|k| near[k]);
+                // up and down stay in the sidebar, also across its tiles that cannot be pressed
+                let side: Vec<usize> = if from.sec == super::chrome::SEC && !guide && matches!(d, Dir::Up | Dir::Down) { near.iter().copied().filter(|&j| v.hits[j].sec == from.sec).collect() } else { vec![] };
+                nearest(&side).or_else(|| nearest(&near))
             }
         };
-        let Some(h) = to.map(|i| v.hits[i].clone()) else { return };
+        let Some(h) = to.map(|i| v.hits[i].clone()) else {
+            // nothing further down but the hidden taskbar
+            if d == Dir::Down && !guide && !self.power && self.s.hide_bar && !self.in_bar() { self.jump_to_bar() }
+            return
+        };
         if guide { self.guide.focus = Some((h.sec, h.act)); return }
         self.view.focus = Some((h.sec, h.act));
         if let Some(s) = h.lane.and_then(|l| self.lanes.get_mut(&l)) {
@@ -135,10 +156,12 @@ impl Ui {
 
     pub fn act(&mut self, a: Act) -> Vec<Effect> {
         self.busy.set(true);
+        self.close_power();
         if !matches!(a, Act::Update(_)) { self.updates.calm() }
         let launch = |g: &Game| Effect::Launch { id: g.installed.then(|| g.id.clone()), name: g.name.clone(), what: g.launch.clone() };
         match a {
             Act::Go(p) => { let guide = self.guide_open; self.go(p); if guide { vec![Effect::Gaming] } else { vec![] } }
+            Act::Drawer => { self.drawer(); vec![] }
             Act::Back => { if !self.back() { self.go(Page::Library) } vec![] }
             Act::Play(id) => self.game(&id).map(launch).into_iter().collect(),
             Act::Favorite(id) => { self.s.toggle_favorite(&id); vec![Effect::Save] }
@@ -174,10 +197,26 @@ impl Ui {
             Act::Window(h) => vec![Effect::Window(h)],
             Act::Slide(lane, right) => { let page = self.width - SIDEBAR - 200.0; if let Some(s) = self.lanes.get_mut(&lane) { s.to = (s.to + if right { page } else { -page }).clamp(0.0, s.max) } vec![] }
             Act::Hero(i) => { self.hero = i; vec![] }
-            Act::Volume(by) => vec![Effect::Volume(by)],
+            Act::Volume(by) => self.turn(false, by),
+            Act::Power(a) => self.power_act(a),
+            Act::Sound(a) => self.sound_act(a),
+            Act::SoundSettings => vec![Effect::Launch { id: None, name: "Windows Settings".into(), what: Launch::Open("ms-settings:sound".into()) }],
+            Act::Network => vec![Effect::Launch { id: None, name: "Windows Settings".into(), what: Launch::Open("ms-settings:network".into()) }],
+            Act::Pin(row) => self.pins.iter().find(|p| p.row == row).map(|p| Effect::Launch { id: None, name: p.name.clone(), what: p.what.clone() }).into_iter().collect(),
             Act::Gaming => vec![Effect::Gaming],
             Act::CloseGuide => vec![Effect::CloseGuide],
             Act::Update(a) => self.updates_act(a),
+            Act::Offer(id) => self.offer(&id).map(|o| Effect::Launch { id: None, name: o.platform.name().into(), what: o.open.clone() }).into_iter().collect(),
+            Act::Boost => self.boost_switch(),
+            Act::ChooseBoost => self.choose_boost(),
+            Act::StartBoost => self.boost.press(),
+            Act::PickApp(name) => self.pick_app(name),
+            Act::PickService(i) => self.pick_service(i),
+            Act::Speed => self.speed.press(),
+            Act::PickPlace(i) => self.pick_place(i),
+            Act::ForgetPlace => self.forget_place(),
+            Act::Degrees => { self.s.fahrenheit ^= true; vec![Effect::Save] }
+            Act::WeatherCredit => weather_page::credit(),
             Act::GameBar => vec![Effect::Launch { id: None, name: "Windows Settings".into(), what: Launch::Open("ms-settings:gaming-gamebar".into()) }],
         }
     }
@@ -192,6 +231,8 @@ impl Ui {
             4 => { self.s.guide_button ^= true; return vec![Effect::Save, Effect::HomeButton] }
             5 => { self.s.hotkey = (self.s.hotkey + 1) % HOTKEYS.len(); return vec![Effect::Save, Effect::Hotkey] }
             6 => self.s.guide_over_games ^= true,
+            11 => self.s.rest_desktop ^= true,
+            8 => return vec![Effect::Replace(!self.replaces)],
             _ => {}
         }
         vec![Effect::Save]

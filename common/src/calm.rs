@@ -77,6 +77,30 @@ pub fn wake_all() {
     wake_where(|_| true);
 }
 
+/// Which of the `listed` programs (lower-case exe names) may be slowed: not the one in front, none that plays or records sound.
+fn to_hold<'a>(procs: &'a [(u32, String)], listed: &[&str], front: u32, sound: &HashSet<u32>) -> HashSet<&'a str> {
+    let awake: HashSet<&str> = procs.iter().filter(|p| p.0 == front || sound.contains(&p.0)).map(|p| p.1.as_str()).collect();
+    procs.iter().map(|p| p.1.as_str()).filter(|n| listed.contains(n) && !awake.contains(n)).collect()
+}
+
+/// For the gaming window's Gaming Mode: slows the `listed` programs that may be slowed and wakes the others of them. How many
+/// programs are slowed. Without the list of sounds (None) nobody is.
+pub fn hold(listed: &[&str], front: u32, sound: Option<&HashSet<u32>>) -> usize {
+    let procs = processes();
+    let slow = sound.map(|s| to_hold(&procs, listed, front, s)).unwrap_or_default();
+    for (pid, name) in procs.iter().filter(|p| listed.contains(&p.1.as_str())) {
+        if let Some(h) = open(*pid) {
+            if slow.contains(name.as_str()) { calm(h) } else { wake(h) }
+            unsafe { CloseHandle(h) };
+        }
+    }
+    slow.len()
+}
+
+pub fn wake_listed(listed: &[&str]) {
+    wake_where(|n| listed.contains(&n));
+}
+
 /// pid -> it has a window that is on the screen; false: all of its windows are minimized. Programs without windows are not listed.
 fn windows() -> HashMap<u32, bool> {
     unsafe extern "system" fn each(w: HWND, out: LPARAM) -> windows_sys::core::BOOL {
@@ -189,6 +213,14 @@ mod tests {
         // not: sound in a process without a window, busy, a second window open, no window at all, a terminal, voice chat
         assert_eq!(got, HashSet::from(["edge.exe".to_string()]));
         assert!(KEEP_TOO.iter().all(|k| k.to_lowercase() == *k), "names are compared in lower case");
+    }
+
+    #[test]
+    fn only_listed_programs_behind_the_game_are_held() {
+        let procs: Vec<(u32, String)> = [(10, "edge.exe"), (11, "edge.exe"), (20, "music.exe"), (21, "music.exe"), (30, "chat.exe"), (40, "unknown.exe")].map(|(p, n)| (p, n.to_string())).into();
+        let listed = ["edge.exe", "music.exe", "chat.exe"];
+        assert_eq!(to_hold(&procs, &listed, 40, &HashSet::from([21])), HashSet::from(["edge.exe", "chat.exe"]));
+        assert_eq!(to_hold(&procs, &listed, 11, &HashSet::new()), HashSet::from(["music.exe", "chat.exe"]), "all of a browser's processes wake with its window");
     }
 
     #[test]

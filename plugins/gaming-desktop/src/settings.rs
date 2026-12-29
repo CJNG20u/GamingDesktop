@@ -1,6 +1,6 @@
 //! What is kept between starts: `%LOCALAPPDATA%\GamingDesktop\gaming\settings.json`. Written to a new file and renamed over
 //! the old one, so a power cut leaves one of the two whole.
-use crate::model::now;
+use crate::{model::now, weather::{self, Place}};
 use serde_json::{Value, json};
 use std::{collections::BTreeMap, fs, path::{Path, PathBuf}};
 
@@ -13,6 +13,15 @@ pub struct Settings {
     /// Game id -> when it was last started from here.
     pub launched: BTreeMap<String, u64>,
     pub manual: Vec<Manual>,
+    /// What Gaming Mode closes, by the names in `closer::APPS`.
+    pub close_apps: Vec<String>,
+    /// What it does not pause, by the names in `boost::GROUPS`.
+    pub keep_services: Vec<String>,
+    /// WinRust's desktop is stopped while Gaming Desktop covers it.
+    pub rest_desktop: bool,
+    /// The city of the weather.
+    pub place: Option<Place>,
+    pub fahrenheit: bool,
     pub scale: f32,
     pub hide_bar: bool,
     pub animations: bool,
@@ -32,7 +41,7 @@ pub const SORTS: [&str; 3] = ["Recently played", "Name", "Size"];
 
 impl Default for Settings {
     fn default() -> Self {
-        Settings { favorites: vec![], launched: BTreeMap::new(), manual: vec![], scale: 1.0, hide_bar: false, animations: true, download_art: true, hotkey: 0, guide_button: true, guide_over_games: false, installed_only: true, sort: 0 }
+        Settings { favorites: vec![], launched: BTreeMap::new(), manual: vec![], close_apps: vec![], keep_services: vec![], rest_desktop: true, place: None, fahrenheit: weather::american(), scale: 1.0, hide_bar: true, animations: true, download_art: true, hotkey: 0, guide_button: true, guide_over_games: false, installed_only: true, sort: 0 }
     }
 }
 
@@ -58,8 +67,13 @@ impl Settings {
             favorites: v["favorites"].as_array().map(|a| a.iter().filter_map(text).collect()).unwrap_or_default(),
             launched: v["launched"].as_object().map(|o| o.iter().filter_map(|(k, t)| Some((k.clone(), t.as_u64()?))).collect()).unwrap_or_default(),
             manual: v["manual"].as_array().map(|a| a.iter().filter_map(|m| Some(Manual { name: text(&m["name"])?, path: text(&m["path"])?, game: m["game"].as_bool()? })).collect()).unwrap_or_default(),
+            rest_desktop: flag("rest_desktop", d.rest_desktop),
+            place: Place::from_json(&v["place"]),
+            fahrenheit: flag("fahrenheit", d.fahrenheit),
+            keep_services: v["keep_services"].as_array().map(|a| a.iter().filter_map(text).collect()).unwrap_or_default(),
+            close_apps: v["close_apps"].as_array().map(|a| a.iter().filter_map(text).collect()).unwrap_or_default(),
             scale: v["scale"].as_f64().map_or(1.0, |s| s as f32).clamp(SCALES[0], SCALES[4]),
-            hide_bar: flag("hide_bar", d.hide_bar),
+            hide_bar: flag("auto_hide_bar", d.hide_bar), // a new name: "hide_bar" was saved as off before this was the default
             animations: flag("animations", d.animations),
             download_art: flag("download_art", d.download_art),
             hotkey: pick("hotkey", HOTKEYS.len()),
@@ -74,7 +88,7 @@ impl Settings {
         let v = json!({
             "favorites": self.favorites, "launched": self.launched,
             "manual": self.manual.iter().map(|m| json!({"name": m.name, "path": m.path, "game": m.game})).collect::<Vec<_>>(),
-            "scale": self.scale, "hide_bar": self.hide_bar, "animations": self.animations, "download_art": self.download_art, "hotkey": self.hotkey,
+            "close_apps": self.close_apps, "keep_services": self.keep_services, "rest_desktop": self.rest_desktop, "place": self.place.as_ref().map(Place::to_json), "fahrenheit": self.fahrenheit, "scale": self.scale, "auto_hide_bar": self.hide_bar, "animations": self.animations, "download_art": self.download_art, "hotkey": self.hotkey,
             "guide_button": self.guide_button, "guide_over_games": self.guide_over_games, "installed_only": self.installed_only, "sort": self.sort,
         });
         if let Some(d) = file.parent() { fs::create_dir_all(d)? }
@@ -97,7 +111,7 @@ mod tests {
     fn settings_come_back_as_they_were_and_a_broken_file_is_kept() {
         let d = std::env::temp_dir().join(format!("gaming-desktop-settings-{}", std::process::id()));
         let f = d.join("settings.json");
-        let mut s = Settings { scale: 1.15, hotkey: 2, sort: 1, hide_bar: true, installed_only: false, ..Default::default() };
+        let mut s = Settings { close_apps: vec!["Slack".into()], keep_services: vec!["Printing".into()], rest_desktop: false, place: Some(Place { city: "Miami".into(), region: "Florida".into(), country: "United States".into(), lat: 25.77427, lon: -80.19366 }), fahrenheit: !weather::american(), scale: 1.15, hotkey: 2, sort: 1, hide_bar: false, installed_only: false, ..Default::default() };
         s.toggle_favorite("steam:730");
         s.launched.insert("steam:730".into(), 42);
         s.manual.push(Manual { name: "Ünicode \"game\"".into(), path: r"C:\Games\a b.exe".into(), game: true });

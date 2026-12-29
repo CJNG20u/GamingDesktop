@@ -3,6 +3,7 @@ mod battlenet;
 mod epic;
 mod gog;
 mod steam;
+pub use steam::root as steam_root;
 pub mod vdf;
 mod xbox;
 

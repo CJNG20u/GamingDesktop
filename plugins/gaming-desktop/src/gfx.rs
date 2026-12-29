@@ -255,5 +255,29 @@ impl Canvas<'_> {
         }
     }
 
+    /// A line through the points with its area shaded down to the bottom of `r`.
+    pub fn plot(&self, r: R, points: &[(f32, f32)], c: Color) {
+        let v = |p: (f32, f32)| Vector2 { X: p.0, Y: p.1 };
+        let [first, rest @ .., last] = points else { return };
+        let shape = |area: bool| -> Result<ID2D1PathGeometry> {
+            unsafe {
+                let g = self.ctx.GetFactory()?.CreatePathGeometry()?;
+                let s = g.Open()?;
+                s.BeginFigure(v(if area { (first.0, r.bottom()) } else { *first }), if area { D2D1_FIGURE_BEGIN_FILLED } else { D2D1_FIGURE_BEGIN_HOLLOW });
+                if area { s.AddLine(v(*first)) }
+                for p in rest { s.AddLine(v(*p)) }
+                s.AddLine(v(*last));
+                if area { s.AddLine(v((last.0, r.bottom()))) }
+                s.EndFigure(if area { D2D1_FIGURE_END_CLOSED } else { D2D1_FIGURE_END_OPEN });
+                s.Close()?;
+                Ok(g)
+            }
+        };
+        unsafe {
+            if let Ok(g) = shape(true) { self.ctx.FillGeometry(&g, self.ink(c.a(0.14)), None) }
+            if let Ok(g) = shape(false) { self.ctx.DrawGeometry(&g, self.ink(c), 2.0, None) }
+        }
+    }
+
     pub fn dot(&self, x: f32, y: f32, radius: f32, c: Color) { self.fill(R::new(x - radius, y - radius, radius * 2.0, radius * 2.0), radius, c) }
 }

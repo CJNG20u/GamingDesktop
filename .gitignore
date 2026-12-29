@@ -1,10 +1,70 @@
+# Build output (the workspace, plugins/rust-search and vendor/rust-glass each have a target\)
 target/
+/dist/
+/payload/*.exe
 /share
 /ripgrep
-/payload/*.exe
+*.exe
+*.dll
+*.lib
+*.exp
+*.pdb
+*.ilk
+*.obj
+*.rlib
+*.rmeta
+*.res
+*.msi
+*.msix
+*.zip
+*.7z
+
+# Compiler caches and profiles
+.sccache/
+sccache/
+*.profraw
+*.profdata
+flamegraph.svg
+
+# Logs, crash dumps, backups, leftovers
 *.log
+*.dmp
+*.bak
+*.old
+*.orig
+*.rej
+*.tmp
+*.swp
+*~
+
+# What Gaming Desktop keeps on a PC: settings, the city, downloaded artwork
+/gaming/
+gaming-mode.json
+settings.bad-*
+*.miss
+
+# Credentials and keys (update-key.pub is a public key)
+.env
+.env.*
+*.pem
+*.pfx
+*.p12
+*.key
+*.jks
+*.kdbx
+credentials.json
+secrets.json
+
+# Editors, tools, the system
+.vs/
+.vscode/
+.idea/
+*.user
+*.suo
+Thumbs.db
+desktop.ini
+.DS_Store
 **/.claude/*
 !/.claude/settings.json
 CLAUDE.md
 .agent-notes/
-/dist/
