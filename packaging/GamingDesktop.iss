@@ -455,14 +455,31 @@ end;
 
 { ---------- uninstalling ---------- }
 
+function RustExe: String; begin Result := ExpandConstant('{commonpf64}\WinRust\WinRust.exe'); end;
+
+{ WinRust cannot delete the file it runs from, so that is done after it, with the same administrator rights. The file stays
+  while WinRust is still registered: then its removal is not complete and has to be repeated with it. WinRust renames a file it
+  replaces to .old, also one left from before; those are deleted by name, and the folder only when nothing else is in it. }
+procedure RemoveRust;
+var Code: Integer; Rest, Line: String;
+begin
+  Rest := '(del /f /q "' + RustExe + '" "' + RustExe + '.old" "' + ExtractFileDir(RustExe) + '\WinRust Updater.exe.old" & rmdir "' + ExtractFileDir(RustExe) + '")';
+  if HasRust then
+    Line := '"' + RustExe + '" rollback --yes && (("' + ExpandConstant('{sys}\reg.exe') + '" query HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\WinRust /reg:64 >nul 2>&1 || ' + Rest + ') & exit 0)'
+  else Line := Rest;
+  ShellExec('runas', ExpandConstant('{sys}\cmd.exe'), '/d /s /c "' + Line + '"', '', SW_HIDE, ewWaitUntilTerminated, Code);
+  Log('WinRust removed: code ' + IntToStr(Code));
+end;
+
 procedure CurUninstallStepChanged(Step: TUninstallStep);
 var Code, I: Integer; Folder, S: String; Wipe, Also: Boolean;
 begin
-  if (Step = usPostUninstall) and HasRust then begin
+  if (Step = usPostUninstall) and (HasRust or FileExists(RustExe) or FileExists(RustExe + '.old')) then begin
     Also := Pos('/REMOVEWINRUST', Uppercase(GetCmdTail)) > 0;
     if not Also and not UninstallSilent and RegQueryStringValue(HKCU, '{#Kept}', 'WinRust', S) then
-      Also := MsgBox('WinRust was installed together with Gaming Desktop. Remove it too, for everybody on this PC?' + #13#10#13#10 + 'The normal Windows taskbar, search and Task Manager come back. Restart afterwards.', mbConfirmation, MB_YESNO or MB_DEFBUTTON2) = IDYES;
-    if Also and (not ShellExec('runas', ExpandConstant('{commonpf64}\WinRust\WinRust.exe'), 'rollback --yes', '', SW_HIDE, ewWaitUntilTerminated, Code) or (Code <> 0)) then
+      Also := not HasRust or (MsgBox('WinRust was installed together with Gaming Desktop. Remove it too, for everybody on this PC?' + #13#10#13#10 + 'The normal Windows taskbar, search and Task Manager come back. Restart afterwards.', mbConfirmation, MB_YESNO or MB_DEFBUTTON2) = IDYES);
+    if Also then RemoveRust;
+    if Also and HasRust then
       SuppressibleMsgBox('WinRust could not be removed completely. Use Settings, Apps, Installed apps, WinRust, Uninstall.', mbError, MB_OK, IDOK);
   end;
   if Step = usUninstall then begin

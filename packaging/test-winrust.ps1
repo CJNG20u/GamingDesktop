@@ -113,7 +113,7 @@ try {
             Test 'a second install leaves WinRust alone' { $a = (Get-Item "$env:ProgramFiles\WinRust\WinRust.exe").LastWriteTime; (Run $setup "$quiet /WINRUST=yes") -eq 0 -and (Get-Item "$env:ProgramFiles\WinRust\WinRust.exe").LastWriteTime -eq $a -and (& $shell) -like '*--shell' }
             Test 'restore-explorer brings a desktop with WinRust too' { (Run "$env:SystemRoot\System32\WindowsPowerShell\v1.0\powershell.exe" "-NoProfile -ExecutionPolicy Bypass -File `"$app\restore-explorer.ps1`"") -eq 0 -and $null -eq (& $shell) }
             Start-Sleep 3; Picture 'restored'
-            Test 'the uninstaller removes both' { (Run "$app\unins000.exe" "$quiet /REMOVEWINRUST /DELETESETTINGS") -eq 0 -and (Wait-For 120 { -not (Test-Path $app) -and -not (Test-Path $uninstall) }) }
+            Test 'the uninstaller removes both' { (Run "$app\unins000.exe" "$quiet /REMOVEWINRUST /DELETESETTINGS") -eq 0 -and (Wait-For 120 { -not (Test-Path $app) -and -not (Test-Path $uninstall) -and -not (Test-Path "$env:ProgramFiles\WinRust") }) }
             Copy-Item "$env:ProgramData\plugin-launcher\install.log" "$back\winrust-remove.log" -ErrorAction SilentlyContinue
             Next-Step 3
         }
@@ -123,8 +123,11 @@ try {
             Test 'Windows Search starts as before' { "$((Get-CimInstance Win32_Service -Filter "Name='WSearch'").StartMode)" -eq (Get-Content "$here\search.txt") }
             Test 'Task Manager is Windows'' own' { $null -eq (Get-ItemProperty 'HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Image File Execution Options\taskmgr.exe' -ErrorAction SilentlyContinue).Debugger }
             Start-Sleep 8; Picture 'removed'
-            Say "      WinRust.exe left behind by its removal: $(Test-Path "$env:ProgramFiles\WinRust\WinRust.exe")"
-            Test 'both can be installed again after removal and a restart' { (Run $setup "$quiet /MODE=launcher /WINRUST=yes /LOG=$back\setup-again.log") -eq 0 -and (Test-Path "$app\gaming-desktop.exe") -and (Test-Path $uninstall) -and (Wait-For 60 { & $up topbar }) }
+            $rust = "$env:ProgramFiles\WinRust\WinRust.exe"
+            $null = New-Item -ItemType Directory -Force (Split-Path $rust); Set-Content $rust leftover
+            Test 'both can be installed again, with a leftover WinRust.exe too' { (Run $setup "$quiet /MODE=launcher /WINRUST=yes /LOG=$back\setup-again.log") -eq 0 -and (Test-Path "$app\gaming-desktop.exe") -and (Test-Path $uninstall) -and (Wait-For 60 { & $up topbar }) }
+            Test 'WinRust removed on its own leaves its file' { (Run $rust 'rollback --yes') -eq 0 -and (Wait-For 60 { -not (Test-Path $uninstall) }) -and (Test-Path $rust) }
+            Test 'the uninstaller deletes that file as well' { (Run "$app\unins000.exe" "$quiet /REMOVEWINRUST /DELETESETTINGS") -eq 0 -and (Wait-For 60 { -not (Test-Path $app) -and -not (Test-Path (Split-Path $rust)) }) }
             Set-Content "$back\done.txt" done; Stop-Computer -Force
         }
     }
