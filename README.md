@@ -151,7 +151,7 @@ Gaming Desktop runs on top of the normal desktop. Only **Settings > Replace the 
 sign-in, and only for your user. If it crashes three times within a minute, it turns that off and gives you the desktop back.
 
 If you are ever left with an empty screen and used the setup: **Ctrl + Alt + Del**, **Task Manager**, **Run new task**, type
-`restore-explorer`. Otherwise:
+`restore-explorer`, or `"%LOCALAPPDATA%\Programs\Gaming Desktop\restore-explorer.cmd"`. Otherwise:
 
 1. Press **Ctrl + Alt + Del** and open **Task Manager**.
 2. Choose **Run new task** and run this with your own path. It stops Gaming Desktop from replacing the desktop:

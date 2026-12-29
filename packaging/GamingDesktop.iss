@@ -80,7 +80,8 @@ Name: "{group}\Restore the Windows desktop"; Filename: "{app}\restore-explorer.c
 Name: "{autodesktop}\{#Name}"; Filename: "{app}\{#Exe}"; Tasks: desktopicon
 
 [Registry]
-; "restore-explorer" is all that has to be typed into Task Manager's "Run new task"
+; "restore-explorer" is all that has to be typed into Task Manager's "Run new task". Programs with administrator rights do not
+; look here, only in PATH: WriteShortCommand
 Root: HKCU; Subkey: "Software\Microsoft\Windows\CurrentVersion\App Paths\{#Prefix}restore-explorer.exe"; ValueType: string; ValueData: "{app}\restore-explorer.cmd"; Flags: uninsdeletekey
 Root: HKCU; Subkey: "Software\Microsoft\Windows\CurrentVersion\App Paths\{#Prefix}{#Exe}"; ValueType: string; ValueData: "{app}\{#Exe}"; Flags: uninsdeletekey
 
@@ -89,6 +90,7 @@ Filename: "{app}\{#Exe}"; Description: "Start {#Name} now"; Flags: nowait postin
 Filename: "{app}\{#Exe}"; Flags: nowait; Check: StartAgain
 
 [UninstallDelete]
+Type: files; Name: "{localappdata}\Microsoft\WindowsApps\{#Prefix}restore-explorer.cmd"
 Type: files; Name: "{app}\shell-backup.txt"
 Type: filesandordirs; Name: "{app}\previous"
 
@@ -161,6 +163,19 @@ begin
   if not RegQueryStringValue(HKCU, '{#Kept}', 'Shell', S) then S := '(no value: Windows starts Explorer)';
   SaveStringToFile(ExpandConstant('{app}\shell-backup.txt'),
     'The desktop that was set for this user before Gaming Desktop (HKCU\{#Winlogon}, Shell):' + #13#10 + S + #13#10, False);
+end;
+
+{ This folder of the user is in PATH on every Windows 11. The path is written with a variable: cmd.exe reads letters beyond ASCII,
+  as in many user names, in another code page. }
+procedure WriteShortCommand;
+var Folder, Local, Target: String;
+begin
+  Local := ExpandConstant('{localappdata}');
+  Folder := Local + '\Microsoft\WindowsApps';
+  if not DirExists(Folder) then exit;
+  Target := ExpandConstant('{app}\restore-explorer.cmd');
+  if Pos(Lowercase(Local + '\'), Lowercase(Target)) = 1 then Target := '%LOCALAPPDATA%' + Copy(Target, Length(Local) + 1, Length(Target));
+  SaveStringToFile(Folder + '\{#Prefix}restore-explorer.cmd', '@"' + Target + '" %*' + #13#10, False);
 end;
 
 function SetMode(Mode: Integer): Boolean;
@@ -319,6 +334,7 @@ begin
   Keep('{#Winlogon}', 'Shell', 'Shell');
   Keep('{#RunKey}', 'Gaming Desktop', 'Run');
   WriteBackupNote;
+  WriteShortCommand;
   if not SetMode(Mode) then
     SuppressibleMsgBox('Windows did not accept the change of the desktop. Gaming Desktop is installed as a launcher.', mbError, MB_OK, IDOK);
   Done := True;

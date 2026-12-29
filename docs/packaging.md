@@ -21,7 +21,8 @@ Xbox button are used only where Windows has them. Nothing of WinRust's other pro
 ## What the setup changes
 
 - Files in `%LOCALAPPDATA%\Programs\Gaming Desktop`, shortcuts in the Start menu, an entry under Installed apps.
-- `App Paths`, so that `restore-explorer` can be typed into Task Manager's "Run new task".
+- `App Paths` and a small file in `%LOCALAPPDATA%\Microsoft\WindowsApps`, so that `restore-explorer` can be typed into Task Manager's
+  "Run new task".
 - *Start with Windows*: `HKCU\...\CurrentVersion\Run`, value `Gaming Desktop`.
 - *Desktop shell*: `HKCU\Software\Microsoft\Windows NT\CurrentVersion\Winlogon`, value `Shell`. What was there is kept in
   `HKCU\Software\GamingDesktop\Setup` and, readable, in `shell-backup.txt`. Uninstalling puts it back; if there was nothing, or that program

@@ -76,7 +76,7 @@ pub fn shot(args: &[String]) -> i32 {
             if ui.pictures_ready() || start.elapsed() > Duration::from_secs(25) {
                 match presses.next() { Some(p) => { press(&mut ui, p, guide); continue } None => break }
             }
-            std::thread::sleep(Duration::from_millis(8));
+            std::thread::sleep(Duration::from_millis(100)); // nothing shows these frames, so nothing holds them back: without a graphics card they would pile up
         }
         art::save_png(Path::new(file), &surface.pixels()?)
     });

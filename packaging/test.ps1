@@ -144,6 +144,7 @@ try {
             $stage.Click($main, 411, 124) # Start Gaming Mode
             Test 'live: Gaming Mode pauses services' { Wait-For 30 { (& $spooler) -eq 'Stopped' } }
             Test 'live: Gaming Mode turns transparency off' { Wait-For 5 { (& $clear) -eq 0 } }
+            Start-Sleep 12 # while it says "Pausing services" it does not listen
             $stage.Click($main, 223, 669)
             Test 'live: services run again when it is switched off' { Wait-For 40 { (& $spooler) -eq 'Running' } }
             Test 'live: transparency is as before' { Wait-For 10 { (& $clear) -eq $before -or ($null -eq $before -and (& $clear) -eq 1) } }
@@ -169,6 +170,7 @@ function Test-Setup($setup, $root, $kept, $id, $name, $prefix) {
     $entry = "HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\${id}_is1"
     $group = "$env:APPDATA\Microsoft\Windows\Start Menu\Programs\$name"
     $paths = "HKCU:\Software\Microsoft\Windows\CurrentVersion\App Paths\${prefix}restore-explorer.exe"
+    $short = "$realLocal\Microsoft\WindowsApps\${prefix}restore-explorer.cmd"
     $shell = { (Get-ItemProperty $winlogon -Name Shell -ErrorAction SilentlyContinue).Shell }
     $start = { (Get-ItemProperty $run -Name 'Gaming Desktop' -ErrorAction SilentlyContinue).'Gaming Desktop' }
     $quiet = '/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORESTART'
@@ -181,7 +183,7 @@ function Test-Setup($setup, $root, $kept, $id, $name, $prefix) {
         Test 'setup: a failing first install leaves nothing' { ((Run $setup ($quiet + '/FAIL=1' + '/MODE=shell')) -ne 0) -and -not (Test-Path $exe) -and -not (Test-Path $entry) -and $null -eq (& $shell) }
     }
     Test 'setup: installs as launcher and changes no shell or start setting' { ((Run $setup ($quiet + "/LOG=`"$work\setup.log`"")) -eq 0) -and (Get-FileHash $exe).Hash -eq $good -and $null -eq (& $shell) -and $null -eq (& $start) }
-    Test 'setup: Installed Apps, Start menu, restore-explorer' { (Get-ItemProperty $entry).DisplayName -eq $name -and (Get-ItemProperty $entry).DisplayVersion -and (Test-Path "$group\$name.lnk") -and (Test-Path "$group\Restore the Windows desktop.lnk") -and (Get-ItemProperty $paths).'(default)' -eq "$app\restore-explorer.cmd" }
+    Test 'setup: Installed Apps, Start menu, restore-explorer' { (Get-ItemProperty $entry).DisplayName -eq $name -and (Get-ItemProperty $entry).DisplayVersion -and (Test-Path "$group\$name.lnk") -and (Test-Path "$group\Restore the Windows desktop.lnk") -and (Get-ItemProperty $paths).'(default)' -eq "$app\restore-explorer.cmd" -and (Get-Content $short) -match 'Programs' }
     Test 'setup: the installed program runs' { (Run $exe '--scan') -eq 0 }
     $null = & $spoil
     Test 'setup: upgrade replaces the program, start with Windows' { ((Run $setup ($quiet + '/MODE=startup')) -eq 0) -and (Get-FileHash $exe).Hash -eq $good -and (& $start) -eq "`"$exe`"" -and $null -eq (& $shell) }
@@ -199,7 +201,7 @@ function Test-Setup($setup, $root, $kept, $id, $name, $prefix) {
         $env:LOCALAPPDATA = $old
         $null = Run $setup ($quiet + '/MODE=shell')
     }
-    Test 'uninstall: nothing is left, Windows starts Explorer' { ((& $remove) -eq 0) -and -not (Test-Path $app) -and -not (Test-Path $entry) -and -not (Test-Path $group) -and -not (Test-Path $paths) -and -not (Test-Path $kept) -and $null -eq (& $shell) -and $null -eq (& $start) }
+    Test 'uninstall: nothing is left, Windows starts Explorer' { ((& $remove) -eq 0) -and -not (Test-Path $app) -and -not (Test-Path $entry) -and -not (Test-Path $group) -and -not (Test-Path $paths) -and -not (Test-Path $short) -and -not (Test-Path $kept) -and $null -eq (& $shell) -and $null -eq (& $start) }
 
     # someone who already had another shell and another start entry
     $other = "`"$work\Stand-in game.exe`" -x"
