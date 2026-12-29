@@ -35,6 +35,7 @@ pub fn shot(args: &[String]) -> i32 {
     ui.scanned = true;
     ui.apps = apps(&ui.s);
     ui.windows = system::windows();
+    (ui.launchers, ui.user) = (library::launchers(), crate::person::person());
     (ui.sound, ui.net, ui.pins) = ([system::sound(false), system::sound(true)], system::network(), system::pins());
     let (name, value) = page.split_once('=').unwrap_or((page, ""));
     let guide = name == "guide";
@@ -43,6 +44,9 @@ pub fn shot(args: &[String]) -> i32 {
         "library" => Page::Library,
         "apps" => Page::Apps,
         "settings" => Page::Settings,
+        "perf" => Page::Perf,
+        "customize" => Page::Look,
+        "platforms" => Page::Platforms,
         "audio" => Page::Audio,
         "weather" => { ui.weather.typed = value.into(); Page::Weather }
         "boost" => { ui.found_choices(Choices { apps: crate::closer::running(), services: crate::boost::running() }); Page::Boost }
@@ -104,7 +108,7 @@ fn test_speed(ui: &mut Ui) {
 fn press(ui: &mut Ui, what: &str, guide: bool) {
     use crate::{pad::Button, ui::nav::Dir};
     ui.controller = true;
-    let b = match what { "up" => Button::Go(Dir::Up), "down" => Button::Go(Dir::Down), "left" => Button::Go(Dir::Left), "right" => Button::Go(Dir::Right), "a" => Button::A, "b" => Button::B, "y" => Button::Y, "view" => Button::View, "next" => Button::Next, _ => return };
+    let b = match what { "up" => Button::Go(Dir::Up), "down" => Button::Go(Dir::Down), "left" => Button::Go(Dir::Left), "right" => Button::Go(Dir::Right), "a" => Button::A, "b" => Button::B, "x" => Button::X, "y" => Button::Y, "menu" => Button::Menu, "prev" => Button::Prev, "view" => Button::View, "next" => Button::Next, _ => return };
     ui.button_pressed(b, guide); // effects are not carried out: a picture must not start a game
 }
 

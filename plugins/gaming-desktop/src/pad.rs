@@ -19,12 +19,26 @@ const REPEAT: u64 = 95;
 const DEAD: i16 = 16_000;
 const BUTTONS: [(u16, Button); 9] = [(0x1000, Button::A), (0x2000, Button::B), (0x4000, Button::X), (0x8000, Button::Y), (0x0100, Button::Prev), (0x0200, Button::Next), (0x0010, Button::Menu), (0x0020, Button::View), (0, Button::A)];
 
+/// Three bars at most: XInput tells no percent.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Battery { Wired, Level(u8) }
+
+fn battery_of(kind: BATTERY_TYPE, level: BATTERY_LEVEL) -> Option<Battery> {
+    match kind { BATTERY_TYPE_WIRED => Some(Battery::Wired), BATTERY_TYPE_ALKALINE | BATTERY_TYPE_NIMH => Some(Battery::Level(level.0.min(3))), _ => None }
+}
+
 /// Turns what the controller says into presses: a button once, a direction again while it is held.
 #[derive(Default)]
 pub struct Pad { slot: Option<u32>, looked: u64, held: u16, dir: Option<Dir>, again: u64, armed: bool }
 
 impl Pad {
     pub fn connected(&self) -> bool { self.slot.is_some() }
+
+    /// None: no controller, or one that does not tell.
+    pub fn battery(&self) -> Option<Battery> {
+        let mut b = XINPUT_BATTERY_INFORMATION::default();
+        (unsafe { XInputGetBatteryInformation(self.slot?, BATTERY_DEVTYPE_GAMEPAD, &mut b) } == 0).then(|| battery_of(b.BatteryType, b.BatteryLevel)).flatten()
+    }
 
     /// Forgets what is held: a button still down when the window comes back (the A that closed a game) is no press.
     pub fn reset(&mut self) { self.armed = false; self.dir = None }
@@ -133,6 +147,14 @@ mod tests {
         assert_eq!(p.step(2, 0, 0, 601), [Button::Go(Dir::Down)], "a new direction does not wait");
         p.reset();
         assert!(p.step(2, 0, 0, 602).is_empty());
+    }
+
+    #[test]
+    fn an_unknown_battery_is_not_guessed() {
+        assert_eq!(battery_of(BATTERY_TYPE_UNKNOWN, BATTERY_LEVEL_FULL), None);
+        assert_eq!(battery_of(BATTERY_TYPE_DISCONNECTED, BATTERY_LEVEL_EMPTY), None);
+        assert_eq!(battery_of(BATTERY_TYPE_WIRED, BATTERY_LEVEL_EMPTY), Some(Battery::Wired));
+        assert_eq!(battery_of(BATTERY_TYPE_NIMH, BATTERY_LEVEL_LOW), Some(Battery::Level(1)));
     }
 
     #[test]

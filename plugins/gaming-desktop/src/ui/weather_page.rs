@@ -66,32 +66,33 @@ impl Ui {
 
     pub(super) fn forget_place(&mut self) -> Vec<Effect> { self.s.place = None; self.weather = Weather::default(); vec![Effect::Save] }
 
-    /// `left`: where the search box ends. What has no room there is left out.
-    pub(super) fn corner(&mut self, c: &Canvas, r: R, y: f32, left: f32) {
-        let right = r.right() - PAD;
-        let clock = c.g.text_width(&self.clock.0, semibold(20)).max(c.g.text_width(&self.clock.1, regular(13))).ceil() + 2.0;
-        if right - clock < left + 8.0 { return }
-        c.text(&self.clock.0, R::new(right - clock, y + 2.0, clock, 24.0), semibold(20), TEXT, Align::Right);
-        c.text(&self.clock.1, R::new(right - clock, y + 27.0, clock, 18.0), regular(13), DIM, Align::Right);
-
+    /// In the top bar between the tabs and the bell: whole where there is room, else sign and degrees; nothing without a city.
+    pub(super) fn weather_sign(&mut self, c: &Canvas, left: f32, right: f32) {
+        let Some(p) = self.s.place.clone() else { return };
+        let room = right - left - 14.0;
+        if room < 58.0 { return }
         let now = self.weather.now.filter(|n| n.1.elapsed() < OLD).map(|n| n.0);
-        let (icon, main, city) = match (&self.s.place, now) {
-            (None, _) => ('\u{e753}', "Weather".into(), "Set your city".to_string()),
-            (Some(p), Some(n)) => (n.look().0, format!("{} {}", n.degrees(self.s.fahrenheit), n.look().1), format!("{} · Open-Meteo", p.city)),
-            (Some(p), None) => ('\u{e753}', if self.weather.failed { "No weather" } else { "…" }.into(), p.city.clone()),
+        let (icon, degrees, look) = match now {
+            Some(n) => (n.look().0, n.degrees(self.s.fahrenheit), n.look().1),
+            None => ('\u{e753}', if self.weather.failed { "—" } else { "…" }.into(), if self.weather.failed { "No weather" } else { "" }),
         };
-        let room = right - clock - 14.0 - left - 12.0;
-        if room < 120.0 { return }
-        let w = (c.g.text_width(&main, semibold(16)).max(c.g.text_width(&city, regular(13))).ceil() + 60.0).min(room);
-        let b = R::new(right - clock - 14.0 - w, y, w, 46.0);
-        let l = self.hit(b, 10, Act::Go(Page::Weather));
-        c.fill(b, 12.0, WHITE.a(0.09 * l.hot));
-        let sign = R::new(b.x + 8.0, b.y, 30.0, b.h);
+        let main = format!("{degrees} {look}");
+        // the service wants to be named beside its data
+        let city = format!("{} · Open-Meteo", p.city);
+        let full = c.g.text_width(&main, semibold(17)).max(c.g.text_width(&city, regular(14))).ceil() + 62.0;
+        let whole = full <= room;
+        let w = if whole { full } else { 58.0 };
+        let b = R::new(right - 8.0 - w, 26.0, w, 58.0);
+        let l = self.hit(b, top::SEC, Act::Go(Page::Weather));
+        c.fill(b, 14.0, WHITE.a(0.10 * l.hot));
+        let sign = if whole { R::new(b.x + 8.0, b.y, 32.0, b.h) } else { R::new(b.x, b.y + 4.0, b.w, 28.0) };
         // the icon font has no snowflake
         if icon == '\u{2744}' { c.text("\u{2744}\u{fe0e}", sign, regular(22), TEXT, Align::Center) } else { c.icon(icon, sign, 22, TEXT) }
-        c.text(&main, R::new(b.x + 46.0, b.y + 3.0, w - 54.0, 22.0), semibold(16), TEXT, Align::Left);
-        c.text(&city, R::new(b.x + 46.0, b.y + 25.0, w - 54.0, 18.0), regular(13), DIM, Align::Left);
-        self.ring(c, b, 12.0, &l);
+        if whole {
+            c.text(&main, R::new(b.x + 48.0, b.y + 6.0, w - 54.0, 24.0), semibold(17), TEXT, Align::Left);
+            c.text(&city, R::new(b.x + 48.0, b.y + 31.0, w - 54.0, 20.0), regular(14), TEXT.a(0.8), Align::Left);
+        } else { c.text(&degrees, R::new(b.x, b.y + 31.0, b.w, 22.0), semibold(15), TEXT, Align::Center) }
+        self.ring(c, b, 14.0, &l);
     }
 
     pub(super) fn weather_page(&mut self, c: &Canvas, r: R, y: f32) -> f32 {
@@ -107,13 +108,13 @@ impl Ui {
         c.text(if self.s.place.is_some() { "Change the city" } else { "Set your city" }, R::new(x + 4.0, y, w, 28.0), semibold(20), TEXT, Align::Left);
         y += 40.0;
         let b = R::new(x, y, w, 58.0);
-        c.fill(b, 14.0, PANEL);
+        c.fill(b, 14.0, panel());
         c.line(b, 14.0, WHITE.a(0.3), 1.5);
         c.icon('\u{e707}', R::new(b.x + 20.0, b.y, 22.0, b.h), 19, TEXT);
         let q = self.weather.typed.clone();
         let text = R::new(b.x + 58.0, b.y, b.w - 80.0, b.h);
         if q.is_empty() { c.text("Type a city and state, such as Miami, FL", text, regular(19), DIM, Align::Left) } else { c.text(&q, text, regular(19), TEXT, Align::Left) }
-        c.fill(R::new(text.x + c.g.text_width(&q, regular(19)).min(text.w) + 1.0, b.y + 16.0, 2.0, b.h - 32.0), 0.0, ACCENT);
+        c.fill(R::new(text.x + c.g.text_width(&q, regular(19)).min(text.w) + 1.0, b.y + 16.0, 2.0, b.h - 32.0), 0.0, accent());
         y = b.bottom() + 16.0;
         if self.pad && self.controller { y = self.keyboard(c, x, y) + 16.0 }
         let found = self.weather.found.clone();
@@ -135,7 +136,7 @@ impl Ui {
 
     fn weather_row(&mut self, c: &Canvas, b: R, act: Act, name: &str, about: &str, value: &str) {
         let l = self.hit(b, SEC, act);
-        c.fill(b, 12.0, PANEL.to(RAISED, l.hot));
+        c.fill(b, 12.0, panel().to(raised(), l.hot));
         c.line(b, 12.0, EDGE, 1.0);
         c.text(name, R::new(b.x + 20.0, b.y + 9.0, b.w - 200.0, 22.0), semibold(16), TEXT, Align::Left);
         c.text(about, R::new(b.x + 20.0, b.y + 32.0, b.w - 200.0, 20.0), regular(13), DIM, Align::Left);

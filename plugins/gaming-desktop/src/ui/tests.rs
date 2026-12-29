@@ -3,16 +3,16 @@ use super::*;
 use crate::pad::Button;
 use nav::Dir;
 
-fn game(i: usize, installed: bool) -> Game {
-    Game { id: format!("t:{i}"), name: format!("Test {i}"), platform: if i.is_multiple_of(2) { Platform::Steam } else { Platform::Epic }, installed, dir: None, size: 1 << (30 + i % 4), last_played: (100 - i) as u64, minutes: 90, cover: Art::default(), hero: Art::default(), launch: Launch::Open(format!("test://{i}")), manage: None }
+pub(super) fn game(i: usize, installed: bool) -> Game {
+    Game { id: format!("t:{i}"), name: format!("Test {i}"), platform: if i.is_multiple_of(2) { Platform::Steam } else { Platform::Epic }, installed, dir: None, size: 1 << (30 + i % 4), last_played: (100 - i) as u64, minutes: 90, cover: Art::default(), hero: Art::default(), wide: Art::default(), launch: Launch::Open(format!("test://{i}")), manage: None }
 }
 
-struct Bench { g: Gfx, s: Surface, ui: Ui, size: (u32, u32) }
+pub(super) struct Bench { pub g: Gfx, pub s: Surface, pub ui: Ui, pub size: (u32, u32) }
 impl Bench {
-    fn new(w: u32, h: u32, n: usize) -> Bench {
+    pub fn new(w: u32, h: u32, n: usize) -> Bench {
         let g = Gfx::new().unwrap();
         let s = Surface::picture(&g, w, h).unwrap();
-        let mut ui = Ui::new(Settings { hide_bar: false, animations: false, download_art: false, ..Settings::default() }, Loader::new(false, || {}));
+        let mut ui = Ui::new(Settings { bar: 1, animations: false, download_art: false, ..Settings::default() }, Loader::new(false, || {}));
         ui.games = (0..n).map(|i| game(i, i % 5 != 4)).collect();
         ui.apps = (0..30).map(|i| AppRow { name: format!("App {i}"), row: format!("C:\\none\\{i}.exe"), manual: false }).collect();
         ui.scanned = true;
@@ -21,18 +21,19 @@ impl Bench {
         b.draw();
         b
     }
-    fn draw(&mut self) {
-        let k = crate::shot::scale(self.size.0, self.size.1, 1.0);
+    pub fn draw(&mut self) {
+        let k = crate::shot::scale(self.size.0, self.size.1, self.ui.s.scale);
         for _ in 0..3 { self.s.frame(&self.g, k, |c| self.ui.draw(c, self.size.0 as f32 / k, self.size.1 as f32 / k)).unwrap() }
     }
-    fn press(&mut self, b: Button) -> Vec<Effect> { let e = self.ui.button_pressed(b, false); self.draw(); e }
-    fn focused(&self) -> Hit { let f = self.ui.view.focus.clone().unwrap(); self.ui.view.hits.iter().find(|h| (h.sec, &h.act) == (f.0, &f.1)).cloned().unwrap() }
+    pub fn press(&mut self, b: Button) -> Vec<Effect> { let e = self.ui.button_pressed(b, false); self.draw(); e }
+    pub fn focused(&self) -> Hit { let f = self.ui.view.focus.clone().unwrap(); self.ui.view.hits.iter().find(|h| (h.sec, &h.act) == (f.0, &f.1)).cloned().unwrap() }
 }
 
 #[test]
 fn the_controller_reaches_every_item_of_every_page() {
-    for page in [Page::Discover, Page::Library, Page::Apps, Page::Settings, Page::Audio, Page::Boost, Page::Weather, Page::Updates, Page::Search, Page::Game("t:0".into())] {
+    for page in [Page::Discover, Page::Library, Page::Apps, Page::Settings, Page::Audio, Page::Boost, Page::Weather, Page::Updates, Page::Perf, Page::Look, Page::Platforms, Page::Search, Page::Game("t:0".into())] {
         let mut b = Bench::new(1920, 1080, 14);
+        b.ui.launchers = launchers();
         b.ui.controller = true;
         b.ui.page = page.clone();
         b.ui.found_choices(some_choices());
@@ -49,7 +50,7 @@ fn the_controller_reaches_every_item_of_every_page() {
                 open.push(b.ui.view.focus.clone().unwrap());
             }
         }
-        let missed: Vec<_> = b.ui.view.hits.iter().filter(|h| !seen.contains(&(h.sec, h.act.clone()))).map(|h| (h.sec, h.act.clone())).collect();
+        let missed: Vec<_> = b.ui.view.hits.iter().filter(|h| h.sec != STAR && !seen.contains(&(h.sec, h.act.clone()))).map(|h| (h.sec, h.act.clone())).collect();
         assert!(missed.is_empty(), "{page:?}: {missed:?}");
     }
 }
@@ -177,8 +178,9 @@ fn a_click_hits_what_is_seen_and_nothing_scrolled_away() {
 #[test]
 fn the_layout_holds_at_every_size() {
     for (w, h) in [(1280, 720), (1366, 768), (1920, 1080), (2560, 1440), (3440, 1440), (3840, 2160), (1280, 1024)] {
-        for page in [Page::Discover, Page::Library, Page::Apps, Page::Settings, Page::Audio, Page::Boost, Page::Weather, Page::Updates, Page::Game("t:0".into())] {
+        for page in [Page::Discover, Page::Library, Page::Apps, Page::Settings, Page::Audio, Page::Boost, Page::Weather, Page::Updates, Page::Perf, Page::Look, Page::Platforms, Page::Game("t:0".into())] {
             let mut b = Bench::new(w, h, 14);
+            b.ui.launchers = launchers();
             b.ui.page = page.clone();
             b.ui.found_choices(some_choices());
             b.draw();
@@ -202,27 +204,38 @@ fn nothing_moves_when_nothing_happens() {
 }
 
 #[test]
-fn the_tiles_fit_between_the_menu_and_the_storage_at_every_size() {
+fn the_performance_page_shows_what_is_measured_and_every_drive() {
     use crate::perf::*;
     let start = Instant::now();
     for scale in SCALES { for drives in [1, 2, 3] {
         let mut b = Bench::new(1920, 1080, 6);
+        b.ui.page = Page::Perf;
+        b.ui.s.scale = scale;
         b.ui.drives = (0..drives).map(|i| system::Drive { name: format!("{i}:"), free: 200 << 30, total: 900 << 30 }).collect();
+        assert_eq!(b.ui.perf.now(), Default::default(), "nothing measured, nothing claimed");
         for i in 0..200 {
             let wave = |a: f32, b: f32| a + b * (i as f32 / 7.0).sin();
-            let gpu = Gpu { name: "Test card".into(), load: Some(wave(90.0, 8.0)), temp: Some(wave(66.0, 3.0)), used: 9 << 30, total: 16 << 30 };
-            b.ui.heard(Sample { at: start + std::time::Duration::from_secs(i), cpu: wave(48.0, 14.0), used: 18 << 30, total: 32 << 30, gpu: Some(gpu) });
+            let gpu = Gpu { name: "Test card".into(), load: Some(wave(90.0, 8.0)), temp: Some(wave(66.0, 3.0)), used: 8 << 30, total: 16 << 30 };
+            b.ui.heard(Sample { at: start + std::time::Duration::from_secs(i), cpu: wave(48.0, 14.0), used: 8 << 30, total: 32 << 30, gpu: Some(gpu) });
         }
-        for _ in 0..2 { b.s.frame(&b.g, scale, |c| b.ui.draw(c, 1920.0 / scale, 1080.0 / scale)).unwrap() }
-        let at = |a: Act| b.ui.view.hits.iter().find(|h| h.sec == 1 && h.act == a).unwrap().r;
-        let (apps, speed, boost, update) = (at(Act::Go(Page::Apps)), at(Act::Speed), at(Act::Boost), at(Act::Update(UpdateAct::Start)));
-        assert!(speed.y > apps.bottom() + 60.0 && speed.bottom() < boost.y && boost.bottom() < update.y - 14.0 - 52.0 * drives as f32 - 14.0, "{scale} {drives}: {speed:?} {boost:?}");
+        b.draw();
+        let now = b.ui.perf.now();
+        assert_eq!((now.ram, now.vram, b.ui.perf.card()), (Some(25.0), Some(50.0), Some("Test card")));
+        let at = |a: Act| b.ui.view.hits.iter().find(|h| h.sec == 27 && h.act == a).unwrap().r;
+        let (speed, boost) = (at(Act::Speed), at(Act::Boost));
+        assert!(boost.y > speed.bottom() + 62.0 + 60.0 * drives as f32, "{scale} {drives}: {speed:?} {boost:?}");
         assert!(!b.ui.moving());
         if let Some(f) = std::env::var_os("GD_TILES") { crate::art::save_png(&std::path::Path::new(&f).join(format!("tiles-{scale}-{drives}.png")), &b.s.pixels().unwrap()).unwrap() }
+        // a card that tells nothing: said so, not shown as zero
+        b.ui.heard(Sample { at: start + std::time::Duration::from_secs(201), cpu: 5.0, used: 1, total: 2, gpu: None });
+        assert_eq!((b.ui.perf.now().gpu, b.ui.perf.now().vram, stats::percent(None)), (None, None, "—".to_string()));
+        b.draw();
     } }
 }
 
-fn pin(name: &str, exe: &str) -> system::Pin { system::Pin { name: name.into(), row: format!("{name}.lnk"), icon: exe.into(), exe: exe.into(), what: Launch::Open(format!("{name}.lnk")) } }
+pub(super) fn launchers() -> Vec<Launcher> { ["Steam", "Xbox", "Epic Games", "Battle.net", "GOG Galaxy"].map(|name| Launcher { name, platform: None, icon: None, open: Launch::Open(name.into()) }).into() }
+
+pub(super) fn pin(name: &str, exe: &str) -> system::Pin { system::Pin { name: name.into(), row: format!("{name}.lnk"), icon: exe.into(), exe: exe.into(), what: Launch::Open(format!("{name}.lnk")) } }
 
 #[test]
 fn a_pin_starts_its_app_and_an_open_window_takes_its_place() {
@@ -251,7 +264,7 @@ fn a_full_taskbar_keeps_its_buttons_apart_and_covers_the_page() {
             for o in &hits[i + 1..] { assert!(a.r.cut(o.r).w < 1.0 || a.r.cut(o.r).h < 1.0, "{w}x{h} {:?} over {:?}", a.act, o.act) }
         }
         let dock = b.ui.dock;
-        assert!(dock.x >= SIDEBAR && dock.right() <= b.ui.width);
+        assert!(dock.x >= 0.0 && dock.right() <= b.ui.width);
         for x in (0..dock.w as i32).step_by(7) {
             b.ui.point(dock.x + x as f32, dock.y + 28.0, false);
             assert!(b.ui.view.hover.as_ref().is_none_or(|h| h.0 == taskbar::SEC_BAR), "the page is reached through the bar at {x}");
@@ -312,28 +325,28 @@ fn the_search_offers_what_is_not_installed() {
 }
 
 #[test]
-fn up_and_down_stay_in_the_sidebar() {
-    for page in [Page::Discover, Page::Audio, Page::Settings, Page::Apps] {
+fn up_and_down_go_through_the_page_before_they_leave_it() {
+    for page in [Page::Audio, Page::Settings, Page::Apps, Page::Look] {
         let mut b = Bench::new(1920, 1080, 14);
-        b.ui.page = page;
+        b.ui.page = page.clone();
         b.ui.pad = true;
         b.draw();
-        b.ui.view.focus = Some((1, Act::Speed));
-        b.press(Button::Go(Dir::Up));
-        assert_eq!(b.focused().act, Act::Go(Page::Apps));
-        for _ in 0..3 { b.press(Button::Go(Dir::Down)); }
-        assert_eq!(b.focused().act, Act::Update(UpdateAct::Start));
+        b.press(Button::Go(Dir::Down));
+        for _ in 0..3 { b.press(Button::Go(Dir::Down)); assert!(b.focused().page, "{page:?}") }
+        for _ in 0..3 { b.press(Button::Go(Dir::Up)); assert!(b.focused().page, "{page:?}") }
+        for _ in 0..3 { b.press(Button::Go(Dir::Up)); }
+        assert_eq!(b.focused().sec, top::SEC, "{page:?}: then the tabs");
     }
 }
 
 #[test]
 fn the_taskbar_hides_until_it_is_wanted() {
-    assert!(Settings::default().hide_bar);
+    assert_eq!(BARS[Settings::default().bar], "Auto-hide");
     let mut b = Bench::new(1920, 1080, 14);
-    b.ui.s.hide_bar = true;
+    b.ui.s.bar = 0;
     b.ui.controller = true;
     b.ui.pins = vec![pin("Files", r"C:\w\files.exe")];
-    let up = |b: &mut Bench| { b.draw(); b.ui.dock.bottom() <= 1080.0 };
+    let up = |b: &mut Bench| { b.draw(); b.ui.dock.h > 0.0 && b.ui.dock.bottom() <= 1080.0 };
     let at = |b: &mut Bench, x: f32, y: f32| { b.ui.point(x, y, false); up(b) };
     assert!(!at(&mut b, 900.0, 500.0));
     if let Some(f) = std::env::var_os("GD_HIDDEN") { crate::art::save_png(std::path::Path::new(&f), &b.s.pixels().unwrap()).unwrap() }
@@ -341,7 +354,8 @@ fn the_taskbar_hides_until_it_is_wanted() {
     assert!(at(&mut b, 900.0, 1078.0));
     assert!(at(&mut b, 900.0, 1030.0), "it stays while the pointer is on it");
     assert!(!at(&mut b, 900.0, 900.0));
-    assert!(!at(&mut b, 100.0, 1078.0), "the sidebar's own bottom edge is not the taskbar's");
+    assert!(at(&mut b, 100.0, 1078.0), "the whole bottom edge brings it");
+    assert!(!b.ui.view.hits.is_empty() && !at(&mut b, 100.0, 700.0));
     // the controller: down through the page, up again
     b.press(Button::Go(Dir::Right));
     for _ in 0..12 { if !b.ui.in_bar() { b.press(Button::Go(Dir::Down)); } }
@@ -356,7 +370,7 @@ fn the_taskbar_hides_until_it_is_wanted() {
     assert!(!b.ui.in_bar() && !up(&mut b));
 }
 
-fn some_choices() -> boost_page::Choices {
+pub(super) fn some_choices() -> boost_page::Choices {
     let apps = crate::closer::APPS.iter().take(9).enumerate().map(|(i, a)| crate::closer::Running { name: a.0, memory: (i as u64) << 27 }).collect();
     boost_page::Choices { apps, services: (0..crate::boost::GROUPS.len()).step_by(2).collect() }
 }
@@ -368,7 +382,7 @@ fn gaming_mode_asks_what_to_stop_before_it_starts() {
     b.ui.controller = true;
     b.ui.pad = true;
     b.draw();
-    b.ui.view.focus = Some((1, Act::Boost));
+    b.ui.view.focus = Some((25, Act::Boost));
     assert_eq!(b.press(Button::A), [Effect::LookForChoices], "the switch only opens the page");
     b.ui.found_choices(some_choices());
     b.draw();
@@ -382,7 +396,9 @@ fn gaming_mode_asks_what_to_stop_before_it_starts() {
     b.draw();
     assert!(b.ui.view.hits.iter().any(|h| h.act == Act::PickService(0)), "a paused service stays on the page");
     if let Some(f) = std::env::var_os("GD_BOOST") { crate::art::save_png(std::path::Path::new(&f), &b.s.pixels().unwrap()).unwrap() }
-    b.ui.view.focus = Some((1, Act::Boost));
+    b.ui.act(Act::Go(Page::Discover));
+    b.draw();
+    b.ui.view.focus = Some((25, Act::Boost));
     assert_eq!(b.press(Button::A), [Effect::Boost(false)], "off at once");
     assert!(b.press(Button::A).is_empty(), "they are still starting");
     b.ui.boost.heard(Msg::Off(Some("Permission was not given".into())));
@@ -419,8 +435,8 @@ fn a_city_is_typed_found_and_shown_at_the_top_right() {
     let mut b = Bench::new(1920, 1080, 6);
     b.ui.s.fahrenheit = true;
     b.draw();
-    let at = |b: &Bench| b.ui.view.hits.iter().find(|h| h.act == Act::Go(Page::Weather)).unwrap().r;
-    assert!(at(&b).x > 1400.0 && at(&b).bottom() < 90.0, "{:?}", at(&b));
+    let at = |b: &Bench| b.ui.view.hits.iter().find(|h| h.sec == top::SEC && h.act == Act::Go(Page::Weather)).map(|h| h.r);
+    assert!(at(&b).is_none(), "without a city there is nothing to show");
     assert!(b.ui.weather_due().is_none(), "nothing is asked without a city");
     b.ui.act(Act::Go(Page::Weather));
     for ch in "Miami, FL".chars() { b.ui.typed(ch) }
@@ -437,6 +453,7 @@ fn a_city_is_typed_found_and_shown_at_the_top_right() {
     for (i, code) in [0u8, 2, 61, 73, 95, 0].into_iter().enumerate() {
         b.ui.weather_came(&chosen, Some(Now { celsius: 25.0, code, day: i < 5 }));
         b.draw();
+        assert!(at(&b).is_some_and(|r| r.x > 1400.0 && r.bottom() < 90.0), "{:?}", at(&b));
         if let Some(d) = std::env::var_os("GD_WEATHER") { crate::art::save_png(&std::path::Path::new(&d).join(format!("weather-{i}.png")), &b.s.pixels().unwrap()).unwrap() }
     }
     assert_eq!(b.ui.act(Act::ForgetPlace), [Effect::Save]);
@@ -504,7 +521,9 @@ fn the_speed_tile_starts_stops_and_forgets_half_results() {
     let mut b = Bench::new(1920, 1080, 2);
     b.ui.controller = true;
     b.ui.pad = true;
-    b.ui.view.focus = Some((1, Act::Speed));
+    b.ui.page = Page::Perf;
+    b.ui.view.focus = Some((27, Act::Speed));
+    b.draw();
     assert_eq!(b.press(Button::A), [Effect::Speed(true)]);
     let r = Reading { stage: Stage::Up, ping: Some(14.0), down: Some(2345.6), up: Some(1234.5), part: 0.7, used: 1_400_000_000 };
     b.ui.speed.heard(Msg::Now(r));
@@ -547,14 +566,24 @@ fn the_power_menu_is_reached_by_controller_and_holds_the_focus() {
     assert_eq!(b.focused().act, Act::Power(PowerAct::Lock));
     if let Some(f) = std::env::var_os("GD_POWER") { crate::art::save_png(std::path::Path::new(&f), &b.s.pixels().unwrap()).unwrap() }
     for d in [Dir::Left, Dir::Up, Dir::Down] { b.press(Button::Go(d)); assert_eq!(b.focused().act, Act::Power(PowerAct::Lock)) }
-    for x in [Button::X, Button::Y, Button::Menu, Button::View, Button::Next] { assert!(b.press(x).is_empty()); }
+    for x in [Button::X, Button::Y, Button::View, Button::Next] { assert!(b.press(x).is_empty()); }
     b.ui.typed('a');
     assert_eq!((b.focused().act, b.ui.page.clone()), (Act::Power(PowerAct::Lock), Page::Discover));
     b.press(Button::B);
     assert_eq!(b.ui.view.focus, opener, "B only closes the menu");
-    for (n, e) in [Effect::Lock, Effect::Restart, Effect::TurnOff].into_iter().enumerate() {
+    for (n, e, asks) in [(0, Effect::Lock, false), (1, Effect::Sleep, false), (2, Effect::Restart, true), (3, Effect::TurnOff, true), (4, Effect::SignOut, true)] {
         b.press(Button::A);
         for _ in 0..n { b.press(Button::Go(Dir::Right)); }
+        if asks {
+            assert!(b.press(Button::A).is_empty(), "{e:?} asks first");
+            assert_eq!(b.focused().act, Act::Shut, "and a second A ends nothing");
+            assert!(b.press(Button::A).is_empty());
+            assert_eq!(b.ui.view.focus, opener);
+            b.press(Button::A);
+            for _ in 0..n { b.press(Button::Go(Dir::Right)); }
+            b.press(Button::A);
+            b.press(Button::Go(Dir::Right));
+        }
         assert_eq!(b.press(Button::A), [e]);
         assert_eq!(b.ui.view.focus, opener);
     }
@@ -568,9 +597,12 @@ fn a_click_beside_the_power_menu_only_closes_it() {
     let open = |b: &mut Bench| { assert!(b.ui.click(menu.0, menu.1, false).is_empty()); b.draw(); };
     open(&mut b);
     let off = at(&b, PowerAct::Off);
-    assert!(b.ui.click(600.0, 200.0, false).is_empty() && b.ui.page == Page::Discover);
+    assert!(b.ui.click(60.0, 900.0, false).is_empty() && b.ui.page == Page::Discover);
     b.draw();
     assert!(b.ui.view.hits.iter().any(|h| h.act == Act::Power(PowerAct::Menu)));
     open(&mut b);
-    assert_eq!(b.ui.click(off.0, off.1, false), [Effect::TurnOff]);
+    assert!(b.ui.click(off.0, off.1, false).is_empty());
+    b.draw();
+    let sure = at(&b, PowerAct::Sure(popup::Ending::Off));
+    assert_eq!(b.ui.click(sure.0, sure.1, false), [Effect::TurnOff]);
 }

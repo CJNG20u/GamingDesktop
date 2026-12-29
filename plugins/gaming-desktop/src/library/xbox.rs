@@ -40,7 +40,7 @@ fn game(dir: &Path, package: &str, family: &str, display: impl Fn() -> String) -
     let folder = content(dir);
     Some(Game {
         id: format!("xbox:{family}"), name, platform: Platform::Xbox, installed: true, size: super::folder_size(&folder), dir: Some(folder), last_played: 0, minutes: 0,
-        cover: art(&["Square480x480Logo", "StoreLogo", "Square150x150Logo"]), hero: art(&["SplashScreenImage"]), launch: Launch::App(aumid), manage: None,
+        cover: art(&["Square480x480Logo", "StoreLogo", "Square150x150Logo"]), hero: art(&["SplashScreenImage"]), wide: art(&["Wide310x150Logo", "SplashScreenImage"]), launch: Launch::App(aumid), manage: None,
     })
 }
 

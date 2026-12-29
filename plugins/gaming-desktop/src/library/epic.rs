@@ -28,7 +28,7 @@ fn game(i: &Value, art: &HashMap<String, (Option<String>, Option<String>)>) -> O
     Some(Game {
         id: format!("epic:{app}"), name: s("DisplayName").unwrap_or(app).into(), platform: Platform::Epic, installed: dir.is_dir(), dir: Some(dir), size: i["InstallSize"].as_u64().unwrap_or(0),
         last_played: 0, minutes: 0,
-        cover: Art { files: vec![], url: tall, icon: ico.clone() }, hero: Art { files: vec![], url: wide, icon: ico },
+        cover: Art { files: vec![], url: tall, icon: ico.clone() }, wide: Art { files: vec![], url: wide.clone(), icon: ico.clone() }, hero: Art { files: vec![], url: wide, icon: ico },
         launch: Launch::Open(format!("com.epicgames.launcher://apps/{target}?action=launch&silent=true")),
         manage: Some(Launch::Open("com.epicgames.launcher://library".into())),
     })

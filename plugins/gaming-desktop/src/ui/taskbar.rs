@@ -1,7 +1,7 @@
 //! The taskbar: a dock at the bottom, sized for the couch. All apps, search, the apps pinned to the Windows taskbar, the open
 //! windows, network, volume, clock and power. The controller's View button jumps into it and out again.
 use super::*;
-use crate::system::{Net, Win};
+use crate::system::Win;
 
 pub(super) const SEC_BAR: u32 = 2;
 /// The dock's height, one button, the clock, and the room at both ends.
@@ -33,6 +33,7 @@ impl Ui {
 
     /// The controller's way in and out: from the page to the first app, and back to where it was.
     pub(super) fn jump_to_bar(&mut self) {
+        if self.s.bar == 2 { return }
         if self.in_bar() { return self.leave_bar() }
         let bar = || self.view.hits.iter().filter(|h| h.sec == SEC_BAR);
         let to = bar().find(|h| matches!(h.act, Act::Pin(_) | Act::Window(_))).or_else(|| bar().next()).map(|h| (h.sec, h.act.clone()));
@@ -48,27 +49,27 @@ impl Ui {
 
     /// With auto-hide it stays away until the pointer or the focus comes to it.
     pub(super) fn taskbar(&mut self, c: &Canvas) {
-        let wanted = !self.s.hide_bar || (!self.pad && self.mouse.0 >= SIDEBAR && self.mouse.1 > self.height - if self.bar > 0.5 { BAR } else { 10.0 }) || (self.pad && self.in_bar());
+        if self.s.bar == 2 {
+            (self.bar, self.dock) = (0.0, R::default());
+            if self.in_bar() { self.leave_bar() }
+            return;
+        }
+        let wanted = self.s.bar == 1 || (!self.pad && self.mouse.0 >= 0.0 && self.mouse.1 > self.height - if self.bar > 0.5 { BAR } else { 10.0 }) || (self.pad && self.in_bar());
         self.bar = self.toward(self.bar, if wanted { 1.0 } else { 0.0 }, 14.0, 0.004);
         (self.lane, self.paged, self.clip) = (None, false, R::new(0.0, 0.0, self.width, self.height));
-        let page = R::new(SIDEBAR, self.height - 116.0 * self.bar, self.width - SIDEBAR, 116.0);
+        let page = R::new(0.0, self.height - 116.0 * self.bar, self.width, 116.0);
         // the page fades out below the dock instead of showing through round it
-        c.fade(page, 0.0, &[(0.0, BG.a(0.0)), (0.55, BG.a(0.9)), (1.0, BG)], false);
-
-        // hidden: a small handle shows where it is
-        c.fill(R::new(page.x + (page.w - 130.0) / 2.0, self.height - 9.0, 130.0, 4.0), 2.0, WHITE.a(0.28 * (1.0 - self.bar)));
+        c.fade(page, 0.0, &[(0.0, bg().a(0.0)), (0.55, bg().a(0.45)), (1.0, bg().a(0.7))], false);
 
         let split = 17.0;
-        let key = if self.pad && self.controller { 46.0 } else { 0.0 };
+        let key = if self.padded() && self.controller { 46.0 } else { 0.0 };
         let items = self.bar_items();
         let fixed = key + 5.0 * CELL + 2.0 * split + CLOCK + 2.0 * EDGES;
         let n = items.len().min(((page.w - 60.0 - fixed) / CELL).max(0.0) as usize);
         let w = fixed + n as f32 * CELL - if n == 0 { split } else { 0.0 };
         let area = R::new(page.x + (page.w - w) / 2.0, self.height - (H + 14.0) * self.bar, w, H);
         self.dock = area;
-        c.fill(area.grow(4.0), 21.0, rgb(0).a(0.22));
-        c.fill(area, 17.0, rgb(0x1e2125));
-        c.line(area, 17.0, WHITE.a(0.1), 1.0);
+        if self.bar <= 0.0 { self.dock = R::default() } else { self.glass_a(c, area, 20.0, 0.62) }
         let mut tip = None;
         let mut x = area.x + EDGES;
         let rule = |x: &mut f32| { c.fill(R::new(*x + 8.0, area.y + 17.0, 1.0, H - 34.0), 0.0, WHITE.a(0.14)); *x += split };
@@ -96,7 +97,7 @@ impl Ui {
             let slot = R::new(r.x + (r.w - full) / 2.0, r.y + (r.h - full) / 2.0 - 1.0, full, full);
             let art = Art { icon: Some(i.icon.clone()), ..Default::default() };
             if let Some((b, _, a)) = self.bitmap(c, &i.icon, &art, slot) { c.image(&b, slot.grow(-3.0 + 2.0 * hot), 0.0, a, 1.0, 0.5) }
-            if i.open { let w = 6.0 + 10.0 * hot; c.fill(R::new(r.x + (r.w - w) / 2.0, area.bottom() - 6.0, w, 3.0), 1.5, ACCENT) }
+            if i.open { let w = 6.0 + 10.0 * hot; c.fill(R::new(r.x + (r.w - w) / 2.0, area.bottom() - 6.0, w, 3.0), 1.5, accent()) }
             x += CELL;
         }
         rule(&mut x);
@@ -109,12 +110,7 @@ impl Ui {
     }
 
     fn tray(&mut self, c: &Canvas, area: R, x: f32, tip: &mut Option<(f32, String)>) -> f32 {
-        let (icon, name) = match self.net {
-            Net::Cable => ('\u{e839}', "Connected by cable"),
-            Net::Wifi(bars) => (['\u{e872}', '\u{e872}', '\u{e873}', '\u{e874}', '\u{e701}'][bars.min(4) as usize], "Connected by Wi-Fi"),
-            Net::Limited => ('\u{e774}', "Connected, no internet"),
-            Net::None => ('\u{f384}', "Not connected"),
-        };
+        let (icon, name) = top::net_look(self.net);
         let (r, _) = self.cell(c, area, x, Act::Network, name, false, tip);
         c.icon(icon, r, 18, TEXT);
         let (icon, name) = match (self.side(false).level, self.side(false).muted) {
@@ -134,7 +130,7 @@ impl Ui {
         let r = R::new(x + 3.0, area.y + (H - side) / 2.0, side, side);
         let l = self.hit(r, SEC_BAR, act);
         c.fill(r, 11.0, WHITE.a(if on { 0.12 } else { 0.0 } + 0.14 * l.hot));
-        if l.focus { c.line(r.grow(1.5), 12.5, WHITE.a(0.35 + 0.65 * l.hot), 3.0) }
+        if l.focus { self.glow(c, r.grow(1.5), 12.5, 0.35 + 0.65 * l.hot) }
         if l.hot > 0.5 { *tip = Some((r.x + r.w / 2.0, name.to_string())) }
         (r, l.hot)
     }
@@ -142,13 +138,12 @@ impl Ui {
     /// The label over a button; for the controller also what A and B do there.
     fn tip(&self, c: &Canvas, area: R, at: f32, text: &str) {
         let f = semibold(17);
-        let keys: &[(&str, Color, &str)] = if self.pad && self.controller { &[("A", rgb(0x5fc26a), if self.page == Page::Apps && self.view.focus == Some((SEC_BAR, Act::Drawer)) { "Hide" } else { "Open" }), ("B", rgb(0xe8635a), "Back")] } else { &[] };
+        let keys: &[(&str, Color, &str)] = if self.padded() && self.controller { &[("A", rgb(0x5fc26a), if self.page == Page::Apps && self.view.focus == Some((SEC_BAR, Act::Drawer)) { "Hide" } else { "Open" }), ("B", rgb(0xe8635a), "Back")] } else { &[] };
         let name = c.g.text_width(text, f).min(460.0);
         let wide = |s: &str| 40.0 + c.g.text_width(s, regular(16)) + 4.0;
         let w = name + 36.0 + keys.iter().map(|k| wide(k.2) + 14.0).sum::<f32>();
-        let r = R::new((at - w / 2.0).clamp(SIDEBAR + 8.0, self.width - w - 8.0), area.y - 54.0, w, 44.0);
-        c.fill(r, 14.0, RAISED);
-        c.line(r, 14.0, WHITE.a(0.14), 1.0);
+        let r = R::new((at - w / 2.0).clamp(8.0, self.width - w - 8.0), area.y - 54.0, w, 44.0);
+        self.glass_a(c, r, 14.0, 0.80);
         c.text(text, R::new(r.x + 18.0, r.y, name + 2.0, r.h), f, TEXT, Align::Left);
         let mut x = r.x + 18.0 + name + 14.0;
         for (k, color, what) in keys {

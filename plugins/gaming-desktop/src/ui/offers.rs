@@ -70,10 +70,10 @@ impl Ui {
         if r.x > self.clip.right() || r.right() < self.clip.x || r.y > self.clip.bottom() || r.bottom() < self.clip.y { return }
         let k = 10.0;
         let cover = R::new(r.x, r.y, r.w, r.h - 56.0);
-        c.fade(cover, k, &[(0.0, RAISED), (1.0, PANEL)], false);
+        c.fade(cover, k, &[(0.0, raised()), (1.0, panel())], false);
         self.picture(c, &format!("{}#offer", o.id), &o.cover, cover, k, 1.0 + 0.04 * l.hot, 0.5);
         let b = R::new(cover.x + 10.0, cover.bottom() - 40.0, cover.w - 20.0, 30.0);
-        c.fill(b, 7.0, if o.owned { rgb(0xf4f5f6) } else { BG.a(0.86) });
+        c.fill(b, 7.0, if o.owned { rgb(0xf4f5f6) } else { bg().a(0.86) });
         c.text(&if o.owned { "Install".to_string() } else { format!("Open in {}", o.platform.name()) }, b, semibold(14), if o.owned { rgb(0x101113) } else { TEXT }, Align::Center);
         c.line(cover, k, WHITE.a(0.08 + 0.5 * l.hot), 1.0 + l.hot);
         self.ring(c, cover, k, &l);

@@ -77,6 +77,7 @@ fn game(root: &Path, id: u32, name: String, installed: Option<(PathBuf, u64)>, l
     Game {
         id: format!("steam:{id}"), name, platform: Platform::Steam, installed: is, dir, size, last_played, minutes: 0,
         cover: Art { files: pick(&["library_600x900.jpg", "library_capsule.jpg"]), url: url("library_600x900.jpg"), icon: None },
+        wide: Art { files: pick(&["library_header.jpg", "header.jpg"]), url: url("header.jpg"), icon: None },
         hero: Art { files: pick(&["library_hero.jpg"]), url: url("library_hero.jpg"), icon: None },
         launch: steam(format!("steam://{}/{id}", if is { "rungameid" } else { "install" })),
         manage: Some(steam(format!("steam://nav/games/details/{id}"))),

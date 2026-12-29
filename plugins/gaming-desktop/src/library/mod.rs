@@ -2,6 +2,8 @@
 mod battlenet;
 mod epic;
 mod gog;
+mod launchers;
+pub use launchers::{Launcher, launchers};
 mod steam;
 pub use steam::root as steam_root;
 pub mod vdf;
@@ -34,7 +36,7 @@ pub fn manual(m: &crate::settings::Manual) -> Game {
     let direct = path.extension().is_some_and(|e| e.eq_ignore_ascii_case("exe"));
     Game {
         id: manual_id(&m.path), name: m.name.clone(), platform: Platform::Manual, installed: path.is_file(), dir: path.parent().map(Path::to_path_buf), size: 0,
-        last_played: 0, minutes: 0, cover: icon(&path), hero: icon(&path),
+        last_played: 0, minutes: 0, cover: icon(&path), hero: icon(&path), wide: icon(&path),
         launch: if direct { Launch::Exe { path, args: vec![] } } else { Launch::Open(m.path.clone()) }, manage: None,
     }
 }

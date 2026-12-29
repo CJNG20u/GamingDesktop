@@ -11,15 +11,18 @@
 //!   gaming-desktop.exe --shot <file.png> <width> <height> <page>   draws a page to a file, without a window
 #![windows_subsystem = "windows"]
 mod art;
+mod backdrop;
 mod boost;
 mod calmer;
 mod closer;
 mod elevated;
 mod gfx;
 mod library;
+mod look;
 mod model;
 mod pad;
 mod perf;
+mod person;
 mod rest;
 mod settings;
 mod shell;

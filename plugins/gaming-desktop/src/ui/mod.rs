@@ -6,46 +6,52 @@ mod boost_tile;
 pub mod boost_page;
 mod weather_page;
 pub use audio_page::SoundAct;
-mod chrome;
+mod discover;
 mod guide;
+mod look_page;
+pub use look_page::LookAct;
+mod panels;
+mod perf_page;
+mod pieces;
+pub mod popup;
+pub use popup::PowerAct;
+mod scene;
+mod settings_page;
+mod top;
 pub use guide::guide_size;
 mod input;
 mod offers;
 mod pages;
-mod power_menu;
 mod stats;
-pub use power_menu::PowerAct;
 mod taskbar;
 mod updates_page;
 #[cfg(test)]
 mod tests;
+#[cfg(test)]
+mod console_tests;
 
-use crate::{art::{self, Loader}, gfx::*, model::*, settings::*, system};
+use crate::{art::{self, Loader}, gfx::*, library::Launcher, look::{self, accent, bg, panel, raised}, model::*, pad::Battery, settings::*, system};
 use nav::R;
 use std::{cell::Cell, collections::HashMap, time::Instant};
 
-pub const BG: Color = rgb(0x0e0f11);
-pub const SIDE: Color = rgb(0x141518);
-pub const PANEL: Color = rgb(0x1a1c20);
-pub const RAISED: Color = rgb(0x24272c);
 pub const WHITE: Color = rgb(0xffffff);
 pub const TEXT: Color = rgb(0xf3f4f6);
 pub const DIM: Color = rgb(0xa1a6ae);
 pub const FAINT: Color = rgb(0x868c95);
-pub const ACCENT: Color = rgb(0x3fb56b);
-pub const EDGE: Color = Color(0xffffff, 0.08);
-pub const SIDEBAR: f32 = 268.0;
+pub const EDGE: Color = Color(0xffffff, 0.10);
+/// The star on a tile: for the pointer. The controller has X for it, and the options.
+pub const STAR: u32 = 21;
 /// What the taskbar covers at the bottom.
 pub const BAR: f32 = 78.0;
 
 #[derive(Clone, Debug, PartialEq, Eq, Hash)]
-pub enum Page { Discover, Library, Apps, Settings, Audio, Boost, Weather, Search, Updates, Game(String) }
+pub enum Page { Discover, Library, Apps, Settings, Audio, Boost, Weather, Search, Updates, Perf, Look, Platforms, Game(String) }
 
 #[derive(Clone, Debug, PartialEq, Eq, Hash)]
 pub enum Act {
     Go(Page), Drawer, Back, Play(String), Favorite(String), Folder(String), Manage(String), Remove(String),
     RunApp(String), RemoveApp(String), Add { game: bool }, Scan, Desktop, Search, ClearSearch, Key(char), Platform(Option<Platform>), Favorites, Installed, Sort,
-    Set(usize), Window(isize), Slide(u32, bool), Hero(usize), Volume(i32), Gaming, CloseGuide, GameBar, Update(UpdateAct), Speed, Boost, ChooseBoost, StartBoost, PickApp(&'static str), PickService(usize), PickPlace(usize), ForgetPlace, Degrees, WeatherCredit, Offer(String), Pin(String), Network, Sound(SoundAct), SoundSettings, Power(PowerAct),
+    Set(usize), Window(isize), Slide(u32, bool), Open(popup::Popup), Shut, ClearLog, Bluetooth, Look(LookAct), Launcher(usize), Volume(i32), Gaming, CloseGuide, GameBar, Update(UpdateAct), Speed, Boost, ChooseBoost, StartBoost, PickApp(&'static str), PickService(usize), PickPlace(usize), ForgetPlace, Degrees, WeatherCredit, Offer(String), Pin(String), Network, Sound(SoundAct), SoundSettings, Power(PowerAct),
 }
 
 #[derive(Clone, Debug, PartialEq, Eq, Hash)]
@@ -53,7 +59,7 @@ pub enum UpdateAct { Start, Look, Pick(String), Install, Cancel, Restart, Window
 
 /// What the window has to do for a press.
 #[derive(Clone, Debug, PartialEq)]
-pub enum Effect { Launch { id: Option<String>, name: String, what: Launch }, Desktop, Gaming, CloseGuide, Folder(std::path::PathBuf), Pick { game: bool }, Scan, Save, Hotkey, Window(isize), HomeButton, LookForUpdates, InstallUpdates(Vec<String>), CancelUpdates, Restart, Speed(bool), Boost(bool), LookForChoices, Mute { mic: bool }, Level { mic: bool, to: i32 }, Device(String), Replace(bool), Lock, TurnOff }
+pub enum Effect { Launch { id: Option<String>, name: String, what: Launch }, Desktop, Gaming, CloseGuide, Folder(std::path::PathBuf), Pick { game: bool }, Scan, Save, Hotkey, Window(isize), HomeButton, LookForUpdates, InstallUpdates(Vec<String>), CancelUpdates, Restart, Speed(bool), Boost(bool), LookForChoices, Mute { mic: bool }, Level { mic: bool, to: i32 }, Device(String), Replace(bool), Lock, Sleep, TurnOff, SignOut, PickPicture }
 
 #[derive(Clone)]
 pub struct Hit { pub r: R, pub clip: R, pub act: Act, pub sec: u32, pub lane: Option<u32>, pub page: bool }
@@ -93,12 +99,21 @@ pub struct Ui {
     offers: offers::Offers,
     platform: Option<Platform>,
     favorites: bool,
-    hero: usize,
+    /// The game Discover is about, how far each tile has grown, and the picture behind it all.
+    chosen: Option<String>,
+    grown: HashMap<String, f32>,
+    scene: scene::Scene,
+    pub launchers: Vec<Launcher>,
+    /// The person's name and picture.
+    pub user: (String, Art),
     scroll: Scroll,
     lanes: HashMap<u32, Scroll>,
     pub scanning: bool,
     pub scanned: bool,
     pub note: Option<(String, Instant)>,
+    /// What was said, with the time, for the bell.
+    log: Vec<(String, String)>,
+    unread: bool,
     pub updates: updates_page::Updates,
     pub perf: stats::Perf,
     pub speed: stats::Speed,
@@ -110,10 +125,14 @@ pub struct Ui {
     pub guide: View,
     /// The controller or the keys were used last: show the ring, not the hover.
     pub pad: bool,
+    /// Of these two it was the keys.
+    pub keys: bool,
     pub controller: bool,
+    pub battery: Option<Battery>,
     pub home_button: bool,
     /// The guide window is up: a page chosen there also brings gaming mode back.
     pub guide_open: bool,
+    guide_view: guide::View_,
     /// Gaming mode is on the screen (the guide can be opened over either mode).
     pub gaming: bool,
     pub mouse: (f32, f32),
@@ -123,8 +142,9 @@ pub struct Ui {
     /// Where the taskbar was drawn, and the item the controller left for it.
     dock: R,
     left: Option<Id>,
-    /// The power menu is open, and what the controller was on before.
-    power: bool,
+    /// The small panel that is open, how far it has come in, and what the controller was on before.
+    popup: Option<popup::Popup>,
+    risen: f32,
     under: Option<Id>,
     enter: f32,
     pub loader: Loader,
@@ -147,14 +167,25 @@ impl Ui {
     pub fn new(s: Settings, loader: Loader) -> Ui {
         Ui {
             s, replaces: false, loader, games: vec![], apps: vec![], drives: system::drives(), windows: vec![], clock: system::clock(), sound: Default::default(), held: None, net: Default::default(), pins: vec![], page: Page::Discover, before: vec![], query: String::new(), offers: Default::default(),
-            platform: None, favorites: false, hero: 0, scroll: Scroll::default(), lanes: HashMap::new(), scanning: false, scanned: false, note: None, updates: Default::default(), perf: Default::default(), speed: Default::default(), boost: Default::default(), choices: None, weather: Default::default(), view: View::default(), guide: View::default(),
-            pad: false, controller: false, home_button: false, guide_open: false, gaming: false, mouse: (-1.0, -1.0), pointed: (-1.0, -1.0, false), bar: 1.0, dock: R::default(), left: None, power: false, under: None, enter: 1.0, shown: HashMap::new(), frame: 0, last: Instant::now(), dt: 0.0, width: 1920.0, height: 1080.0,
+            platform: None, favorites: false, chosen: None, grown: HashMap::new(), scene: Default::default(), launchers: vec![], user: Default::default(), log: vec![], unread: false, scroll: Scroll::default(), lanes: HashMap::new(), scanning: false, scanned: false, note: None, updates: Default::default(), perf: Default::default(), speed: Default::default(), boost: Default::default(), choices: None, weather: Default::default(), view: View::default(), guide: View::default(),
+            pad: false, keys: false, controller: false, battery: None, guide_view: Default::default(), home_button: false, guide_open: false, gaming: false, mouse: (-1.0, -1.0), pointed: (-1.0, -1.0, false), bar: 0.0, dock: R::default(), left: None, popup: None, risen: 0.0, under: None, enter: 1.0, shown: HashMap::new(), frame: 0, last: Instant::now(), dt: 0.0, width: 1920.0, height: 1080.0,
             busy: Cell::new(false), in_guide: false, lane: None, clip: R::default(), paged: false,
         }
     }
 
     pub fn game(&self, id: &str) -> Option<&Game> { self.games.iter().find(|g| g.id == id) }
-    pub fn say(&mut self, t: impl Into<String>) { self.note = Some((t.into(), Instant::now())) }
+    pub fn say(&mut self, t: impl Into<String>) {
+        let t = t.into();
+        // what is only under way is no news afterwards
+        if !t.ends_with('…') {
+            if self.log.len() >= 20 { self.log.remove(0); }
+            self.log.push((t.clone(), self.clock.0.clone()));
+            self.unread = true;
+        }
+        self.note = Some((t, Instant::now()));
+    }
+    /// The controller itself was used last, not the keys.
+    fn padded(&self) -> bool { self.pad && !self.keys }
     /// Something is still moving: draw another frame.
     pub fn moving(&self) -> bool { self.busy.get() }
     /// A message is on the screen that has to go away by itself.
@@ -176,13 +207,16 @@ impl Ui {
         self.begin(c, false);
         (self.width, self.height) = (w, h);
         if self.note.as_ref().is_some_and(|n| n.1.elapsed().as_secs() >= 5) { self.note = None }
-        c.clear(BG);
+        c.clear(bg());
         self.enter = self.toward(self.enter, 1.0, 11.0, 0.004);
         self.scroll.at = self.toward(self.scroll.at, self.scroll.to, 16.0, 0.4);
-        self.page(c, R::new(SIDEBAR, 0.0, w - SIDEBAR, h));
-        self.sidebar(c, R::new(0.0, 0.0, SIDEBAR, h));
+        self.clip = R::new(0.0, 0.0, w, h);
+        self.scene(c);
+        self.page(c);
+        self.panels(c);
+        self.top_bar(c);
         self.taskbar(c);
-        self.power_menu(c);
+        self.popup(c);
         self.message(c);
         self.end();
     }
@@ -191,6 +225,7 @@ impl Ui {
         self.dt = self.last.elapsed().as_secs_f32().min(0.05);
         self.last = Instant::now();
         self.busy.set(false);
+        look::choose(self.s.theme, self.s.accent);
         self.frame += 1;
         self.in_guide = guide;
         (self.lane, self.paged) = (None, false);
@@ -234,90 +269,9 @@ impl Ui {
         Look { hot: v.glow.get(&id).copied().unwrap_or(0.0), focus: pad && v.focus.as_ref() == Some(&id) }
     }
 
-    /// The white frame round the item the controller is on.
-    fn ring(&self, c: &Canvas, r: R, k: f32, l: &Look) { if l.focus { c.line(r.grow(5.0), k + 5.0, WHITE.a(0.35 + 0.65 * l.hot), 3.0) } }
+    /// The glowing frame round the item the controller is on.
+    fn ring(&self, c: &Canvas, r: R, k: f32, l: &Look) { if l.focus { self.glow(c, r.grow(4.0), k + 4.0, 0.35 + 0.65 * l.hot) } }
 
     /// Throws the pictures away: the window is hidden, or its scale changed.
     pub fn drop_pictures(&mut self) { self.shown.clear(); self.loader.forget() }
-
-    // ---------- pieces used on several pages ----------
-
-    /// A picture for `r`, asked for in exactly its size on the screen. Fades in when it arrives. False = nothing (yet).
-    fn picture(&mut self, c: &Canvas, id: &str, art: &Art, r: R, k: f32, zoom: f32, focus: f32) -> bool {
-        let Some((b, icon, a)) = self.bitmap(c, id, art, r) else { return false };
-        if icon {
-            let side = (r.w.min(r.h) * 0.5).min(128.0);
-            c.image(&b, R::new(r.x + (r.w - side) / 2.0, r.y + (r.h - side) / 2.0, side, side), 0.0, a, 1.0, 0.5);
-        } else { c.image(&b, r, k, a, zoom, focus) }
-        !icon
-    }
-
-    fn bitmap(&mut self, c: &Canvas, id: &str, art: &Art, r: R) -> Option<(Bitmap, bool, f32)> {
-        let px = |v: f32| (v * c.scale).round().max(1.0) as u32;
-        let key = art::Key { id: id.to_string(), w: px(r.w), h: px(r.h) };
-        let frame = self.frame;
-        let Some(s) = self.shown.get_mut(&key) else { self.loader.ask(&key, art); return None };
-        s.used = frame;
-        let (b, icon, age) = (s.bitmap.clone()?, s.icon, s.since.elapsed().as_secs_f32());
-        let a = if self.animated() { (age / 0.22).min(1.0) } else { 1.0 };
-        if a < 1.0 { self.busy.set(true) }
-        Some((b, icon, a))
-    }
-
-    fn button(&mut self, c: &Canvas, r: R, sec: u32, act: Act, icon: Option<char>, label: &str, strong: bool) {
-        let l = self.hit(r, sec, act);
-        let k = 10.0;
-        if strong { c.fill(r, k, rgb(0xf4f5f6).to(WHITE, l.hot)) } else { c.fill(r, k, WHITE.a(0.09 + 0.09 * l.hot)); c.line(r, k, EDGE, 1.0) }
-        let ink = if strong { rgb(0x101113) } else { TEXT };
-        let f = semibold(16);
-        let (iw, tw) = (if icon.is_some() { if label.is_empty() { 20.0 } else { 30.0 } } else { 0.0 }, c.g.text_width(label, f));
-        let x = r.x + (r.w - iw - tw) / 2.0;
-        if let Some(i) = icon { c.icon(i, R::new(x, r.y, 20.0, r.h), 18, ink) }
-        c.text(label, R::new(x + iw, r.y, tw + 2.0, r.h), f, ink, Align::Left);
-        self.ring(c, r, k, &l);
-    }
-    /// As wide as its text; returns where the next one starts.
-    fn button_at(&mut self, c: &Canvas, x: f32, y: f32, sec: u32, act: Act, icon: Option<char>, label: &str, strong: bool) -> f32 {
-        let w = c.g.text_width(label, semibold(16)) + if icon.is_some() { 30.0 } else { 0.0 } + if label.is_empty() { 18.0 } else { 44.0 };
-        self.button(c, R::new(x, y, w, 48.0), sec, act, icon, label, strong);
-        x + w + 12.0
-    }
-
-    fn card(&mut self, c: &Canvas, g: &Game, r: R, sec: u32) {
-        if r.x > self.clip.right() + 300.0 || r.right() < self.clip.x - 300.0 || r.y > self.clip.bottom() || r.bottom() < self.clip.y {
-            self.hit(r, sec, Act::Go(Page::Game(g.id.clone()))); // off the screen: the controller can still go there
-            return;
-        }
-        let l = self.hit(r, sec, Act::Go(Page::Game(g.id.clone())));
-        let k = 10.0;
-        let cover = R::new(r.x, r.y, r.w, r.h - 56.0);
-        c.fade(cover, k, &[(0.0, RAISED), (1.0, PANEL)], false);
-        self.picture(c, &format!("{}#cover", g.id), &g.cover, cover, k, 1.0 + 0.04 * l.hot, 0.5);
-        if !g.installed {
-            c.fill(cover, k, BG.a(0.45));
-            let b = R::new(cover.x + 10.0, cover.bottom() - 38.0, cover.w - 20.0, 28.0);
-            c.fill(b, 7.0, BG.a(0.82));
-            c.text("Not installed", b, semibold(13), TEXT, Align::Center);
-        }
-        if self.s.is_favorite(&g.id) {
-            c.dot(cover.right() - 22.0, cover.y + 22.0, 14.0, BG.a(0.75));
-            c.icon('\u{eb52}', R::new(cover.right() - 36.0, cover.y + 8.0, 28.0, 28.0), 14, WHITE);
-        }
-        c.line(cover, k, WHITE.a(0.08 + 0.5 * l.hot), 1.0 + l.hot);
-        self.ring(c, cover, k, &l);
-        c.text(&g.name, R::new(r.x + 2.0, cover.bottom() + 8.0, r.w - 4.0, 24.0), semibold(16), TEXT, Align::Left);
-        c.text(&ago_text(g.last_played, now()), R::new(r.x + 2.0, cover.bottom() + 31.0, r.w - 4.0, 20.0), regular(14), DIM, Align::Left);
-    }
-
-    fn app_tile(&mut self, c: &Canvas, a: &AppRow, r: R, sec: u32) {
-        let l = self.hit(r, sec, Act::RunApp(a.row.clone()));
-        if r.y > self.clip.bottom() || r.bottom() < self.clip.y { return }
-        c.fill(r, 10.0, PANEL.to(RAISED, l.hot));
-        c.line(r, 10.0, EDGE, 1.0);
-        let side = R::new(r.x + 16.0, r.y + (r.h - 36.0) / 2.0, 36.0, 36.0);
-        let art = Art { icon: Some(a.row.clone()), ..Default::default() };
-        if let Some((b, _, alpha)) = self.bitmap(c, &a.row, &art, side) { c.image(&b, side, 0.0, alpha, 1.0, 0.5) }
-        c.text(&a.name, R::new(r.x + 66.0, r.y, r.w - 80.0, r.h), semibold(15), TEXT, Align::Left);
-        self.ring(c, r, 10.0, &l);
-    }
 }

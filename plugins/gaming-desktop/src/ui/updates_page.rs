@@ -1,4 +1,4 @@
-//! The Windows Update page and its line in the sidebar.
+//! The Windows Update page.
 use super::{pages::PAD, *};
 use crate::updates::{Found, Msg};
 use std::collections::HashSet;
@@ -117,7 +117,7 @@ impl Ui {
         self.head(c, r, y, "Windows Update");
         let w = (r.w - 2.0 * PAD).min(1100.0);
         let b = R::new(r.x + PAD, y + 100.0, w, 190.0);
-        c.fill(b, 14.0, PANEL);
+        c.fill(b, 14.0, panel());
         c.line(b, 14.0, EDGE, 1.0);
         let (title, text) = self.updates.headline();
         c.text(&title, R::new(b.x + 28.0, b.y + 22.0, w - 56.0, 36.0), bold(24), TEXT, Align::Left);
@@ -141,7 +141,7 @@ impl Ui {
                 let line = R::new(x, b.y + 98.0, w - 56.0, 8.0);
                 if let Phase::Download { percent, .. } | Phase::Install { percent, .. } = p {
                     c.fill(line, 4.0, WHITE.a(0.1));
-                    c.fill(R { w: (line.w * percent as f32 / 100.0).max(8.0), ..line }, 4.0, ACCENT);
+                    c.fill(R { w: (line.w * percent as f32 / 100.0).max(8.0), ..line }, 4.0, accent());
                 }
                 if matches!(p, Phase::Download { .. }) { self.button_at(c, x, by + 6.0, 18, act(UpdateAct::Cancel), Some('\u{e711}'), "Cancel", false); }
             }
@@ -150,11 +150,11 @@ impl Ui {
         for f in self.updates.found.clone().unwrap_or_default() {
             let b = R::new(r.x + PAD, y, w, 72.0);
             let l = self.hit(b, 19, if f.terms { act(UpdateAct::Windows) } else { act(UpdateAct::Pick(f.id.clone())) });
-            c.fill(b, 12.0, PANEL.to(RAISED, l.hot));
+            c.fill(b, 12.0, panel().to(raised(), l.hot));
             c.line(b, 12.0, EDGE, 1.0);
             let mark = R::new(b.x + 22.0, b.y + 24.0, 24.0, 24.0);
             let on = self.updates.picked.contains(&f.id);
-            c.fill(mark, 6.0, if on { ACCENT } else { WHITE.a(0.08) });
+            c.fill(mark, 6.0, if on { accent() } else { WHITE.a(0.08) });
             if on { c.icon('\u{e73e}', mark, 14, WHITE) } else { c.line(mark, 6.0, WHITE.a(0.3), 1.0) }
             c.text(&f.title, R::new(b.x + 64.0, b.y + 13.0, w - 90.0, 24.0), semibold(16), TEXT, Align::Left);
             let kind = if f.terms { "Has licence terms to accept: install it from Windows Settings" } else if f.optional { "Optional" } else { "Recommended" };

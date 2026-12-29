@@ -12,12 +12,17 @@ use windows::{
     },
     core::{BOOL, HSTRING},
 };
-use winrust_common::{audio, launch, proc, window_list};
+use winrust_common::{audio, launch, power::Action, proc, window_list};
 
 /// Without force, like Windows' own menu: a program with unsaved work can still hold it up.
-pub fn turn_off() -> bool {
+pub fn turn_off() -> bool { shutdown(Action::ShutDown) }
+pub fn sign_out() -> bool { shutdown(Action::SignOut) }
+/// Comes back when the PC wakes up: not on the window's thread.
+pub fn sleep() -> bool { Action::Sleep.run().is_ok() }
+
+fn shutdown(what: Action) -> bool {
     use std::os::windows::process::CommandExt;
-    let args = winrust_common::power::Action::ShutDown.shutdown_args().unwrap_or_default();
+    let args = what.shutdown_args().unwrap_or_default();
     std::process::Command::new(launch::system_program("shutdown.exe")).args(args).creation_flags(0x0800_0000).status().is_ok_and(|s| s.success())
 }
 
@@ -28,6 +33,9 @@ pub fn locked() -> bool {
     use windows::Win32::System::StationsAndDesktops::*;
     unsafe { OpenInputDesktop(DESKTOP_CONTROL_FLAGS(0), false, DESKTOP_READOBJECTS).map(|d| { let _ = CloseDesktop(d); }).is_err() }
 }
+
+/// Out of the way, for the desktop; the game goes on running.
+pub fn minimize(hwnd: isize) { unsafe { let _ = ShowWindowAsync(HWND(hwnd as *mut _), SW_MINIMIZE); } }
 
 pub struct Drive { pub name: String, pub free: u64, pub total: u64 }
 

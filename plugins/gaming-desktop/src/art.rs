@@ -1,6 +1,6 @@
 //! Pictures: found, fetched when allowed, shrunk to the size they are shown at, on two quiet threads. Downloads and
 //! program icons are kept in `%LOCALAPPDATA%\GamingDesktop\gaming\art`; pictures Steam already keeps are read from there.
-use crate::{gfx::Pixels, model::Art};
+use crate::{backdrop, gfx::Pixels, model::Art};
 use std::{collections::HashSet, fs, hash::{DefaultHasher, Hash, Hasher}, path::{Path, PathBuf}, sync::{Arc, Mutex, atomic::{AtomicBool, Ordering::Relaxed}, mpsc}, time::Duration};
 use windows::{
     Win32::{
@@ -33,7 +33,13 @@ impl Loader {
                 loop {
                     let job = jobs.lock().unwrap().recv(); // ends with the window
                     let Ok((key, art)) = job else { return };
-                    let (pixels, icon) = load(&key, &art, online.load(Relaxed));
+                    let (pixels, icon) = read(&key, &art, online.load(Relaxed));
+                    if key.id.ends_with(backdrop::SCENE) {
+                        // one reading of the file serves both
+                        let glass = backdrop::glass_of(&key);
+                        let pixels = pixels.as_ref().and_then(|p| shrink(p, glass.w, glass.h).ok()).map(backdrop::frost);
+                        if out.send(Done { key: glass, pixels, icon }).is_err() { return }
+                    }
                     if out.send(Done { key, pixels, icon }).is_err() { return }
                     wake();
                 }
@@ -44,11 +50,13 @@ impl Loader {
     pub fn ask(&mut self, key: &Key, art: &Art) { if self.asked.insert(key.clone()) { let _ = self.send.send((key.clone(), art.clone())); } }
     /// The pictures were thrown away (or the settings changed): asking again loads them again.
     pub fn forget(&mut self) { self.asked.clear() }
+    /// Dropped: it may be asked for again.
+    pub fn drop(&mut self, key: &Key) { self.asked.remove(key); }
     pub fn keep(&mut self, keys: Vec<Key>) { self.asked.extend(keys) }
     pub fn idle(&self, have: usize) -> bool { self.asked.len() <= have }
 }
 
-fn load(key: &Key, art: &Art, online: bool) -> (Option<Pixels>, bool) {
+fn read(key: &Key, art: &Art, online: bool) -> (Option<Pixels>, bool) {
     for f in &art.files { if let Ok(p) = decode(f, key.w, key.h, true) { return (Some(p), false) } }
     if let Some(p) = art.url.as_deref().and_then(|u| cached(u, online)).and_then(|f| decode(&f, key.w, key.h, true).ok()) { return (Some(p), false) }
     let side = key.w.min(key.h).min(256);
@@ -105,6 +113,10 @@ fn decode(file: &Path, w: u32, h: u32, cover: bool) -> Result<Pixels> {
         let frame = f.CreateDecoderFromFilename(&HSTRING::from(file), None, GENERIC_READ, WICDecodeMetadataCacheOnDemand)?.GetFrame(0)?;
         pixels(&f, &frame.cast()?, w, h, cover)
     }
+}
+
+fn shrink(p: &Pixels, w: u32, h: u32) -> Result<Pixels> {
+    unsafe { let f = wic()?; let b = f.CreateBitmapFromMemory(p.w, p.h, &GUID_WICPixelFormat32bppPBGRA, p.w * 4, &p.px)?; pixels(&f, &b.cast()?, w, h, true) }
 }
 
 unsafe fn pixels(f: &IWICImagingFactory, src: &IWICBitmapSource, w: u32, h: u32, cover: bool) -> Result<Pixels> {

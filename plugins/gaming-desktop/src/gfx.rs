@@ -1,5 +1,7 @@
 //! Direct2D on a Direct3D 11 device, the way view-bar-spotify draws, with a flip-model swap chain. Everything is drawn in
 //! units of a 1080-pixel-high screen; the scale turns them into pixels, so text and edges stay sharp at 1440p and 4K.
+mod layer;
+
 use crate::ui::nav::R;
 use std::{cell::RefCell, collections::HashMap};
 use windows::{
@@ -124,7 +126,7 @@ impl Gfx {
 pub struct Pixels { pub w: u32, pub h: u32, pub px: Vec<u8> }
 
 /// What a window (or, for screenshots, a plain picture) is drawn on.
-pub struct Surface { pub ctx: ID2D1DeviceContext, swap: Option<IDXGISwapChain1>, back: Option<ID2D1Bitmap1>, pub w: u32, pub h: u32 }
+pub struct Surface { pub ctx: ID2D1DeviceContext, swap: Option<IDXGISwapChain1>, back: Option<ID2D1Bitmap1>, layer: Option<layer::Layer>, pub w: u32, pub h: u32 }
 
 impl Surface {
     pub fn window(g: &Gfx, h: HWND, wd: u32, ht: u32) -> Result<Surface> {
@@ -136,7 +138,7 @@ impl Surface {
             };
             let swap = dxgi.CreateSwapChainForHwnd(&g.d3d, h, &d, None, None)?;
             let _ = dxgi.MakeWindowAssociation(h, DXGI_MWA_NO_ALT_ENTER | DXGI_MWA_NO_WINDOW_CHANGES);
-            let mut s = Surface { ctx: g.context()?, swap: Some(swap), back: None, w: wd, h: ht };
+            let mut s = Surface { ctx: g.context()?, swap: Some(swap), back: None, layer: None, w: wd, h: ht };
             s.bind()?;
             Ok(s)
         }
@@ -147,14 +149,14 @@ impl Surface {
         let p = D2D1_BITMAP_PROPERTIES1 { pixelFormat: BGRA, dpiX: 96.0, dpiY: 96.0, bitmapOptions: D2D1_BITMAP_OPTIONS_TARGET, ..Default::default() };
         let back = unsafe { ctx.CreateBitmap(D2D_SIZE_U { width: wd, height: ht }, None, 0, &p)? };
         unsafe { ctx.SetTarget(&back) };
-        Ok(Surface { ctx, swap: None, back: Some(back), w: wd, h: ht })
+        Ok(Surface { ctx, swap: None, back: Some(back), layer: None, w: wd, h: ht })
     }
 
     fn bind(&mut self) -> Result<()> {
         let Some(swap) = &self.swap else { return Ok(()) };
         unsafe {
             let s: IDXGISurface = swap.GetBuffer(0)?;
-            let p = D2D1_BITMAP_PROPERTIES1 { pixelFormat: D2D1_PIXEL_FORMAT { alphaMode: D2D1_ALPHA_MODE_IGNORE, ..BGRA }, dpiX: 96.0, dpiY: 96.0, bitmapOptions: D2D1_BITMAP_OPTIONS_TARGET | D2D1_BITMAP_OPTIONS_CANNOT_DRAW, ..Default::default() };
+            let p = D2D1_BITMAP_PROPERTIES1 { pixelFormat: if self.layer.is_some() { BGRA } else { D2D1_PIXEL_FORMAT { alphaMode: D2D1_ALPHA_MODE_IGNORE, ..BGRA } }, dpiX: 96.0, dpiY: 96.0, bitmapOptions: D2D1_BITMAP_OPTIONS_TARGET | D2D1_BITMAP_OPTIONS_CANNOT_DRAW, ..Default::default() };
             let b = self.ctx.CreateBitmapFromDxgiSurface(&s, Some(&p))?;
             self.ctx.SetTarget(&b);
             self.back = Some(b);
@@ -177,6 +179,7 @@ impl Surface {
             self.ctx.BeginDraw();
             let c = Canvas { g, ctx: &self.ctx, scale, brush: self.ctx.CreateSolidColorBrush(&rgb(0).f(), None)? };
             c.shift(0.0, 0.0);
+            if self.layer.is_some() { c.clear(Color(0, 0.0)) }
             draw(&c);
             self.ctx.EndDraw(None, None)?;
             match &self.swap { Some(s) => s.Present(1, DXGI_PRESENT(0)).ok(), None => Ok(()) }
@@ -228,19 +231,30 @@ impl Canvas<'_> {
     pub fn open(&self, r: R) { unsafe { self.ctx.PushAxisAlignedClip(&rf(r), D2D1_ANTIALIAS_MODE_PER_PRIMITIVE) } }
     pub fn close(&self) { unsafe { self.ctx.PopAxisAlignedClip() } }
 
+    /// What is drawn until `close_faded` shows through as one: `a` 0 to 1.
+    pub fn open_faded(&self, r: R, a: f32) {
+        let p = D2D1_LAYER_PARAMETERS1 { contentBounds: rf(r), maskAntialiasMode: D2D1_ANTIALIAS_MODE_PER_PRIMITIVE, maskTransform: Matrix3x2::identity(), opacity: a.clamp(0.0, 1.0), ..Default::default() };
+        unsafe { self.ctx.PushLayer(&p, None) }
+    }
+    pub fn close_faded(&self) { unsafe { self.ctx.PopLayer() } }
+
     pub fn upload(&self, p: &Pixels) -> Option<Bitmap> {
         let props = D2D1_BITMAP_PROPERTIES1 { pixelFormat: BGRA, dpiX: 96.0, dpiY: 96.0, ..Default::default() };
         unsafe { self.ctx.CreateBitmap(D2D_SIZE_U { width: p.w, height: p.h }, Some(p.px.as_ptr().cast()), p.w * 4, &props).ok() }
     }
 
     /// The picture filling `r` with rounded corners, its middle kept (`focus` 0 = its top) when the shapes differ.
-    pub fn image(&self, b: &Bitmap, r: R, k: f32, alpha: f32, zoom: f32, focus: f32) {
+    pub fn image(&self, b: &Bitmap, r: R, k: f32, alpha: f32, zoom: f32, focus: f32) { self.part(b, r, r, k, alpha, zoom, focus) }
+
+    /// Of a picture that would fill `all`, the part inside `out`.
+    #[allow(clippy::too_many_arguments)]
+    pub fn part(&self, b: &Bitmap, r: R, out: R, k: f32, alpha: f32, zoom: f32, focus: f32) {
         let size = unsafe { b.GetSize() };
         let s = (r.w / size.width).max(r.h / size.height) * zoom;
         let m = Matrix3x2 { M11: s, M12: 0.0, M21: 0.0, M22: s, M31: r.x + (r.w - size.width * s) / 2.0, M32: r.y + (r.h - size.height * s) * focus };
         let how = D2D1_BITMAP_BRUSH_PROPERTIES1 { extendModeX: D2D1_EXTEND_MODE_CLAMP, extendModeY: D2D1_EXTEND_MODE_CLAMP, interpolationMode: D2D1_INTERPOLATION_MODE_LINEAR };
         let look = D2D1_BRUSH_PROPERTIES { opacity: alpha, transform: m };
-        unsafe { if let Ok(brush) = self.ctx.CreateBitmapBrush(b, Some(&how), Some(&look)) { self.ctx.FillRoundedRectangle(&rr(r, k), &brush) } }
+        unsafe { if let Ok(brush) = self.ctx.CreateBitmapBrush(b, Some(&how), Some(&look)) { self.ctx.FillRoundedRectangle(&rr(out, k), &brush) } }
     }
 
     /// From colour to colour along x (`side`) or y.

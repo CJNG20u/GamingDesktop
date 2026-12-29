@@ -3,7 +3,7 @@ Gaming Desktop - portable version for Windows 11 (x64)
 Experimental software. Start gaming-desktop.exe; nothing has to be installed.
 
   Close it                        Alt+F4
-  Back to the normal desktop      "Switch to desktop" in the sidebar
+  Back to the normal desktop      "Switch to desktop" in the menu at the top right
   The guide                       Ctrl+Alt+G
 
 "Portable" means that it runs without a setup. Your settings and artwork are still kept in

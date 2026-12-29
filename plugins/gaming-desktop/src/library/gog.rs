@@ -26,7 +26,7 @@ fn game(id: &str, name: String, dir: PathBuf, exe: PathBuf, args: Option<String>
     let art = |kind: &str| Art { files: vec![], url: Some(format!("gog:{id}:{kind}")), icon: icon(&exe).icon };
     Some(Game {
         id: format!("gog:{id}"), name, platform: Platform::Gog, installed, size: if installed { super::folder_size(&dir) } else { 0 }, last_played: 0, minutes: 0,
-        cover: art("boxArtImage"), hero: art("galaxyBackgroundImage"), launch,
+        cover: art("boxArtImage"), hero: art("galaxyBackgroundImage"), wide: art("galaxyBackgroundImage"), launch,
         manage: galaxy.map(|_| Launch::Open(format!("goggalaxy://openGameView/{id}"))), dir: Some(dir),
     })
 }

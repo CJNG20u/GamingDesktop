@@ -13,7 +13,7 @@ pub struct Choices { pub apps: Vec<Running>, pub services: Vec<usize> }
 fn flip(all: &mut Vec<String>, name: &str) { if all.iter().any(|a| a == name) { all.retain(|a| a != name) } else { all.push(name.into()) } }
 
 impl Ui {
-    /// The switch in the sidebar: off at once, but on only by way of the page.
+    /// The switch on Discover: off at once, but on only by way of the page.
     pub(super) fn boost_switch(&mut self) -> Vec<Effect> { if self.boost.off() { self.choose_boost() } else { self.boost.press() } }
 
     pub(super) fn choose_boost(&mut self) -> Vec<Effect> {
@@ -66,7 +66,7 @@ impl Ui {
         for (act, name, about, on) in rows {
             let b = R::new(r.x, y, r.w, ROW);
             let l = self.hit(b, SEC, act);
-            c.fill(b, 12.0, PANEL.to(RAISED, l.hot));
+            c.fill(b, 12.0, panel().to(raised(), l.hot));
             c.line(b, 12.0, EDGE, 1.0);
             c.text(name, R::new(b.x + 20.0, b.y + 9.0, b.w - 100.0, 22.0), semibold(16), TEXT, Align::Left);
             c.text(&about, R::new(b.x + 20.0, b.y + 32.0, b.w - 100.0, 20.0), regular(13), DIM, Align::Left);

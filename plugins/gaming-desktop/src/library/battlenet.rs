@@ -29,7 +29,7 @@ pub fn games() -> Vec<Game> {
         let art = Art { icon: ico, ..Default::default() };
         Game {
             id: format!("battlenet:{uid}"), name, platform: Platform::BattleNet, installed: dir.is_dir(), size: super::folder_size(&dir), dir: Some(dir), last_played: 0, minutes: 0,
-            cover: art.clone(), hero: art, launch: Launch::Exe { path: exe.clone(), args: command(&uid) }, manage: Some(Launch::Exe { path: exe.clone(), args: vec![] }),
+            cover: art.clone(), wide: art.clone(), hero: art, launch: Launch::Exe { path: exe.clone(), args: command(&uid) }, manage: Some(Launch::Exe { path: exe.clone(), args: vec![] }),
         }
     }).collect()
 }

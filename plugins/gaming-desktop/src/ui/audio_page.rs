@@ -67,7 +67,7 @@ impl Ui {
         let mut y = r.y + 64.0;
         let Some(level) = s.level else {
             let b = R::new(r.x, y, r.w, 76.0);
-            c.fill(b, 12.0, PANEL);
+            c.fill(b, 12.0, panel());
             c.line(b, 12.0, EDGE, 1.0);
             c.text(if mic { "No microphone connected" } else { "No speakers or headphones connected" }, R::new(b.x + 22.0, b.y, b.w - 44.0, b.h), regular(16), DIM, Align::Left);
             return b.bottom() + 10.0;
@@ -81,7 +81,7 @@ impl Ui {
         let t = track(b);
         let at = t.w * level as f32 / 100.0;
         c.fill(t, 4.0, WHITE.a(0.12));
-        if level > 0 { c.fill(R { w: at.max(8.0), ..t }, 4.0, if s.muted { FAINT } else { ACCENT }) }
+        if level > 0 { c.fill(R { w: at.max(8.0), ..t }, 4.0, if s.muted { FAINT } else { accent() }) }
         c.dot(t.x + at, t.y + 4.0, 9.0, WHITE);
         c.text(&format!("{level}%"), R::new(b.right() - 82.0, b.y + 41.0, 60.0, 26.0), semibold(16), TEXT, Align::Right);
         y += 94.0;
@@ -98,8 +98,8 @@ impl Ui {
             let b = R::new(r.x, y, r.w, 60.0);
             self.sound_row(c, b, SoundAct::Device(d.id.clone()));
             let mark = (b.x + 33.0, b.y + 30.0);
-            c.dot(mark.0, mark.1, 11.0, if d.default { ACCENT } else { WHITE.a(0.3) });
-            c.dot(mark.0, mark.1, if d.default { 5.0 } else { 9.5 }, if d.default { WHITE } else { PANEL });
+            c.dot(mark.0, mark.1, 11.0, if d.default { accent() } else { WHITE.a(0.3) });
+            c.dot(mark.0, mark.1, if d.default { 5.0 } else { 9.5 }, if d.default { WHITE } else { panel() });
             c.text(&d.name, R::new(b.x + 62.0, b.y, b.w - 80.0, b.h), semibold(16), TEXT, Align::Left);
             y += 68.0;
         }
@@ -108,7 +108,7 @@ impl Ui {
 
     fn sound_row(&mut self, c: &Canvas, b: R, a: SoundAct) {
         let l = self.hit(b, SEC, Act::Sound(a));
-        c.fill(b, 12.0, PANEL.to(RAISED, l.hot));
+        c.fill(b, 12.0, panel().to(raised(), l.hot));
         c.line(b, 12.0, EDGE, 1.0);
         self.ring(c, b, 12.0, &l);
     }

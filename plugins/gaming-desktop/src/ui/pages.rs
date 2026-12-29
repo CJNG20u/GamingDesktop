@@ -2,21 +2,35 @@
 use super::*;
 
 pub(super) const PAD: f32 = 36.0;
+/// Where text and tiles begin at the left edge of the screen.
+const SIDE: f32 = 61.0;
 const CARD: (f32, f32) = (188.0, 338.0);
 const GAP: f32 = 20.0;
 
 impl Ui {
-    pub(super) fn page(&mut self, c: &Canvas, r: R) {
-        self.clip = r;
+    pub(super) fn page(&mut self, c: &Canvas) {
+        let all = R::new(0.0, 0.0, self.width, self.height);
         self.lane = None;
-        let slide = 22.0 * (1.0 - self.enter);
-        let top = -self.scroll.at + slide;
         self.paged = true;
+        let faded = self.enter < 1.0;
+        if faded { c.open_faded(all, self.enter) }
+        if self.page == Page::Discover {
+            (self.clip, self.scroll) = (all, Scroll::default());
+            self.discover(c);
+        } else { self.long_page(c) }
+        if faded { c.close_faded() }
+    }
+
+    /// Everything but Discover: under the tabs, as long as it has to be, moved by the wheel and the focus.
+    fn long_page(&mut self, c: &Canvas) {
+        let r = R::new(SIDE - PAD, top::TOP, self.width - 2.0 * (SIDE - PAD), self.height - top::TOP);
+        self.clip = r;
+        let top = r.y - self.scroll.at + 22.0 * (1.0 - self.enter);
         let page = self.page.clone();
         // opened and closed by hand: a closure would hold self while the page changes it
         c.open(r);
         let bottom = match &page {
-            Page::Discover => self.discover(c, r, top),
+            Page::Discover => top,
             Page::Library => self.library(c, r, top),
             Page::Apps => self.apps_page(c, r, top),
             Page::Search => self.search(c, r, top),
@@ -25,65 +39,27 @@ impl Ui {
             Page::Audio => self.audio_page(c, r, top),
             Page::Weather => self.weather_page(c, r, top),
             Page::Boost => self.boost_page(c, r, top),
+            Page::Perf => self.perf_page(c, r, top),
+            Page::Look => self.look_page(c, r, top),
+            Page::Platforms => self.platforms_page(c, r, top),
             Page::Game(id) => self.details(c, r, top, id),
         };
         c.close();
-        self.scroll.max = (bottom - top + BAR + 20.0 - r.h).max(0.0);
+        // the page goes away below the floating panels
+        let low = self.foot() + 40.0;
+        c.fade(R::new(0.0, self.height - low, self.width, low), 0.0, &[(0.0, bg().a(0.0)), (0.35, bg().a(0.82)), (1.0, bg().a(0.96))], false);
+        self.scroll.max = (bottom - top + self.foot() - r.h).max(0.0);
         if self.scroll.to > self.scroll.max { self.scroll.to = self.scroll.max; self.busy.set(true) }
-        if self.enter < 1.0 { c.fill(r, 0.0, BG.a(1.0 - self.enter)) }
     }
 
-    pub(super) fn head(&mut self, c: &Canvas, r: R, y: f32, title: &str) {
-        if !title.is_empty() { c.text(title, R::new(r.x + PAD, y + 26.0, 500.0, 48.0), bold(30), TEXT, Align::Left) }
-        let w = 520.0;
-        let b = R::new(r.x + (r.w - w) / 2.0, y + 28.0, w, 46.0); // over the middle of the taskbar
-        let l = self.hit(b, 10, Act::Search);
-        c.fill(b, 12.0, PANEL.to(RAISED, l.hot));
-        c.line(b, 12.0, EDGE, 1.0);
-        c.icon('\u{e721}', R::new(b.x + 16.0, b.y, 20.0, b.h), 16, DIM);
-        c.text("Search games and apps", R::new(b.x + 48.0, b.y, w - 60.0, b.h), regular(15), DIM, Align::Left);
-        self.ring(c, b, 12.0, &l);
-        self.corner(c, r, y + 28.0, b.right());
-    }
+    /// What the floating panels, and a taskbar that stays, cover at the bottom.
+    pub(super) fn foot(&self) -> f32 { 132.0 + if self.s.bar == 1 { 62.0 } else { 0.0 } }
 
-    // ---------- Discover ----------
-
-    fn discover(&mut self, c: &Canvas, r: R, y: f32) -> f32 {
-        self.head(c, r, y, "Discover");
-        let y = y + 96.0;
-        let ready: Vec<Game> = self.games.iter().filter(|g| g.installed).cloned().collect();
-        let all = self.games.clone();
-        if all.is_empty() { return self.empty(c, r, y) }
-        let picks: Vec<&Game> = if ready.is_empty() { all.iter().take(4).collect() } else { ready.iter().take(4).collect() };
-        self.hero = self.hero.min(picks.len() - 1);
-        let h = (self.height * 0.41).clamp(380.0, 520.0);
-        let box_ = R::new(r.x + PAD, y, r.w - 2.0 * PAD, h);
-        self.banner(c, box_, picks[self.hero]);
-        if picks.len() > 1 {
-            for i in 0..picks.len() {
-                let d = R::new(box_.right() - 28.0 - (picks.len() - i) as f32 * 30.0, box_.bottom() - 46.0, 30.0, 30.0);
-                let l = self.hit(d, 11, Act::Hero(i));
-                let on = i == self.hero;
-                c.fill(R::new(d.x + 4.0, d.y + 12.0, 22.0, 6.0), 3.0, WHITE.a(if on { 0.95 } else { 0.35 + 0.3 * l.hot }));
-                self.ring(c, d.grow(-3.0), 6.0, &l);
-            }
-        }
-        let mut y = box_.bottom() + 34.0;
-        let rows: [(&str, Vec<Game>); 4] = [
-            ("Recently played", ready.iter().filter(|g| g.last_played > 0).cloned().collect()),
-            ("Favorites", all.iter().filter(|g| self.s.is_favorite(&g.id)).cloned().collect()),
-            ("Installed, not played yet", ready.iter().filter(|g| g.last_played == 0).cloned().collect()),
-            ("Play again", all.iter().filter(|g| !g.installed).take(24).cloned().collect()),
-        ];
-        for (i, (name, games)) in rows.iter().enumerate() {
-            if !games.is_empty() { y = self.shelf(c, r, y, 20 + i as u32, name, games) + 30.0 }
-        }
-        y
-    }
+    pub(super) fn head(&mut self, c: &Canvas, r: R, y: f32, title: &str) { c.text(title, R::new(r.x + PAD, y + 24.0, 700.0, 52.0), bold(34), TEXT, Align::Left) }
 
     fn empty(&mut self, c: &Canvas, r: R, y: f32) -> f32 {
         let b = R::new(r.x + PAD, y, r.w - 2.0 * PAD, 340.0);
-        c.fill(b, 18.0, PANEL);
+        c.fill(b, 18.0, panel());
         c.line(b, 18.0, EDGE, 1.0);
         let (title, text) = if self.scanning || !self.scanned { ("Looking for your games", "Steam, Battle.net, Xbox, Epic Games and GOG are being checked.") } else { ("No games found on this PC", "Install a game with its launcher and scan again, or add a program yourself.") };
         c.text(title, R::new(b.x, b.y + 90.0, b.w, 40.0), bold(28), TEXT, Align::Center);
@@ -93,32 +69,6 @@ impl Ui {
             self.button_at(c, x, b.y + 196.0, 12, Act::Add { game: true }, Some('\u{e710}'), "Add a game", false);
         }
         b.bottom()
-    }
-
-    /// The large picture with the game's name and its buttons.
-    fn banner(&mut self, c: &Canvas, b: R, g: &Game) {
-        let k = 18.0;
-        c.fade(b, k, &[(0.0, rgb(0x2b2f36)), (1.0, PANEL)], true);
-        self.picture(c, &format!("{}#hero", g.id), &g.hero, b, k, 1.0, 0.3);
-        c.fade(b, k, &[(0.0, BG.a(0.92)), (0.45, BG.a(0.45)), (0.8, BG.a(0.0))], true);
-        c.fade(b, k, &[(0.0, BG.a(0.0)), (0.5, BG.a(0.0)), (1.0, BG.a(0.7))], false);
-        c.line(b, k, EDGE, 1.0);
-        let (x, y) = (b.x + 44.0, b.bottom() - 206.0);
-        c.text(g.platform.name(), R::new(x, y - 8.0, 400.0, 24.0), semibold(15), DIM.to(TEXT, 0.5), Align::Left);
-        c.text(&g.name, R::new(x, y + 18.0, b.w * 0.62, 62.0), bold(46), WHITE, Align::Left);
-        let mut facts = vec![ago_text(g.last_played, now())];
-        if g.minutes >= 60 { facts.push(format!("{} hours played", g.minutes / 60)) }
-        if g.size > 0 { facts.push(size_text(g.size)) }
-        c.text(&facts.join("   ·   "), R::new(x, y + 82.0, b.w * 0.62, 24.0), regular(16), TEXT.a(0.85), Align::Left);
-        let y = y + 124.0;
-        let next = self.button_at(c, x, y, 11, Act::Play(g.id.clone()), Some(if g.installed { '\u{e768}' } else { '\u{e896}' }), if g.installed { "Play" } else { "Install" }, true);
-        let fav = self.s.is_favorite(&g.id);
-        let next = self.button_at(c, next, y, 11, Act::Favorite(g.id.clone()), Some(if fav { '\u{eb52}' } else { '\u{eb51}' }), if fav { "In favorites" } else { "Add to favorites" }, false);
-        if !matches!(self.page, Page::Game(_)) { self.button_at(c, next, y, 11, Act::Go(Page::Game(g.id.clone())), None, "Details", false); return }
-        let mut next = next;
-        if g.dir.as_ref().is_some_and(|d| d.is_dir()) { next = self.button_at(c, next, y, 11, Act::Folder(g.id.clone()), Some('\u{e838}'), "Open folder", false) }
-        if g.manage.is_some() { next = self.button_at(c, next, y, 11, Act::Manage(g.id.clone()), Some('\u{e8a7}'), &format!("Show in {}", g.platform.name()), false) }
-        if g.platform == Platform::Manual { self.button_at(c, next, y, 11, Act::Remove(g.id.clone()), Some('\u{e74d}'), "Remove from library", false); }
     }
 
     /// A titled row that scrolls sideways.
@@ -204,44 +154,53 @@ impl Ui {
         y + games.len().div_ceil(cols as usize) as f32 * (h + 14.0)
     }
 
-    fn chip(&mut self, c: &Canvas, x: f32, y: f32, act: Act, name: &str, on: bool) -> f32 {
-        let r = R::new(x, y, c.g.text_width(name, semibold(15)) + 32.0, 40.0);
-        let l = self.hit(r, 12, act);
-        c.fill(r, 10.0, if on { rgb(0xf4f5f6) } else { WHITE.a(0.06 + 0.07 * l.hot) });
-        c.text(name, r, semibold(15), if on { rgb(0x101113) } else { TEXT }, Align::Center);
-        self.ring(c, r, 10.0, &l);
+    fn chip(&mut self, c: &Canvas, x: f32, y: f32, act: Act, name: &str, on: bool) -> f32 { self.chip_in(c, x, y, 12, act, name, on) }
+    #[allow(clippy::too_many_arguments)]
+    pub(super) fn chip_in(&mut self, c: &Canvas, x: f32, y: f32, sec: u32, act: Act, name: &str, on: bool) -> f32 {
+        let r = R::new(x, y, c.g.text_width(name, semibold(15)) + 36.0, 42.0);
+        let l = self.hit(r, sec, act);
+        c.fill(r, 21.0, if on { accent().a(0.18) } else { panel().to(raised(), l.hot) });
+        c.line(r, 21.0, if on { accent() } else { EDGE }, if on { 2.0 } else { 1.0 });
+        c.text(name, r, semibold(15), TEXT, Align::Center);
+        self.ring(c, r, 21.0, &l);
         r.right() + 10.0
     }
 
     pub(super) fn switch(&self, c: &Canvas, x: f32, y: f32, on: bool) {
         let r = R::new(x, y, 38.0, 20.0);
-        c.fill(r, 10.0, if on { ACCENT } else { WHITE.a(0.2) });
+        c.fill(r, 10.0, if on { accent() } else { WHITE.a(0.2) });
         c.dot(if on { r.right() - 10.0 } else { r.x + 10.0 }, r.y + 10.0, 7.0, WHITE);
     }
 
     // ---------- one game ----------
 
     fn details(&mut self, c: &Canvas, r: R, y: f32, id: &str) -> f32 {
+        let x = r.x + PAD;
         let Some(g) = self.game(id).cloned() else {
-            c.text("This game is no longer on this PC.", R::new(r.x + PAD, y + 40.0, 700.0, 30.0), semibold(20), TEXT, Align::Left);
+            c.text("This game is no longer on this PC.", R::new(x, y + 40.0, 700.0, 30.0), semibold(20), TEXT, Align::Left);
             return y + 100.0;
         };
-        let x = r.x + PAD;
-        self.button(c, R::new(x, y + 28.0, 104.0, 44.0), 10, Act::Back, Some('\u{e72b}'), "Back", false);
-        self.corner(c, r, y + 27.0, x + 104.0);
-        let b = R::new(x, y + 92.0, r.w - 2.0 * PAD, (self.height * 0.56).clamp(460.0, 680.0));
-        self.banner(c, b, &g);
+        self.button(c, R::new(x, y + 20.0, 112.0, 46.0), 10, Act::Back, Some('\u{e72b}'), "Back", false);
+        let by = self.title_block(c, &g, x + 4.0, &|v| y + v - 60.0, 0.0);
+        let mut at = self.play_button(c, &g, x + 4.0, by);
+        let fav = self.s.is_favorite(&g.id);
+        at = self.button_at(c, at, by + 4.0, 11, Act::Favorite(g.id.clone()), Some(if fav { '\u{e735}' } else { '\u{e734}' }), if fav { "In favorites" } else { "Add to favorites" }, false);
+        if g.dir.as_ref().is_some_and(|d| d.is_dir()) { at = self.button_at(c, at, by + 4.0, 11, Act::Folder(g.id.clone()), Some('\u{e838}'), "Open folder", false) }
+        if g.manage.is_some() { at = self.button_at(c, at, by + 4.0, 11, Act::Manage(g.id.clone()), Some('\u{e8a7}'), &format!("Show in {}", g.platform.name()), false) }
+        if g.platform == Platform::Manual { self.button_at(c, at, by + 4.0, 11, Act::Remove(g.id.clone()), Some('\u{e74d}'), "Remove from library", false); }
+
         let mut facts = vec![("Platform", g.platform.name().to_string()), ("Last played", ago_text(g.last_played, now()).trim_start_matches("Played ").to_string())];
         if g.minutes > 0 { facts.push(("Time played", if g.minutes >= 60 { format!("{} h {} min", g.minutes / 60, g.minutes % 60) } else { format!("{} min", g.minutes) })) }
         if g.size > 0 { facts.push(("Size on disk", size_text(g.size))) }
         if let Some(d) = &g.dir { facts.push(("Folder", d.display().to_string())) }
-        let mut y = b.bottom() + 26.0;
-        for (k, v) in facts {
-            c.text(k, R::new(x + 4.0, y, 170.0, 28.0), regular(16), DIM, Align::Left);
-            c.text(&v, R::new(x + 180.0, y, r.w - 2.0 * PAD - 184.0, 28.0), semibold(16), TEXT, Align::Left);
-            y += 34.0;
+        let b = R::new(x, by + 110.0, (r.w - 2.0 * PAD).min(980.0), facts.len() as f32 * 40.0 + 36.0);
+        self.glass(c, b, 18.0);
+        for (i, (k, v)) in facts.into_iter().enumerate() {
+            let y = b.y + 18.0 + i as f32 * 40.0;
+            c.text(k, R::new(b.x + 26.0, y, 170.0, 40.0), regular(17), DIM, Align::Left);
+            c.text(&v, R::new(b.x + 200.0, y, b.w - 226.0, 40.0), semibold(17), TEXT, Align::Left);
         }
-        y
+        b.bottom()
     }
 
     // ---------- Tools & Apps ----------
@@ -278,14 +237,14 @@ impl Ui {
     fn search(&mut self, c: &Canvas, r: R, y: f32) -> f32 {
         let w = (r.w - 2.0 * PAD).min(900.0);
         let b = R::new(r.x + (r.w - w) / 2.0, y + 28.0, w, 58.0);
-        c.fill(b, 14.0, PANEL);
+        c.fill(b, 14.0, panel());
         c.line(b, 14.0, WHITE.a(0.3), 1.5);
         c.icon('\u{e721}', R::new(b.x + 20.0, b.y, 22.0, b.h), 19, TEXT);
         let q = self.query.clone();
         let text = R::new(b.x + 58.0, b.y, b.w - 120.0, b.h);
         if q.is_empty() { c.text("Type to search games and apps", text, regular(19), DIM, Align::Left) } else { c.text(&q, text, regular(19), TEXT, Align::Left) }
         let caret = c.g.text_width(&q, regular(19)).min(text.w);
-        c.fill(R::new(text.x + caret + 1.0, b.y + 16.0, 2.0, b.h - 32.0), 0.0, ACCENT);
+        c.fill(R::new(text.x + caret + 1.0, b.y + 16.0, 2.0, b.h - 32.0), 0.0, accent());
         if !q.is_empty() {
             let x = R::new(b.right() - 48.0, b.y + 11.0, 36.0, 36.0);
             let l = self.hit(x, 15, Act::ClearSearch);
@@ -293,7 +252,6 @@ impl Ui {
             c.icon('\u{e711}', x, 14, TEXT);
             self.ring(c, x, 9.0, &l);
         }
-        self.corner(c, r, y + 34.0, b.right());
         let mut y = b.bottom() + 20.0;
         if self.pad && self.controller { y = self.keyboard(c, r.x + (r.w - 614.0) / 2.0, y) + 24.0 }
         if q.trim().is_empty() { return y }
@@ -320,41 +278,5 @@ impl Ui {
             }
         }
         y + 4.0 * 54.0
-    }
-
-    // ---------- Settings ----------
-
-    fn settings(&mut self, c: &Canvas, r: R, y: f32) -> f32 {
-        self.head(c, r, y, "Settings");
-        let home = if self.home_button { "Opens the guide. Windows' Game Bar may open as well while another program is in front." } else { "This version of Windows does not give the button to programs. Use the shortcut below." };
-        let rows: [(&str, &str, Result<bool, String>); 13] = [
-            ("Audio", "Volume, microphone, and which device plays the sound.", Err("Open".into())),
-            ("Interface size", "Applied on top of the size your screen's resolution gives.", Err(format!("{:.0}%", self.s.scale * 100.0))),
-            ("Hide the taskbar automatically", "Move the pointer to the bottom edge to see it. On the controller, press View, or Down at the end of a page.", Ok(self.s.hide_bar)),
-            ("Animations", "Follows Windows as well: off there is off here.", Ok(self.s.animations)),
-            ("Download missing artwork", "Asks the game's own store for a cover this PC does not have. Kept on this PC.", Ok(self.s.download_art)),
-            ("Xbox Home button", home, Ok(self.s.guide_button)),
-            ("Guide shortcut", "Opens the guide from the keyboard, also over the traditional desktop.", Err(HOTKEYS[self.s.hotkey].0.into())),
-            ("Guide over fullscreen games", "Off: the guide never appears over a game. On: it appears without taking the focus.", Ok(self.s.guide_over_games)),
-            ("Windows Game Bar", "Choose in Windows whether the Home button opens the Game Bar too.", Err("Open".into())),
-            ("Replace the Windows desktop", "Windows opens Gaming Desktop at sign-in instead of the desktop. \"Switch to desktop\" still works.", Ok(self.replaces)),
-            ("Gaming Mode", "Choose the services it pauses and the apps it closes.", Err("Open".into())),
-            ("Weather", "The city and state whose weather is shown at the top right.", Err(self.s.place.as_ref().map_or("Set your city".into(), |p| p.name()))),
-            ("Pause the desktop while gaming", "Frees about 45 MB. For WinRust's desktop, and only while Gaming Desktop replaces the Windows desktop.", Ok(self.s.rest_desktop)),
-        ];
-        let mut y = y + 100.0;
-        let w = (r.w - 2.0 * PAD).min(1100.0);
-        for (i, (name, text, value)) in rows.into_iter().enumerate() {
-            let b = R::new(r.x + PAD, y, w, 76.0);
-            let l = self.hit(b, 17, match i { 0 => Act::Go(Page::Audio), 8 => Act::GameBar, 10 => Act::ChooseBoost, 11 => Act::Go(Page::Weather), _ => Act::Set(i - 1) });
-            c.fill(b, 12.0, PANEL.to(RAISED, l.hot));
-            c.line(b, 12.0, EDGE, 1.0);
-            c.text(name, R::new(b.x + 22.0, b.y + 14.0, w - 320.0, 24.0), semibold(17), TEXT, Align::Left);
-            c.text(text, R::new(b.x + 22.0, b.y + 40.0, w - 280.0, 22.0), regular(14), DIM, Align::Left);
-            match value { Ok(on) => self.switch(c, b.right() - 62.0, b.y + 28.0, on), Err(t) => c.text(&t, R::new(b.right() - 262.0, b.y, 240.0, b.h), semibold(16), TEXT, Align::Right) }
-            self.ring(c, b, 12.0, &l);
-            y += 86.0;
-        }
-        y
     }
 }

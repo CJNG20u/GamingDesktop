@@ -5,21 +5,24 @@ with a controller, mouse or keyboard, and steps aside when you want the normal d
 
 > [!WARNING]
 > **Experimental.** Gaming Desktop is in early development and has been tested on very few PCs. Only a [test version](https://github.com/CJNG20u/GamingDesktop/releases/tag/gaming-desktop-v0.1.0-test.4)
-> has been published. Read [Recovery](#recovery) before you let it replace the Windows desktop.
+> has been published; this branch is 0.2.0, which is not released yet. Read [Recovery](#recovery) before you let it replace the Windows desktop.
 
-![The Discover page: a large picture of the last game, recently played games, and the sidebar with live statistics](docs/gaming-desktop/discover.png)
+![The Discover page: the chosen game's picture over the whole screen, tabs, a row of games, four cards and floating panels](docs/gaming-desktop/discover.png)
 
 *The screenshots show the real interface with made-up sample games and artwork.*
 
 ## Features
 
-- **Discover and Library**: recently played games, favorites, filters by platform, sorting, play time and size on disk. Games and apps
+- **Discover**: the chosen game's artwork fills the screen, with a row of your games below it.
+- **Library**: favorites, filters by platform, sorting, play time and size on disk. Games and apps
   can also be added by hand.
 - **Search** over games and apps. If Steam or the Xbox app is installed, it also searches their stores for games you do not have, and
   opens the result in that launcher. Gaming Desktop itself never buys or installs a game.
 - **Tools & Apps**: every program of the Start menu.
 - **Auto-hiding taskbar**, **gaming guide** and **Gaming Mode**: see below.
-- **Hardware monitoring** in the sidebar: processor, memory, graphics card and video memory, plus free storage.
+- **Performance**: processor, memory, graphics card and video memory in a small panel, and with graphs and free storage on a page.
+- **Customize**: themes, accent colors, your own background, and which panels are shown. *Reduced effects* is for slower PCs.
+- **Game Platforms**: opens the launchers installed on this PC.
 - **Speed test** with Ookla's Speedtest program, which you install yourself (see [Optional](#optional)).
 - **Audio page**: volume, mute, and the default device for playback and microphone.
 - **Windows Update page**: looks for updates and installs the ones you choose. It never restarts the PC without being asked.
@@ -56,17 +59,22 @@ Gaming Desktop reads controllers through XInput (Xbox controllers and compatible
 | B | Back |
 | X | Add the game to favorites, or remove it |
 | Y | Search |
-| Menu | Play the selected game |
+| Menu | Options of the selected game |
 | View | Jump to the taskbar and back |
-| LB / RB | Previous or next page |
+| LB / RB | Previous or next tab |
+| Xbox button | Open or close the guide |
 
 ## Gaming guide overlay
 
 <img src="docs/gaming-desktop/guide.png" alt="The guide: back to the gaming desktop, library, recent games, volume" width="300">
 
-A small panel with your last three games, the volume and the way back to the gaming desktop. Open it over the normal desktop with
+A small panel at the left edge: back to the game, the gaming desktop or the Windows desktop, running apps, recent games, Gaming Mode,
+performance, volume, sound device, controller battery, settings and power. Restart, shut down and sign out ask first. Open it with
 **Ctrl + Alt + G** (the shortcut can be changed in Settings), or with the controller's Xbox button where Windows gives that button to
-programs; not every version of Windows 11 does. By default it never appears over a fullscreen game.
+programs; not every version of Windows 11 does. B or the Xbox button closes it.
+
+It is an ordinary window: nothing is loaded into the game. Over a fullscreen game the game keeps the focus, **so it hears the controller
+as well**. Settings can keep the guide away from games. A game in exclusive fullscreen may cover it.
 
 ## Auto-hiding taskbar
 
@@ -74,10 +82,11 @@ programs; not every version of Windows 11 does. By default it never appears over
 
 The taskbar has all apps, search, your pinned apps, open windows, network, volume, clock and power. It hides until the pointer touches
 the bottom edge, or until you press View or move down past the end of a page. Tray icons of other programs are not shown.
+Settings has three kinds: *Auto-hide*, *Always visible* and *Disabled*, which leaves only the console.
 
 ## Hardware monitoring
 
-The tiles update once a second while the window is visible and sleep otherwise. Graphics card load, temperature and video memory are
+The figures update once a second while they can be seen and sleep otherwise. Graphics card load, temperature and video memory are
 read from NVIDIA cards only for now. Processor temperature and frames per second are not shown.
 
 ## Gaming Mode
@@ -116,7 +125,7 @@ when it is uninstalled.
 ### With WinRust
 
 The setup can also install [WinRust](https://github.com/HuhDept/WinRust) 0.9.0, a separate program that replaces the taskbar, desktop, folder
-windows and Task Manager with lighter ones. In a Windows Sandbox this left about 310 to 345 MB more memory free; games were not measured. It
+windows and Task Manager with lighter ones. In a Windows Sandbox this left roughly 300 MB more memory free; games were not measured. It
 changes Windows for everybody on the PC, needs an administrator, turns Windows Search off and updates itself. Do not choose it on a work PC.
 On a new installation it is selected; choose *Gaming Desktop only* to leave it out. Details and removal: [docs/packaging.md](docs/packaging.md).
 
@@ -187,7 +196,7 @@ One native program: no web view, no browser engine, no .NET.
 
 - **Drawing**: Direct2D, DirectWrite and Direct3D 11, through Microsoft's `windows` crate.
 - **Library** (`src/library`): one reader per platform, reading the launchers' own local records.
-- **Interface** (`src/ui`): the pages, controller focus and input. It returns effects, which the window (`src/win.rs`) carries out.
+- **Interface** (`src/ui`): the pages, controller focus and input. It returns effects, which the window (`src/win`) carries out.
 - **Background work** runs on threads that sleep while the window is hidden or a game is in front.
 - **Administrator rights** are only asked for when needed (pausing services, installing updates), by a separate short-lived copy.
 

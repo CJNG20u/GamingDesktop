@@ -46,6 +46,8 @@ pub struct Game {
     pub minutes: u64,
     pub cover: Art,
     pub hero: Art,
+    /// Lying, with the game's name on it.
+    pub wide: Art,
     pub launch: Launch,
     /// Opens the game's page in its own client.
     pub manage: Option<Launch>,
