@@ -37,6 +37,20 @@ public static class W {
   [DllImport("user32")] static extern void mouse_event(uint f, int x, int y, int d, UIntPtr e);
   [DllImport("user32")] public static extern bool SetCursorPos(int x, int y);
   [DllImport("user32")] public static extern int GetSystemMetrics(int i);
+  [DllImport("ntdll")] static extern int NtQueryInformationThread(IntPtr h, int c, out IntPtr v, int n, IntPtr r);
+  [DllImport("kernel32")] static extern IntPtr OpenThread(uint a, bool i, int id);
+  [DllImport("kernel32")] static extern bool CloseHandle(IntPtr h);
+  [DllImport("kernel32")] static extern bool QueryThreadCycleTime(IntPtr h, out ulong c);
+  // Million processor cycles of each thread so far, and whether the graphics driver started it.
+  public static System.Collections.Generic.Dictionary<int, double[]> Cycles(System.Diagnostics.Process p) {
+    p.Refresh(); var all = new System.Collections.Generic.Dictionary<int, double[]>(); long from = 0, to = 0;
+    foreach (System.Diagnostics.ProcessModule m in p.Modules) if (m.ModuleName.ToLower().StartsWith("nvwgf2um")) { from = m.BaseAddress.ToInt64(); to = from + m.ModuleMemorySize; }
+    foreach (System.Diagnostics.ProcessThread t in p.Threads) { IntPtr h = OpenThread(0x840, false, t.Id), v; ulong c; if (h == IntPtr.Zero) continue;
+      NtQueryInformationThread(h, 9, out v, IntPtr.Size, IntPtr.Zero); QueryThreadCycleTime(h, out c); CloseHandle(h); long a = v.ToInt64(); all[t.Id] = new double[] { c / 1e6, a >= from && a < to ? 1 : 0 }; }
+    return all; }
+  // Since then, thread by thread: one that ended meanwhile must not count as less than nothing.
+  public static double Used(System.Collections.Generic.Dictionary<int, double[]> a, System.Collections.Generic.Dictionary<int, double[]> b, int driver) {
+    double n = 0; foreach (var t in b) if (t.Value[1] == driver) n += t.Value[0] - (a.ContainsKey(t.Key) ? a[t.Key][0] : 0); return n; }
   public static void Init() { SetProcessDPIAware(); }
   public static string Front() { var s = new StringBuilder(64); GetClassName(GetForegroundWindow(), s, 64); return s.ToString(); }
   public static bool Shown(string c) { var h = FindWindow(c, null); return h != IntPtr.Zero && IsWindowVisible(h); }
@@ -65,7 +79,7 @@ $app = $null
 function Begin($exe) { $script:app = Start-Process $exe -PassThru; $null = $app.Handle; $null = Wait-For 15 { [W]::Shown('GamingDesktopMain') }; Start-Sleep 3 }
 function End { Start-Process $app.Path '--quit' -Wait; if (-not $app.WaitForExit(8000)) { $app.Kill() } }
 function Load([double]$s, [scriptblock]$do) {
-    $a = $app.TotalProcessorTime; $t = [Diagnostics.Stopwatch]::StartNew(); if ($do) { & $do }; while ($t.Elapsed.TotalSeconds -lt $s) { Start-Sleep -Milliseconds 100 }
+    $app.Refresh(); $a = $app.TotalProcessorTime; $t = [Diagnostics.Stopwatch]::StartNew(); if ($do) { & $do }; while ($t.Elapsed.TotalSeconds -lt $s) { Start-Sleep -Milliseconds 100 }
     $app.Refresh(); ($app.TotalProcessorTime - $a).TotalSeconds / $t.Elapsed.TotalSeconds * 100
 }
 function Private { $app.Refresh(); $n = (Get-CimInstance Win32_PerfFormattedData_PerfProc_Process -Filter "IDProcess=$($app.Id)"); '{0,4:n0} MB own, {1,4:n0} MB working set' -f ($n.WorkingSetPrivate / 1MB), ($app.WorkingSet64 / 1MB) }
@@ -116,7 +130,7 @@ try {
 
     # ---------- a fullscreen game
     $g = Game
-    Test 'a fullscreen game takes the front, and the console does nothing behind it' { $on = Wait-For 15 { [W]::Front() -like 'WindowsForms*' }; Start-Sleep 5; $l = Load 15; Say ('MEASURED  behind a game: {0:n2} % of one core, {1}' -f $l, (Private)); $on -and $l -lt 0.5 }
+    Test 'a fullscreen game takes the front, and the console does nothing behind it' { $on = Wait-For 15 { [W]::Front() -like 'WindowsForms*' }; Start-Sleep 5; $a = [W]::Cycles($app); $l = Load 15; $b = [W]::Cycles($app); $own = [W]::Used($a, $b, 0); $ended = @($a.Keys | Where-Object { -not $b.ContainsKey($_) }).Count; Say ('MEASURED  behind a game: {0:n2} % of one core; in 15 s {1:n1} million cycles in own threads, {2:n1} in the graphics driver''s, {4} threads ended; {3}' -f $l, $own, [W]::Used($a, $b, 1), (Private), $ended); $on -and $own -lt 15 * (Get-CimInstance Win32_Processor).MaxClockSpeed * 0.001 } # under 0.1 % of one core
     Test 'the bottom edge brings nothing over the game' { $a = Dock; Point ($w / 2) ($h - 1); $b = Dock; Point ($w / 2) ($h * 0.3); ($a -eq $b) -and [W]::Front() -like 'WindowsForms*' }
     Test 'a second start does not cover the game' { Start-Process C:\new.exe -Wait; Start-Sleep 2; [W]::Front() -like 'WindowsForms*' }
     Test 'the guide lies over the game, which keeps the focus' { Guide; $a = [W]::Shown('GamingDesktopGuide') -and [W]::Front() -like 'WindowsForms*'; Picture '13-guide-over-game'; Guide; $a -and -not [W]::Shown('GamingDesktopGuide') -and [W]::Front() -like 'WindowsForms*' }

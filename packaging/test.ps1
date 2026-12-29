@@ -139,16 +139,16 @@ try {
         if ((& $spooler) -ne 'Running') { Skip 'live: Gaming Mode' 'the print service does not run here' } else {
             $before = & $clear
             $null = $stage.Start($live, ''); Start-Sleep 2
-            $stage.Click($main, 223, 669); Start-Sleep 3 # the switch opens the page
+            $stage.Click($main, 425, 809); Start-Sleep 3 # its card on Discover opens the page
             Test 'live: Gaming Mode asks first' { (& $spooler) -eq 'Running' }
-            $stage.Click($main, 411, 124) # Start Gaming Mode
+            $stage.Click($main, 169, 232) # Start Gaming Mode
             Test 'live: Gaming Mode pauses services' { Wait-For 30 { (& $spooler) -eq 'Stopped' } }
             Test 'live: Gaming Mode turns transparency off' { Wait-For 5 { (& $clear) -eq 0 } }
             Start-Sleep 12 # while it says "Pausing services" it does not listen
-            $stage.Click($main, 223, 669)
+            $stage.Click($main, 169, 232) # the same button ends it
             Test 'live: services run again when it is switched off' { Wait-For 40 { (& $spooler) -eq 'Running' } }
             Test 'live: transparency is as before' { Wait-For 10 { (& $clear) -eq $before -or ($null -eq $before -and (& $clear) -eq 1) } }
-            Start-Sleep 2; $stage.Click($main, 223, 669); Start-Sleep 3; $stage.Click($main, 411, 124)
+            Start-Sleep 2; $stage.Click($main, 169, 232)
             $paused = Wait-For 30 { (& $spooler) -eq 'Stopped' }
             $null = $stage.Start($live, '--quit')
             Test 'live: closing the program ends Gaming Mode too' { $paused -and (Wait-For 40 { (& $spooler) -eq 'Running' }) }

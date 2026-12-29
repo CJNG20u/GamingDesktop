@@ -4,6 +4,7 @@
     powershell -ExecutionPolicy Bypass -File packaging\test.ps1             # safe beside a Gaming Desktop in use
     powershell -ExecutionPolicy Bypass -File packaging\test-in-sandbox.ps1  # everything, in Windows Sandbox
     powershell -ExecutionPolicy Bypass -File packaging\test-winrust.ps1 -WinRust <WinRust.exe>   # with WinRust, over real restarts
+    powershell -ExecutionPolicy Bypass -File packaging\test-console.ps1 -New <exe> [-Old <exe>]   # the window itself: mouse, keys, guide, load
 
 Building needs Rust, a Windows SDK and Inno Setup 6.7 (`winget install JRSoftware.InnoSetup`). Using the packages needs only Windows 11 x64.
 

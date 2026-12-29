@@ -35,6 +35,8 @@ with a controller, mouse or keyboard, and steps aside when you want the normal d
 | **Gaming Mode** | **Settings** |
 | ![Choosing services to pause and apps to close](docs/gaming-desktop/gaming-mode.png) | ![Settings](docs/gaming-desktop/settings.png) |
 
+![Customize: themes, accent colors, background and layout](docs/gaming-desktop/customize.png)
+
 ## Supported gaming platforms
 
 | Platform | Installed games | Store search |
@@ -104,8 +106,9 @@ How much this helps depends on the PC; no performance gain is promised.
 
 ## Memory use
 
-In a **preliminary** measurement on the developer's own workstation, Gaming Desktop used about **47 MB** of RAM. That is one PC and one
-library, not a guarantee: the number changes with the size of the library, the artwork, the screen and the Windows version.
+In a Windows Sandbox (1520 x 823, seven games) Gaming Desktop 0.2.0 took about **35 MB** for itself, 90 MB with the parts of Windows it
+shares, as much as 0.1.0. On the developer's PC at 1920 x 1080, 0.1.0 took about 128 MB with everything counted. It changes with the
+screen, the artwork, the graphics driver and the size of the library. Hidden or behind a fullscreen game, its own threads sleep.
 
 ## Requirements
 

@@ -18,7 +18,7 @@ function Scenery($file, $w, $h, $sky, $glow, $seed, $title) {
         for ($i = 0; $i -le 80; $i++) { $u = $i / 80 * $w / $h; $p.Add((New-Object Drawing.PointF ([single]($i / 80 * $w)), ([single]($base - $h * 0.11 * ([math]::Sin($u * 3.1 + $a) * 0.6 + [math]::Abs([math]::Sin($u * 7.3 + $a * 2)) * 0.7))))) }
         $p.Add((New-Object Drawing.PointF $w, $h)); $g.FillPolygon((New-Object Drawing.SolidBrush (Tone $l (0.62 - 0.16 * $k))), $p.ToArray())
     }
-    if ($title) { $f = New-Object Drawing.Font 'Segoe UI', ([single]($w / 11)), 'Bold', 'Pixel'; $t = New-Object Drawing.StringFormat; $t.Alignment = 'Center'; $t.LineAlignment = 'Far'; $g.DrawString($title.ToUpper(), $f, [Drawing.Brushes]::White, (New-Object Drawing.RectangleF 0, 0, $w, ($h * 0.94)), $t) }
+    if ($title) { $f = New-Object Drawing.Font 'Segoe UI', ([single]([math]::Min($w / 11, $h / 9))), 'Bold', 'Pixel'; $t = New-Object Drawing.StringFormat; $t.Alignment = 'Center'; $t.LineAlignment = 'Far'; $g.DrawString($title.ToUpper(), $f, [Drawing.Brushes]::White, (New-Object Drawing.RectangleF 0, 0, $w, ($h * 0.94)), $t) }
     $j = [Drawing.Imaging.ImageCodecInfo]::GetImageEncoders() | Where-Object MimeType -eq 'image/jpeg'; $q = New-Object Drawing.Imaging.EncoderParameters 1; $q.Param[0] = New-Object Drawing.Imaging.EncoderParameter ([Drawing.Imaging.Encoder]::Quality), 90L
     $b.Save($file, $j, $q); $g.Dispose(); $b.Dispose()
 }
