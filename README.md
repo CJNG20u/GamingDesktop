@@ -4,7 +4,7 @@ A fullscreen gaming desktop for Windows 11, written in native Rust. It puts the 
 with a controller, mouse or keyboard, and steps aside when you want the normal desktop.
 
 > [!WARNING]
-> **Experimental.** Gaming Desktop is in early development and has been tested on very few PCs. Only a [test version](https://github.com/CJNG20u/GamingDesktop/releases/tag/gaming-desktop-v0.1.0-test.1)
+> **Experimental.** Gaming Desktop is in early development and has been tested on very few PCs. Only a [test version](https://github.com/CJNG20u/GamingDesktop/releases/tag/gaming-desktop-v0.1.0-test.2)
 > has been published. Read [Recovery](#recovery) before you let it replace the Windows desktop.
 
 ![The Discover page: a large picture of the last game, recently played games, and the sidebar with live statistics](docs/gaming-desktop/discover.png)
@@ -107,11 +107,18 @@ library, not a guarantee: the number changes with the size of the library, the a
 
 ## Install
 
-Download `GamingDesktop-Setup-x64.exe` from the [test version 0.1.0](https://github.com/CJNG20u/GamingDesktop/releases/tag/gaming-desktop-v0.1.0-test.1)
+Download `GamingDesktop-Setup-x64.exe` from the [test version 2 of 0.1.0](https://github.com/CJNG20u/GamingDesktop/releases/tag/gaming-desktop-v0.1.0-test.2)
 and run it. It is not code-signed, so Windows may warn: choose *More info*, then *Run anyway*. There is a portable version too; how both
 work is in [docs/packaging.md](docs/packaging.md). In short: the setup installs for your user only, needs no administrator rights,
 asks whether Gaming Desktop should be a launcher, start with Windows or be your desktop shell, and puts the earlier desktop setting back
 when it is uninstalled.
+
+### With WinRust
+
+The setup can also install [WinRust](https://github.com/HuhDept/WinRust) 0.9.0, a separate program that replaces the taskbar, desktop, folder
+windows and Task Manager with lighter ones. In a Windows Sandbox this left about 320 to 345 MB more memory free; games were not measured. It
+changes Windows for everybody on the PC, needs an administrator, turns Windows Search off and updates itself. Do not choose it on a work PC.
+On a new installation it is selected; choose *Gaming Desktop only* to leave it out. Details and removal: [docs/packaging.md](docs/packaging.md).
 
 ## Build
 

@@ -4,6 +4,9 @@
 ; HKCU\...\Winlogon\Shell, and what was there is kept and put back.
 ;
 ; /MODE=launcher|startup|shell   how it starts (silent installs; without it an upgrade keeps what was chosen)
+; /WINRUST=yes|no               also installs WinRust (silent installs: no, unless said). Its official file is downloaded, or taken
+;                               from beside this setup, and must have the checksum below. It asks for administrator rights itself
+; /REMOVEWINRUST                for the uninstaller: also removes WinRust, for the whole PC
 ; /DELETESETTINGS                for the uninstaller: also removes settings and artwork
 #ifndef Version
   #error Run build.ps1
@@ -29,6 +32,9 @@
   #define OutName "GamingDesktop-Setup-x64"
 #endif
 #define Exe "gaming-desktop.exe"
+#define RustVersion "0.9.0"
+#define RustSum "4fe374a3b960cc1a7d1cdcf80cecb418960c457b2ee693be333e57c7cb8ec55d"
+#define RustUrl "https://github.com/HuhDept/WinRust/releases/download/v" + RustVersion + "/WinRust.exe"
 #define Web "https://github.com/CJNG20u/GamingDesktop"
 
 [Setup]
@@ -95,14 +101,15 @@ Type: files; Name: "{app}\shell-backup.txt"
 Type: filesandordirs; Name: "{app}\previous"
 
 [Messages]
-WelcomeLabel2=This installs [name/ver] for your user account. No administrator rights are needed, and nothing of Windows is replaced or deleted.%n%nGaming Desktop is experimental software.
+WelcomeLabel2=This installs [name/ver] for your user account. It needs no administrator rights and replaces nothing of Windows.%n%nYou can add WinRust, which replaces parts of Windows with lighter programs. That is asked on a page of its own and needs an administrator.%n%nGaming Desktop is experimental software.
 
 [Code]
 const
   Launcher = 0; Startup = 1; Shell = 2;
 var
-  Modes: TInputOptionWizardPage;
-  WasRunning, Saved, Done: Boolean;
+  Modes, Rust: TInputOptionWizardPage;
+  Download: TDownloadWizardPage;
+  WasRunning, Saved, Done, RustDone: Boolean;
 
 function Program_: String; begin Result := ExpandConstant('{app}\{#Exe}'); end;
 
@@ -231,6 +238,68 @@ end;
 
 function StartAgain: Boolean; begin Result := WasRunning and WizardSilent; end;
 
+{ ---------- WinRust ---------- }
+
+function HasRust: Boolean;
+begin
+  Result := RegKeyExists(HKLM64, 'SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\WinRust') or FileExists(ExpandConstant('{commonpf64}\WinRust\WinRust.exe'));
+end;
+
+{ An installed WinRust is never touched: it has its own updates. }
+function WantRust: Boolean;
+var S: String;
+begin
+  S := Lowercase(ExpandConstant('{param:WINRUST|}'));
+  if HasRust then Result := False
+  else if S <> '' then Result := S = 'yes'
+  else Result := not WizardSilent and (Rust.SelectedValueIndex = 0);
+end;
+
+function RustFile: String; begin Result := ExpandConstant('{tmp}\WinRust.exe'); end;
+function RightRust(F: String): Boolean;
+begin
+  Result := False;
+  try Result := FileExists(F) and (CompareText(GetSHA256OfFile(F), '{#RustSum}') = 0); except end;
+end;
+
+{ Before anything is changed. The answer is what went wrong. }
+function FetchRust: String;
+begin
+  Result := '';
+  if RightRust(RustFile) then exit;
+  if RightRust(ExpandConstant('{src}\WinRust.exe')) and CopyFile(ExpandConstant('{src}\WinRust.exe'), RustFile, False) and RightRust(RustFile) then exit;
+  try
+    if WizardSilent then DownloadTemporaryFile('{#RustUrl}', 'WinRust.exe', '{#RustSum}', nil)
+    else begin
+      Download.Clear;
+      Download.Add('{#RustUrl}', 'WinRust.exe', '{#RustSum}');
+      Download.Show;
+      try Download.Download; finally Download.Hide; end;
+    end;
+  except
+    Result := GetExceptionMessage;
+  end;
+  if (Result = '') and not RightRust(RustFile) then Result := 'the file is not the expected one';
+  if Result <> '' then Result := 'WinRust could not be downloaded: ' + Result + #13#10#13#10 + 'Nothing was changed. Try again, or go on without WinRust.';
+end;
+
+procedure InstallRust;
+var Code: Integer; Why: String;
+begin
+  WizardForm.StatusLabel.Caption := 'Installing WinRust. The screen may go dark for a moment...';
+  if not RightRust(RustFile) then Why := 'its file was changed'
+  else if not ShellExec('runas', RustFile, 'install all rust-explorer --yes', '', SW_HIDE, ewWaitUntilTerminated, Code) then Why := SysErrorMessage(Code)
+  else if Code <> 0 then Why := 'its setup ended with code ' + IntToStr(Code);
+  Log('WinRust: ' + Why);
+  RustDone := HasRust;
+  if RustDone then RegWriteStringValue(HKCU, '{#Kept}', 'WinRust', '{#RustVersion}');
+  if Why <> '' then SuppressibleMsgBox('Gaming Desktop is installed, but WinRust is not, or not completely: ' + Why + '.' + #13#10#13#10
+    + 'What it did is listed in %ProgramData%\plugin-launcher\install.log. If "WinRust" is in Installed apps, you can remove it there.', mbError, MB_OK, IDOK);
+end;
+
+{ Setup asks before CurStepChanged(ssPostInstall), where WinRust is installed. }
+function NeedRestart: Boolean; begin Result := RustDone or WantRust; end;
+
 { ---------- installing ---------- }
 
 procedure InitializeWizard;
@@ -248,6 +317,34 @@ begin
       + 'start with Windows may not start by themselves. The present setting is kept and comes back when you uninstall.' + #13#10#13#10
       + 'If the screen ever stays empty: Ctrl+Alt+Del, Task Manager, Run new task, type  {#Prefix}restore-explorer';
   end;
+  Rust := CreateInputOptionPage(Modes.ID, 'A lighter Windows desktop', 'Do you want WinRust as well?',
+    'WinRust {#RustVersion} is a separate free program by Lemxy. It is downloaded from its own page (about 50 MB).', True, False);
+  Rust.Add('Gaming Desktop and WinRust (recommended on a gaming PC)');
+  Rust.Add('Gaming Desktop only');
+  Rust.SelectedValueIndex := 0;
+  with TNewStaticText.Create(Rust) do begin
+    Parent := Rust.Surface;
+    Top := ScaleY(110); Width := Rust.SurfaceWidth; Height := ScaleY(170); AutoSize := False; WordWrap := True;
+    Caption := 'WinRust changes Windows for everybody on this PC and needs an administrator:' + #13#10
+      + '-  the taskbar, desktop, folder windows and Task Manager are replaced' + #13#10
+      + '-  Windows Search is turned off (also in Start and Outlook); WinRust brings its own' + #13#10
+      + '-  it updates itself every hour' + #13#10#13#10
+      + 'It is not code-signed, and some antivirus programs warn about it. Do not choose it on a work PC. '
+      + 'Restart afterwards. To undo everything: Settings, Apps, Installed apps, WinRust, Uninstall.';
+  end;
+  Download := CreateDownloadPage('Downloading WinRust', 'From github.com/HuhDept/WinRust', nil);
+end;
+
+function ShouldSkipPage(Page: Integer): Boolean; begin Result := (Page = Rust.ID) and HasRust; end;
+
+function NextButtonClick(Page: Integer): Boolean;
+var Why: String;
+begin
+  Result := True;
+  if (Page <> wpReady) or WizardSilent or not WantRust then exit;
+  Why := FetchRust;
+  Result := Why = '';
+  if not Result then MsgBox(Why, mbError, MB_OK);
 end;
 
 { The folder is known from here on: what is chosen now is offered again. }
@@ -256,6 +353,8 @@ begin
   if (Page = Modes.ID) and (Modes.Tag = 0) then begin
     Modes.Tag := 1;
     if OurShell then Modes.SelectedValueIndex := Shell else if OurStart then Modes.SelectedValueIndex := Startup;
+    { an upgrade does not add it unasked }
+    if FileExists(Program_) then Rust.SelectedValueIndex := 1;
   end;
 end;
 
@@ -276,11 +375,15 @@ begin
   S := Lowercase(ExpandConstant('{param:MODE|launcher}'));
   Result := (S = 'launcher') or (S = 'startup') or (S = 'shell');
   if not Result then SuppressibleMsgBox('/MODE must be launcher, startup or shell.', mbError, MB_OK, IDOK);
+  S := Lowercase(ExpandConstant('{param:WINRUST|no}'));
+  if (S <> 'yes') and (S <> 'no') then begin Result := False; SuppressibleMsgBox('/WINRUST must be yes or no.', mbError, MB_OK, IDOK); end;
 end;
 
 function UpdateReadyMemo(Space, NewLine, User, Dir, Type_, Components, Group, Tasks: String): String;
 begin
   Result := Dir + NewLine + NewLine + 'How it starts:' + NewLine + Space + Modes.CheckListBox.ItemCaption[Mode];
+  if HasRust then Result := Result + NewLine + NewLine + 'WinRust is installed already and stays as it is.'
+  else if WantRust then Result := Result + NewLine + NewLine + 'WinRust {#RustVersion}, for everybody on this PC:' + NewLine + Space + 'replaces taskbar, desktop, folder windows and Task Manager,' + NewLine + Space + 'turns Windows Search off; restart afterwards';
   if Tasks <> '' then Result := Result + NewLine + NewLine + Tasks;
 end;
 
@@ -320,6 +423,7 @@ function PrepareToInstall(var NeedsRestart: Boolean): String;
 begin
   Result := '';
   if not ItRuns then begin Result := 'Gaming Desktop does not run on this PC. Nothing was changed.'; exit; end;
+  if WantRust then begin Result := FetchRust; if Result <> '' then exit; end;
   if not StopIt then begin Result := 'Gaming Desktop is still running. Close it with Alt+F4 and try again.'; exit; end;
   if FileExists(Program_) then begin
     DelTree(ExpandConstant('{app}\previous'), True, True, True);
@@ -339,6 +443,7 @@ begin
     SuppressibleMsgBox('Windows did not accept the change of the desktop. Gaming Desktop is installed as a launcher.', mbError, MB_OK, IDOK);
   Done := True;
   DelTree(ExpandConstant('{app}\previous'), True, True, True);
+  if WantRust then InstallRust;
 end;
 
 procedure DeinitializeSetup;
@@ -353,8 +458,15 @@ end;
 { ---------- uninstalling ---------- }
 
 procedure CurUninstallStepChanged(Step: TUninstallStep);
-var Code, I: Integer; Folder: String; Wipe: Boolean;
+var Code, I: Integer; Folder, S: String; Wipe, Also: Boolean;
 begin
+  if (Step = usPostUninstall) and HasRust then begin
+    Also := Pos('/REMOVEWINRUST', Uppercase(GetCmdTail)) > 0;
+    if not Also and not UninstallSilent and RegQueryStringValue(HKCU, '{#Kept}', 'WinRust', S) then
+      Also := MsgBox('WinRust was installed together with Gaming Desktop. Remove it too, for everybody on this PC?' + #13#10#13#10 + 'The normal Windows taskbar, search and Task Manager come back. Restart afterwards.', mbConfirmation, MB_YESNO or MB_DEFBUTTON2) = IDYES;
+    if Also and (not ShellExec('runas', ExpandConstant('{commonpf64}\WinRust\WinRust.exe'), 'rollback --yes', '', SW_HIDE, ewWaitUntilTerminated, Code) or (Code <> 0)) then
+      SuppressibleMsgBox('WinRust could not be removed completely. Use Settings, Apps, Installed apps, WinRust, Uninstall.', mbError, MB_OK, IDOK);
+  end;
   if Step = usUninstall then begin
     { first of all: from here on Windows starts a desktop that exists }
     if not PutBack('{#Winlogon}', 'Shell', 'Shell') then begin

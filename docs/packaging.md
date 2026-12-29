@@ -3,6 +3,7 @@
     powershell -ExecutionPolicy Bypass -File packaging\build.ps1            # makes release\
     powershell -ExecutionPolicy Bypass -File packaging\test.ps1             # safe beside a Gaming Desktop in use
     powershell -ExecutionPolicy Bypass -File packaging\test-in-sandbox.ps1  # everything, in Windows Sandbox
+    powershell -ExecutionPolicy Bypass -File packaging\test-winrust.ps1 -WinRust <WinRust.exe>   # with WinRust, over real restarts
 
 Building needs Rust, a Windows SDK and Inno Setup 6.7 (`winget install JRSoftware.InnoSetup`). Using the packages needs only Windows 11 x64.
 
@@ -30,6 +31,20 @@ Xbox button are used only where Windows has them. Nothing of WinRust's other pro
 
 It is for one user on purpose: the desktop is a setting of each user, and removing a program that others share would leave them with an
 empty screen.
+
+## With WinRust
+
+The setup can also install [WinRust](https://github.com/HuhDept/WinRust) 0.9.0, a separate program with its own maintainer. It is not in our
+packages: the setup downloads the official `WinRust.exe` and accepts only that file, by its SHA-256 (`RustSum` in `GamingDesktop.iss`). For a
+PC without internet, put `WinRust.exe` beside the setup.
+
+- WinRust changes Windows for everybody on the PC and asks for administrator rights. It replaces the taskbar, desktop, folder windows and
+  Task Manager, turns Windows Search off, and updates itself every hour. Restart afterwards.
+- A WinRust that is already installed is left as it is. An upgrade of Gaming Desktop does not select it.
+- Silent: `/WINRUST=yes`, or `install.ps1 -WithWinRust`. Without that a silent installation leaves it out.
+- To remove it: Installed apps, WinRust. The uninstaller of Gaming Desktop offers it too; silent: `/REMOVEWINRUST`.
+- Known problem in WinRust 0.9.0: when the screen changes size right at sign-in (Remote Desktop, a virtual machine), its bar can stay over the
+  bottom of Gaming Desktop until the bar is started again.
 
 ## Upgrades and failures
 
