@@ -5,7 +5,7 @@ with a controller, mouse or keyboard, and steps aside when you want the normal d
 
 > [!WARNING]
 > **Experimental.** Gaming Desktop is in early development and has been tested on very few PCs. Only a [test version](https://github.com/CJNG20u/GamingDesktop/releases/tag/gaming-desktop-v0.1.0-test.4)
-> has been published; this branch is 0.2.0, which is not released yet. Read [Recovery](#recovery) before you let it replace the Windows desktop.
+> has been published; this branch is 0.2.0, out as a test version only. Read [Recovery](#recovery) before you let it replace the Windows desktop.
 
 ![The Discover page: the chosen game's picture over the whole screen, tabs, a row of games, four cards and floating panels](docs/gaming-desktop/discover.png)
 
