@@ -1,2 +1,25 @@
 1 ICON "app.ico"
 1 24 "app.manifest"
+// What Windows shows about the file and when it asks for permission. packaging\build.ps1 checks the version against Cargo.toml.
+1 VERSIONINFO
+FILEVERSION 0,1,0,0
+PRODUCTVERSION 0,1,0,0
+FILEOS 0x40004
+FILETYPE 1
+{
+  BLOCK "StringFileInfo"
+  {
+    BLOCK "040904B0"
+    {
+      VALUE "FileDescription", "Gaming Desktop"
+      VALUE "ProductName", "Gaming Desktop"
+      VALUE "CompanyName", "Gaming Desktop project"
+      VALUE "OriginalFilename", "gaming-desktop.exe"
+      VALUE "InternalName", "gaming-desktop"
+      VALUE "FileVersion", "0.1.0"
+      VALUE "ProductVersion", "0.1.0"
+      VALUE "LegalCopyright", "MIT or Apache-2.0. Based on WinRust, (c) 2026 Lemxy and contributors."
+    }
+  }
+  BLOCK "VarFileInfo" { VALUE "Translation", 0x409, 1200 }
+}

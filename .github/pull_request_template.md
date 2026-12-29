@@ -1,10 +1,9 @@
-## Summary
-- What changed and why
-- Related issue: #
+## What changes, and why
 
-## Testing
-- [ ] Built and ran `cargo test --workspace` (and `plugins/rust-search` if applicable)
-- Manual checks performed:
+## How it was checked
+- [ ] `cargo clippy --locked -p gaming-desktop --all-targets -- -D warnings`
+- [ ] `cargo test --locked -p gaming-desktop`
+- [ ] Changes to `packaging/`: `packaging\build.ps1`, then `packaging\test.ps1`
+- Tried by hand:
 
-## UI Demo (required for UI/visual changes)
-Attach a screenshot, GIF, or short demo video showing the change. Write N/A if there are no UI changes.
+A picture helps for anything that can be seen (without other people's game artwork).

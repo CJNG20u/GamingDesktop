@@ -4,8 +4,8 @@ A fullscreen gaming desktop for Windows 11, written in native Rust. It puts the 
 with a controller, mouse or keyboard, and steps aside when you want the normal desktop.
 
 > [!WARNING]
-> **Experimental.** Gaming Desktop is in early development and has been tested on very few PCs. There is no installer yet: you build
-> it from source. Read [Recovery](#recovery) before you let it replace the Windows desktop.
+> **Experimental.** Gaming Desktop is in early development and has been tested on very few PCs. No release has been published yet: you
+> build it from source. Read [Recovery](#recovery) before you let it replace the Windows desktop.
 
 ![The Discover page: a large picture of the last game, recently played games, and the sidebar with live statistics](docs/gaming-desktop/discover.png)
 
@@ -105,6 +105,13 @@ library, not a guarantee: the number changes with the size of the library, the a
   *Desktop development with C++* and a Windows 11 SDK.
 - WinRust does not have to be installed.
 
+## Install
+
+There is no download yet. The setup and the portable version are made by [`packaging/build.ps1`](packaging/build.ps1) and are being tested; how
+they work is in [docs/packaging.md](docs/packaging.md). In short: the setup installs for your user only, needs no administrator rights,
+asks whether Gaming Desktop should be a launcher, start with Windows or be your desktop shell, and puts the earlier desktop setting back
+when it is uninstalled.
+
 ## Build
 
 ```powershell
@@ -143,7 +150,8 @@ program is for personal, non-commercial use. It is not part of this repository. 
 Gaming Desktop runs on top of the normal desktop. Only **Settings > Replace the Windows desktop** changes what Windows starts at
 sign-in, and only for your user. If it crashes three times within a minute, it turns that off and gives you the desktop back.
 
-If you are ever left with an empty screen:
+If you are ever left with an empty screen and used the setup: **Ctrl + Alt + Del**, **Task Manager**, **Run new task**, type
+`restore-explorer`. Otherwise:
 
 1. Press **Ctrl + Alt + Del** and open **Task Manager**.
 2. Choose **Run new task** and run this with your own path. It stops Gaming Desktop from replacing the desktop:
@@ -185,6 +193,7 @@ of your chosen city; Windows Update and Speedtest, when you use them. Artwork do
 ## Known limits
 
 - Experimental: expect bugs and changes.
+- As the desktop shell without WinRust, programs that start with Windows (such as Steam or Discord) may not start by themselves.
 - "Pause the desktop while gaming" only works with an installed WinRust desktop.
 - The interface is in English only.
 - The program is not code-signed, so Windows may warn about it.
@@ -205,7 +214,8 @@ option, like WinRust. Parts by others keep their own terms:
 - Emoji data: [Unicode License](plugins/topbar/LICENSE-UNICODE).
 - `.github/moderation`: [its own license](.github/moderation/LICENSE).
 
-Weather data by [Open-Meteo.com](https://open-meteo.com/) (CC BY 4.0). Its free service is for non-commercial use only.
+The weather and speed test services have terms of their own, which rule out commercial use without a paid plan:
+[docs/third-party-services.md](docs/third-party-services.md). Weather data by [Open-Meteo.com](https://open-meteo.com/) (CC BY 4.0).
 
 Steam, Xbox, Windows, Epic Games, Battle.net, GOG, NVIDIA and Speedtest are trademarks of their owners, who are not connected with this
 project. The repository contains no game artwork.

@@ -1,0 +1,58 @@
+# Gaming Desktop's own workflow: checks the program, builds the packages and tests them on a clean Windows machine.
+# It publishes nothing. The packages are only kept with the run when that is asked for by hand.
+name: packages
+on:
+  push:
+    branches: [main]
+    paths: ['packaging/**', 'plugins/gaming-desktop/**', 'common/**', 'Cargo.lock', '.github/workflows/package.yml']
+  pull_request:
+    paths: ['packaging/**', 'plugins/gaming-desktop/**', 'common/**', 'Cargo.lock', '.github/workflows/package.yml']
+  workflow_dispatch:
+    inputs:
+      keep:
+        description: Keep the packages with this run for 7 days (anyone signed in to GitHub can download them)
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: packages-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    runs-on: windows-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - run: cargo clippy --locked -p gaming-desktop --all-targets -- -D warnings
+      - run: cargo test --locked -p gaming-desktop
+  package:
+    runs-on: windows-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - name: Inno Setup, checked against a known checksum
+        shell: powershell
+        run: |
+          $f = "$env:RUNNER_TEMP\innosetup.exe"
+          Invoke-WebRequest https://github.com/jrsoftware/issrc/releases/download/is-6_7_3/innosetup-6.7.3.exe -OutFile $f -UseBasicParsing
+          if ((Get-FileHash $f).Hash -ne '9c73c3bae7ed48d44112a0f48e66742c00090bdb5bef71d9d3c056c66e97b732') { throw 'wrong checksum' }
+          Start-Process $f '/VERYSILENT /SUPPRESSMSGBOXES /NORESTART /CURRENTUSER' -Wait
+      - name: Build the packages
+        shell: powershell
+        run: packaging\build.ps1 -Iscc "$env:LOCALAPPDATA\Programs\Inno Setup 6\ISCC.exe"
+      - name: Test them on this machine
+        shell: powershell
+        run: packaging\test.ps1 -Machine
+      - if: inputs.keep
+        uses: actions/upload-artifact@v4
+        with:
+          name: packages
+          retention-days: 7
+          path: |
+            release/*
+            !release/stage
+            !release/test

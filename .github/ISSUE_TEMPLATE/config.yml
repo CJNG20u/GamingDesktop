@@ -1,1 +1,5 @@
 blank_issues_enabled: true
+contact_links:
+  - name: Problems with WinRust
+    url: https://github.com/HuhDept/WinRust/issues
+    about: Gaming Desktop is based on WinRust, but is a separate project.

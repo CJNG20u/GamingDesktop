@@ -1,48 +1,62 @@
 name: Bug report
-description: Report a bug or crash in WinRust
+description: Something in Gaming Desktop does not work
 labels: [bug]
 body:
-  - type: dropdown
-    id: component
+  - type: markdown
     attributes:
-      label: Component
-      description: Which part of WinRust is affected?
+      value: |
+        Empty screen? Ctrl+Alt+Del, Task Manager, Run new task, `restore-explorer`. More in the README under Recovery.
+        Problems with WinRust itself belong to https://github.com/HuhDept/WinRust.
+  - type: dropdown
+    id: part
+    attributes:
+      label: Part
       options:
-        - topbar
-        - rust-explorer
-        - installer
-        - rust-search
-        - rust-settings
-        - rs-shell
-        - rtaskmgr
-        - mods
-        - plugins
-        - i18n
-        - security
-        - Other / not sure
-    validations:
-      required: true
-
+        - Library and starting games
+        - Store search
+        - Controller
+        - Guide
+        - Taskbar
+        - Gaming Mode
+        - Hardware statistics or speed test
+        - Weather
+        - Audio
+        - Windows Update page
+        - Switching to the desktop, or desktop shell
+        - Setup, upgrade or uninstall
+        - Other
+    validations: { required: true }
+  - type: textarea
+    id: what
+    attributes:
+      label: What happens, and what did you expect?
+      description: Include the steps that lead to it.
+    validations: { required: true }
+  - type: dropdown
+    id: how
+    attributes:
+      label: How do you use it?
+      options: [Launcher only, Starts with Windows, Desktop shell, Portable, Built from source]
+    validations: { required: true }
   - type: input
     id: version
     attributes:
-      label: WinRust version
-      placeholder: e.g. v0.8.7
-    validations:
-      required: true
-
+      label: Gaming Desktop version or commit
+    validations: { required: true }
   - type: input
-    id: os
+    id: windows
     attributes:
       label: Windows version
-      placeholder: e.g. Windows 11 24H2 (Build 26100)
-    validations:
-      required: true
-
-  - type: textarea
-    id: description
+      description: Press Win+R and type winver.
+      placeholder: Windows 11 25H2, build 26200
+    validations: { required: true }
+  - type: input
+    id: hardware
     attributes:
-      label: What happened?
-      description: Describe the bug, steps to reproduce, and what you expected instead. Screenshots or install.log snippets help.
-    validations:
-      required: true
+      label: Graphics card and controller, if they matter
+  - type: textarea
+    id: log
+    attributes:
+      label: Crash log
+      description: "%LOCALAPPDATA%\\GamingDesktop\\gaming-desktop-crash.log, if it exists. Remove personal data such as your user name first."
+      render: text

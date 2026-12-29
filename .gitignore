@@ -1,6 +1,7 @@
 # Build output (the workspace, plugins/rust-search and vendor/rust-glass each have a target\)
 target/
 /dist/
+/release/
 /payload/*.exe
 /share
 /ripgrep
