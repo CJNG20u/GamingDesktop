@@ -4,8 +4,8 @@ A fullscreen gaming desktop for Windows 11, written in native Rust. It puts the 
 with a controller, mouse or keyboard, and steps aside when you want the normal desktop.
 
 > [!WARNING]
-> **Experimental.** Gaming Desktop is in early development and has been tested on very few PCs. No release has been published yet: you
-> build it from source. Read [Recovery](#recovery) before you let it replace the Windows desktop.
+> **Experimental.** Gaming Desktop is in early development and has been tested on very few PCs. Only a [test version](https://github.com/CJNG20u/GamingDesktop/releases/tag/gaming-desktop-v0.1.0-test.1)
+> has been published. Read [Recovery](#recovery) before you let it replace the Windows desktop.
 
 ![The Discover page: a large picture of the last game, recently played games, and the sidebar with live statistics](docs/gaming-desktop/discover.png)
 
@@ -107,8 +107,9 @@ library, not a guarantee: the number changes with the size of the library, the a
 
 ## Install
 
-There is no download yet. The setup and the portable version are made by [`packaging/build.ps1`](packaging/build.ps1) and are being tested; how
-they work is in [docs/packaging.md](docs/packaging.md). In short: the setup installs for your user only, needs no administrator rights,
+Download `GamingDesktop-Setup-x64.exe` from the [test version 0.1.0](https://github.com/CJNG20u/GamingDesktop/releases/tag/gaming-desktop-v0.1.0-test.1)
+and run it. It is not code-signed, so Windows may warn: choose *More info*, then *Run anyway*. There is a portable version too; how both
+work is in [docs/packaging.md](docs/packaging.md). In short: the setup installs for your user only, needs no administrator rights,
 asks whether Gaming Desktop should be a launcher, start with Windows or be your desktop shell, and puts the earlier desktop setting back
 when it is uninstalled.
 
