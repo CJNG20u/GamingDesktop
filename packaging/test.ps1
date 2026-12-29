@@ -18,6 +18,12 @@ function Run($exe, $arguments, [int]$seconds = 120) {
     if (-not $p.WaitForExit($seconds * 1000)) { $p.Kill(); throw "no end after $seconds s" }
     $p.ExitCode
 }
+# Where a program hangs, when a debugger is at hand.
+function Show-Hang($p) {
+    $p.Refresh(); Say "      process $($p.Id): $([math]::Round($p.TotalProcessorTime.TotalSeconds, 1)) s of processor time"
+    $cdb = "${env:ProgramFiles(x86)}\Windows Kits\10\Debuggers\x64\cdb.exe"
+    if (Test-Path $cdb) { & $cdb -pv -p $p.Id -c '~*k 14;q' 2>$null | Where-Object { $_ -match '^\s*\.?\s*\d+\s+Id:|!|gaming_desktop' } | Select-Object -First 70 | ForEach-Object { Say "      $_" } }
+}
 if ($Machine -and -not ($env:CI -or $env:USERNAME -eq 'WDAGUtilityAccount')) { throw '-Machine changes the shell setting and stops services: only in Windows Sandbox or CI' }
 
 Add-Type -TypeDefinition @'
@@ -85,9 +91,10 @@ try {
         $w = $page.Split(' ', 2); $file = "$work\$($page -replace ' ', '-').png"
         [pscustomobject]@{ Page = $page; File = $file; Process = Start-Process $exe "--shot `"$file`" 1280 720 $page" -PassThru -WindowStyle Hidden }
     }
+    $drawn = [Diagnostics.Stopwatch]::StartNew()
     foreach ($j in $jobs) {
         Test "draws: $($j.Page)" {
-            if (-not $j.Process.WaitForExit(60000)) { $j.Process.Kill(); throw 'no end' }
+            if (-not $j.Process.WaitForExit([math]::Max(1000, 75000 - $drawn.ElapsedMilliseconds))) { Show-Hang $j.Process; $j.Process.Kill(); throw 'no end' }
             $b = [Drawing.Bitmap]::FromFile($j.File)
             try { $c = @{}; for ($x = 3; $x -lt $b.Width; $x += 9) { for ($y = 3; $y -lt $b.Height; $y += 9) { $c[$b.GetPixel($x, $y).ToArgb()] = 1 } }; $c.Count -gt 12 } finally { $b.Dispose() }
         }
@@ -97,7 +104,7 @@ try {
     if ($Pictures) { New-Item -ItemType Directory -Force $Pictures | Out-Null; Copy-Item "$work\*.png" $Pictures }
 
     # ---------- the live windows
-    if ($Machine) { $stage = New-Object Stage $null; $live = $exe; $main = 'GamingDesktopMain'; $guide = 'GamingDesktopGuide' } else {
+    if ($Machine) { $stage = [Stage]::new([NullString]::Value); $live = $exe; $main = 'GamingDesktopMain'; $guide = 'GamingDesktopGuide' } else {
         # the same program, byte for byte, but for the names that let only one run
         $live = "$work\live.exe"; $bytes = [IO.File]::ReadAllBytes($exe); $one = [Text.Encoding]::GetEncoding(28591)
         $t = $one.GetString($bytes); $n = 0

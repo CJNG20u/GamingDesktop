@@ -4,7 +4,7 @@ use crate::pad::Button;
 use nav::Dir;
 
 fn game(i: usize, installed: bool) -> Game {
-    Game { id: format!("t:{i}"), name: format!("Test {i}"), platform: if i % 2 == 0 { Platform::Steam } else { Platform::Epic }, installed, dir: None, size: 1 << (30 + i % 4), last_played: (100 - i) as u64, minutes: 90, cover: Art::default(), hero: Art::default(), launch: Launch::Open(format!("test://{i}")), manage: None }
+    Game { id: format!("t:{i}"), name: format!("Test {i}"), platform: if i.is_multiple_of(2) { Platform::Steam } else { Platform::Epic }, installed, dir: None, size: 1 << (30 + i % 4), last_played: (100 - i) as u64, minutes: 90, cover: Art::default(), hero: Art::default(), launch: Launch::Open(format!("test://{i}")), manage: None }
 }
 
 struct Bench { g: Gfx, s: Surface, ui: Ui, size: (u32, u32) }
