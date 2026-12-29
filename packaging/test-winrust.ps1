@@ -123,6 +123,8 @@ try {
             Test 'Windows Search starts as before' { "$((Get-CimInstance Win32_Service -Filter "Name='WSearch'").StartMode)" -eq (Get-Content "$here\search.txt") }
             Test 'Task Manager is Windows'' own' { $null -eq (Get-ItemProperty 'HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Image File Execution Options\taskmgr.exe' -ErrorAction SilentlyContinue).Debugger }
             Start-Sleep 8; Picture 'removed'
+            Say "      WinRust.exe left behind by its removal: $(Test-Path "$env:ProgramFiles\WinRust\WinRust.exe")"
+            Test 'both can be installed again after removal and a restart' { (Run $setup "$quiet /MODE=launcher /WINRUST=yes /LOG=$back\setup-again.log") -eq 0 -and (Test-Path "$app\gaming-desktop.exe") -and (Test-Path $uninstall) -and (Wait-For 60 { & $up topbar }) }
             Set-Content "$back\done.txt" done; Stop-Computer -Force
         }
     }

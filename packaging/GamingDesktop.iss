@@ -240,10 +240,8 @@ function StartAgain: Boolean; begin Result := WasRunning and WizardSilent; end;
 
 { ---------- WinRust ---------- }
 
-function HasRust: Boolean;
-begin
-  Result := RegKeyExists(HKLM64, 'SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\WinRust') or FileExists(ExpandConstant('{commonpf64}\WinRust\WinRust.exe'));
-end;
+{ Not by its file: a removed WinRust leaves its own WinRust.exe behind, because it runs from there. }
+function HasRust: Boolean; begin Result := RegKeyExists(HKLM64, 'SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\WinRust'); end;
 
 { An installed WinRust is never touched: it has its own updates. }
 function WantRust: Boolean;
