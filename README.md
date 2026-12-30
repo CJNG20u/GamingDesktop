@@ -9,8 +9,6 @@ with a controller, mouse or keyboard, and steps aside when you want the normal d
 
 <img width="3434" height="1367" alt="image" src="https://github.com/user-attachments/assets/af1124d6-442f-44ea-bbe3-460b6cd70b00" />
 
-<img width="653" height="1190" alt="image" src="https://github.com/user-attachments/assets/976a116a-006c-4ebc-8774-3f7df64c25ff" />
-
 
 
 *The screenshots show the real interface with made-up sample games and artwork.*
