@@ -21,6 +21,10 @@ if ($Step -lt 0) {
 }
 
 if ($env:USERNAME -ne 'WDAGUtilityAccount') { throw 'only in Windows Sandbox' }
+# Smart App Control may be on in here and starts no unsigned program. Only this Sandbox changes, and it is gone when it closes.
+if ((Get-ItemProperty HKLM:\SYSTEM\CurrentControlSet\Control\CI\Policy -ErrorAction SilentlyContinue).VerifiedAndReputablePolicyState) {
+    Set-ItemProperty HKLM:\SYSTEM\CurrentControlSet\Control\CI\Policy VerifiedAndReputablePolicyState 0 -Type DWord; $null = citool.exe --refresh -json; Start-Sleep 3
+}
 $back = 'C:\back'; $here = 'C:\bundle'; $setup = "$here\GamingDesktop-Setup-x64.exe"
 function Say($t) { Add-Content "$back\result.txt" $t -Encoding UTF8 }
 function Test($name, [scriptblock]$check) { try { $ok = & $check; if ($ok -is [array]) { $ok = $ok[-1] } } catch { $ok = $false; $name += "  [$_]" }; Say "$(if ($ok) { 'PASS' } else { 'FAIL' })  $name" }

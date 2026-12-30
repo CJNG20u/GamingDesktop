@@ -4,8 +4,8 @@ A fullscreen gaming desktop for Windows 11, written in native Rust. It puts the 
 with a controller, mouse or keyboard, and steps aside when you want the normal desktop.
 
 > [!WARNING]
-> **Young software.** [0.2.0](https://github.com/CJNG20u/GamingDesktop/releases/tag/gaming-desktop-v0.2.0) is the first official release. It has
-> been tested on very few PCs and is not code-signed. Read [Recovery](#recovery) before you let it replace the Windows desktop.
+> **Young software.** The latest release is [0.2.1](https://github.com/CJNG20u/GamingDesktop/releases/tag/gaming-desktop-v0.2.1). It has been
+> tested on very few PCs and is not code-signed, so Windows may [block it](#install). Read [Recovery](#recovery) before you let it replace the Windows desktop.
 
 <img width="3434" height="1367" alt="image" src="https://github.com/user-attachments/assets/af1124d6-442f-44ea-bbe3-460b6cd70b00" />
 
@@ -125,11 +125,15 @@ behind a fullscreen game, its own threads sleep.
 
 ## Install
 
-Download `GamingDesktop-Setup-x64.exe` from [release 0.2.0](https://github.com/CJNG20u/GamingDesktop/releases/tag/gaming-desktop-v0.2.0)
+Download `GamingDesktop-Setup-x64.exe` from [release 0.2.1](https://github.com/CJNG20u/GamingDesktop/releases/tag/gaming-desktop-v0.2.1)
 and run it. It is not code-signed, so Windows may warn: choose *More info*, then *Run anyway*. There is a portable version too; how both
 work is in [docs/packaging.md](docs/packaging.md). In short: the setup installs for your user only, needs no administrator rights,
 asks whether Gaming Desktop should be a launcher, start with Windows or be your desktop shell, and puts the earlier desktop setting back
 when it is uninstalled.
+
+**Smart App Control** may block Gaming Desktop completely: it stops unsigned programs that Microsoft does not know, and there is no
+*Run anyway*. Whether it is on: Windows Security, App & browser control. Turning it off makes the whole PC less protected, so that is not
+advised just for this program.
 
 ### With WinRust
 

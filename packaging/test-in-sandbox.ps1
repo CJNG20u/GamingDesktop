@@ -8,11 +8,13 @@ $root = Split-Path $PSScriptRoot; $back = "$root\release\test\sandbox"
 if (Test-Path $back) { Remove-Item $back -Recurse -Force }
 New-Item -ItemType Directory $back | Out-Null
 $map = { param($from, $to, $read) "<MappedFolder><HostFolder>$([Security.SecurityElement]::Escape($from))</HostFolder><SandboxFolder>$to</SandboxFolder><ReadOnly>$read</ReadOnly></MappedFolder>" }
+# Smart App Control may be on in there and starts no unsigned program. Only the Sandbox changes.
+$unsigned = 'Set-ItemProperty HKLM:\SYSTEM\CurrentControlSet\Control\CI\Policy VerifiedAndReputablePolicyState 0 -Type DWord; $null = citool.exe --refresh -json; Start-Sleep 3;'
 @"
 <Configuration>
   <Networking>Disable</Networking>
   <MappedFolders>$(& $map "$root\release" 'C:\GD\release' 'true')$(& $map $PSScriptRoot 'C:\GD\packaging' 'true')$(& $map $back 'C:\GD\back' 'false')</MappedFolders>
-  <LogonCommand><Command>powershell -NoProfile -ExecutionPolicy Bypass -Command "&amp; C:\GD\packaging\test.ps1 -Machine -Result C:\GD\back\result.txt -Pictures C:\GD\back\pictures *&gt; C:\GD\back\all.txt; Set-Content C:\GD\back\done.txt `$LASTEXITCODE"</Command></LogonCommand>
+  <LogonCommand><Command>powershell -NoProfile -ExecutionPolicy Bypass -Command "$unsigned &amp; C:\GD\packaging\test.ps1 -Machine -Result C:\GD\back\result.txt -Pictures C:\GD\back\pictures *&gt; C:\GD\back\all.txt; Set-Content C:\GD\back\done.txt `$LASTEXITCODE"</Command></LogonCommand>
 </Configuration>
 "@ | Set-Content "$back\test.wsb" -Encoding UTF8
 Start-Process $box "`"$back\test.wsb`""
