@@ -1,7 +1,7 @@
 //! What Windows tells the windows, left as `Event`s for the loop.
 use super::*;
 
-pub(super) enum Event { Command(usize), Wake, Home, Key(u16), Char(char), Move(f32, f32, bool), Down(f32, f32, bool), Up(bool), Options(f32, f32, bool), Leave, Wheel(f32, bool), Active(bool, bool), Changed, Front, Quit, Screen }
+pub(super) enum Event { Command(usize), Wake, Home, Key(u16), Char(char), Move(f32, f32, bool), Down(f32, f32, bool), Up(bool), Options(f32, f32, bool), Leave, Wheel(f32, bool), Active(bool, bool), Changed, Front, Quit, Screen, Shown }
 thread_local! { pub(super) static EVENTS: RefCell<VecDeque<Event>> = const { RefCell::new(VecDeque::new()) }; }
 pub(super) static MAIN: OnceLock<isize> = OnceLock::new();
 
@@ -35,6 +35,8 @@ pub(super) unsafe extern "system" fn proc(h: HWND, m: u32, wp: WPARAM, lp: LPARA
         WM_MOUSEACTIVATE if guide => return LRESULT(MA_NOACTIVATE as isize),
         WM_DEVICECHANGE => push(Event::Changed),
         WM_DISPLAYCHANGE | WM_DPICHANGED => push(Event::Screen),
+        // also when another program does it: WinRust's taskbar shows a hidden window itself when its button is pressed
+        WM_SHOWWINDOW if !guide && wp.0 != 0 => push(Event::Shown),
         WM_CLOSE => { if guide { push(Event::Key(VK_ESCAPE.0)) } else { push(Event::Quit) } return LRESULT(0) }
         WM_ENDSESSION if wp.0 != 0 => push(Event::Quit),
         WM_ERASEBKGND => return LRESULT(1),

@@ -177,6 +177,8 @@ impl Host {
                 if self.guide_open { self.place_guide() }
             }
             Event::Front => if self.gaming && self.asleep && !system::game_in_front() { self.asleep = false; self.dirty = true },
+            // not by us: without this it would be on the screen and asleep
+            Event::Shown => if !self.gaming && unsafe { IsWindowVisible(self.main) }.as_bool() { self.appear() },
             Event::Quit => self.quit = true,
         }
     }

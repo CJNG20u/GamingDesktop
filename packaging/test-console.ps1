@@ -21,6 +21,10 @@ if (-not $Inside) {
 }
 
 if ($env:USERNAME -ne 'WDAGUtilityAccount') { throw 'only in Windows Sandbox' }
+# Smart App Control may be on in here and starts no unsigned program. Only this Sandbox changes, and it is gone when it closes.
+if ((Get-ItemProperty HKLM:\SYSTEM\CurrentControlSet\Control\CI\Policy -ErrorAction SilentlyContinue).VerifiedAndReputablePolicyState) {
+    Set-ItemProperty HKLM:\SYSTEM\CurrentControlSet\Control\CI\Policy VerifiedAndReputablePolicyState 0 -Type DWord; $null = citool.exe --refresh -json; Start-Sleep 3
+}
 $back = 'C:\back'; $dir = "$env:LOCALAPPDATA\GamingDesktop\gaming"
 Add-Type -AssemblyName System.Drawing, System.Windows.Forms
 Add-Type -ReferencedAssemblies System.Drawing -TypeDefinition @'
@@ -32,6 +36,8 @@ public static class W {
   [DllImport("user32", CharSet = CharSet.Unicode)] static extern int GetClassName(IntPtr h, StringBuilder s, int n);
   [DllImport("user32", CharSet = CharSet.Unicode)] static extern IntPtr FindWindow(string c, string n);
   [DllImport("user32")] static extern bool IsWindowVisible(IntPtr h);
+  [DllImport("user32")] static extern bool ShowWindowAsync(IntPtr h, int c);
+  [DllImport("user32")] static extern void SwitchToThisWindow(IntPtr h, bool alt);
   [DllImport("user32")] static extern bool GetWindowRect(IntPtr h, out RECT r);
   [DllImport("user32")] static extern void keybd_event(byte vk, byte scan, uint f, UIntPtr x);
   [DllImport("user32")] static extern void mouse_event(uint f, int x, int y, int d, UIntPtr e);
@@ -53,6 +59,8 @@ public static class W {
     double n = 0; foreach (var t in b) if (t.Value[1] == driver) n += t.Value[0] - (a.ContainsKey(t.Key) ? a[t.Key][0] : 0); return n; }
   public static void Init() { SetProcessDPIAware(); }
   public static string Front() { var s = new StringBuilder(64); GetClassName(GetForegroundWindow(), s, 64); return s.ToString(); }
+  // What the button on WinRust's taskbar does with a window that is hidden: shows it without asking its program.
+  public static void Unhide(string c) { var h = FindWindow(c, null); ShowWindowAsync(h, 5); System.Threading.Thread.Sleep(50); SwitchToThisWindow(h, true); }
   public static bool Shown(string c) { var h = FindWindow(c, null); return h != IntPtr.Zero && IsWindowVisible(h); }
   public static RECT Place(string c) { RECT r; GetWindowRect(FindWindow(c, null), out r); return r; }
   public static void Key(params byte[] vk) { foreach (var k in vk) keybd_event(k, 0, k >= 0x21 && k <= 0x2e ? 1u : 0u, UIntPtr.Zero); System.Threading.Thread.Sleep(40); Array.Reverse(vk); foreach (var k in vk) keybd_event(k, 0, (k >= 0x21 && k <= 0x2e ? 1u : 0u) | 2u, UIntPtr.Zero); System.Threading.Thread.Sleep(90); }
@@ -128,6 +136,9 @@ try {
         Guide; Press $DOWN; 1..16 | ForEach-Object { Press $DOWN }; Press $ENTER; Picture '10-guide-power'; Press $DOWN $DOWN $ENTER; Picture '11-guide-question'
         Press $ESC $ESC; $still = [W]::Shown('GamingDesktopGuide'); Press $ESC; Start-Sleep 1; $still -and -not [W]::Shown('GamingDesktopGuide') }
     Test 'to the desktop and back' { Start-Process C:\new.exe '--desktop' -Wait; $gone = Wait-For 5 { -not [W]::Shown('GamingDesktopMain') }; Guide; $g = [W]::Shown('GamingDesktopGuide'); Picture '12-guide-over-desktop'; Guide; Start-Process C:\new.exe '--toggle' -Wait; $gone -and $g -and (Wait-For 5 { [W]::Front() -eq 'GamingDesktopMain' }) }
+    Test 'shown again by a taskbar, it hears keys' {
+        Start-Process C:\new.exe '--desktop' -Wait; $gone = Wait-For 5 { -not [W]::Shown('GamingDesktopMain') }; [W]::Unhide('GamingDesktopMain'); $up = Wait-For 5 { [W]::Front() -eq 'GamingDesktopMain' }; Start-Sleep 2
+        $a = [W]::Look($w * 0.05, $h * 0.25, 300, 200, $null); Picture '12-shown-by-taskbar'; Press $TAB; Start-Sleep 1; $b = [W]::Look($w * 0.05, $h * 0.25, 300, 200, $null); Press $TAB $TAB $TAB $TAB; $gone -and $up -and $a -ne $b }
 
     # ---------- a fullscreen game
     $g = Game
