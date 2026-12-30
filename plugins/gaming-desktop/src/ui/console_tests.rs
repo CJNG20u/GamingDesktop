@@ -154,7 +154,7 @@ fn the_layout_settings_are_switched_and_kept() {
     let mut b = Bench::new(1920, 1080, 2);
     b.ui.s.bar = 0;
     for bar in [1, 2, 0] { assert_eq!(b.ui.act(Act::Set(1)), [Effect::Save]); assert_eq!(b.ui.s.bar, bar) }
-    for (i, get) in [(12, (|s: &Settings| s.stats) as fn(&Settings) -> bool), (13, |s| s.hints), (14, |s| s.reduced)] {
+    for (i, get) in [(13, (|s: &Settings| s.hints) as fn(&Settings) -> bool), (14, |s| s.reduced)] {
         let was = get(&b.ui.s);
         for page in [Page::Settings, Page::Look] { b.ui.page = page; b.draw(); assert!(b.ui.view.hits.iter().any(|h| h.act == Act::Set(i))) }
         assert_eq!(b.ui.act(Act::Set(i)), [Effect::Save]);
@@ -168,14 +168,19 @@ fn the_layout_settings_are_switched_and_kept() {
     assert!(b.ui.scene_name().starts_with("plain"));
 }
 
-/// Hiding the panel really takes it off the screen.
+/// The user's own wish: how busy the PC is stands on the Performance page and in the guide, over no other page.
 #[test]
-fn the_performance_panel_can_be_hidden() {
+fn only_the_performance_page_shows_the_load() {
     let mut b = Bench::new(1920, 1080, 2);
-    (b.ui.s.backdrop, b.ui.s.bar, b.ui.page) = (2, 0, Page::Library);
-    let shot = |b: &mut Bench, on: bool| { b.ui.s.stats = on; b.draw(); let p = b.s.pixels().unwrap(); (p.px[(1000 * 1920 + 60) * 4..(1000 * 1920 + 620) * 4].to_vec(), p.px[(300 * 1920) * 4..(301 * 1920) * 4].to_vec()) };
-    let (on, off) = (shot(&mut b, true), shot(&mut b, false));
-    assert!(on.0 != off.0 && on.1 == off.1);
+    (b.ui.s.backdrop, b.ui.s.bar) = (2, 0);
+    for page in [Page::Settings, Page::Library, Page::Apps, Page::Search, Page::Look, Page::Platforms, Page::Audio, Page::Weather, Page::Boost, Page::Updates, Page::Game("t:1".into()), Page::Perf] {
+        b.ui.page = page.clone();
+        let mut shot = |cpu: f32| { b.ui.heard(crate::perf::Sample { at: Instant::now(), cpu, used: 1 << 30, total: 4 << 30, gpu: None }); b.draw(); b.s.pixels().unwrap().px };
+        let _ = shot(10.0);
+        let same = shot(10.0) == shot(90.0);
+        assert_eq!((same, b.ui.shows_load()), (page != Page::Perf, page == Page::Perf), "{page:?}");
+        assert!(b.ui.view.hits.iter().all(|h| h.act != Act::Set(12)), "no switch for it either");
+    }
 }
 
 /// Only the games and the top bar: the user's own wish. What was there is in the menu of the person.
@@ -183,20 +188,19 @@ fn the_performance_panel_can_be_hidden() {
 fn discover_shows_only_games_and_the_top_bar() {
     let mut b = Bench::new(1920, 1080, 6);
     (b.ui.s.backdrop, b.ui.s.bar) = (2, 0);
-    let low = |b: &mut Bench, on: bool| { (b.ui.s.stats, b.ui.s.hints) = (on, on); b.draw(); b.s.pixels().unwrap().px[(960 * 1920) * 4..].to_vec() };
+    let low = |b: &mut Bench, on: bool| { b.ui.s.hints = on; b.draw(); b.s.pixels().unwrap().px[(960 * 1920) * 4..].to_vec() };
     assert!(low(&mut b, true) == low(&mut b, false), "no panels at the bottom");
     assert!(b.ui.view.hits.iter().all(|h| [top::SEC, taskbar::SEC_BAR, 11, discover::TILES, STAR].contains(&h.sec)));
     assert!(!b.ui.shows_load(), "nothing to measure for");
     b.ui.open_popup(Popup::Me);
     b.draw();
-    b.ui.s.stats = true;
     let four: Vec<Act> = b.ui.view.hits.iter().take(4).map(|h| h.act.clone()).collect();
     assert_eq!(four, [Act::Boost, Act::Go(Page::Perf), Act::Go(Page::Look), Act::Go(Page::Platforms)]);
     for page in [Page::Perf, Page::Look, Page::Platforms] {
         b.ui.open_popup(Popup::Me);
         b.ui.act(Act::Go(page.clone()));
         b.draw();
-        assert!(b.ui.page == page && b.ui.popup.is_none() && b.ui.shows_load());
+        assert!(b.ui.page == page && b.ui.popup.is_none() && b.ui.shows_load() == (page == Page::Perf));
     }
 }
 

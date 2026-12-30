@@ -14,6 +14,7 @@ with a controller, mouse or keyboard, and steps aside when you want the normal d
 ## Features
 
 - **Discover**: the chosen game's artwork fills the screen, with a row of your games below it and nothing else.
+- **On WinRust's taskbar** a controller button opens Gaming Desktop (setup adds it when WinRust is there; right-click it to unpin).
 - **Your picture at the top right** opens Gaming Mode, Performance, Customize, Game Platforms, audio and power.
 - **Library**: favorites, filters by platform, sorting, play time and size on disk. Games and apps
   can also be added by hand.
@@ -21,8 +22,8 @@ with a controller, mouse or keyboard, and steps aside when you want the normal d
   opens the result in that launcher. Gaming Desktop itself never buys or installs a game.
 - **Tools & Apps**: every program of the Start menu.
 - **Auto-hiding taskbar**, **gaming guide** and **Gaming Mode**: see below.
-- **Performance**: processor, memory, graphics card and video memory in a small panel on every page but Discover, and with graphs and free storage on a page.
-- **Customize**: themes, accent colors, your own background, and which panels are shown. *Reduced effects* is for slower PCs.
+- **Performance**: processor, memory, graphics card and video memory with graphs, free storage and a speed test on a page of their own.
+- **Customize**: themes, accent colors, your own background, and whether the button hints are shown. *Reduced effects* is for slower PCs.
 - **Game Platforms**: opens the launchers installed on this PC.
 - **Speed test** with Ookla's Speedtest program, which you install yourself (see [Optional](#optional)).
 - **Audio page**: volume, mute, and the default device for playback and microphone.
@@ -107,8 +108,8 @@ How much this helps depends on the PC; no performance gain is promised.
 
 ## Memory use
 
-In a Windows Sandbox (1520 x 823, seven games) Gaming Desktop 0.2.0 took about **14 MB** for itself on Discover and 38 MB once the load
-meters of other pages were shown; 67 and 105 MB with the parts of Windows it shares. On the developer's PC at 1920 x 1080, 0.1.0 took
+In a Windows Sandbox (1520 x 823, seven games) Gaming Desktop 0.2.0 took about **14 MB** for itself on Discover and 38 MB once the guide
+or the Performance page had been open; 67 and 105 MB with the parts of Windows it shares. On the developer's PC at 1920 x 1080, 0.1.0 took
 about 128 MB with everything counted. It changes with the screen, the artwork, the graphics driver and the size of the library. Hidden or
 behind a fullscreen game, its own threads sleep.
 

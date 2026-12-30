@@ -1,10 +1,10 @@
-//! The two panels at the bottom: how busy the PC is, and what the buttons do. Discover has neither: only games and the top bar.
+//! The panel at the bottom: what the buttons do. Not on Discover: only games and the top bar.
 use super::*;
 
 pub(super) const LOW: f32 = 76.0;
 
 impl Ui {
-    /// How far both are above the bottom edge: over the taskbar when that is always there, away while it comes up by itself.
+    /// How far it is above the bottom edge: over the taskbar when that is always there, away while it comes up by itself.
     fn panels_at(&self) -> Option<(f32, f32)> {
         let y = self.height - 32.0 - LOW;
         if self.s.bar == 1 { return Some((y - 62.0 * (self.height / 1080.0).min(1.0), 1.0)) }
@@ -12,29 +12,15 @@ impl Ui {
     }
 
     pub(super) fn panels(&mut self, c: &Canvas) {
-        if self.page == Page::Discover { return }
+        if self.page == Page::Discover || !self.s.hints { return }
         let Some((y, a)) = self.panels_at() else { return };
         if a < 1.0 { c.open_faded(R::new(0.0, y - 20.0, self.width, LOW + 60.0), a) }
-        let left = if self.s.stats && self.page != Page::Perf { self.load_panel(c, y) } else { 0.0 }; // that page shows the same in large
-        if self.s.hints { self.hints_panel(c, y, left) }
+        self.hints_panel(c, y);
         if a < 1.0 { c.close_faded() }
     }
 
     /// Whether anything on the screen says how busy the PC is. Otherwise nobody has to measure it.
-    pub fn shows_load(&self) -> bool { self.guide_open || self.page == Page::Perf || (self.s.stats && self.page != Page::Discover) }
-
-    fn load_panel(&mut self, c: &Canvas, y: f32) -> f32 {
-        let now = self.perf.now();
-        let r = R::new(34.0, y, 4.0 * 150.0 + 48.0, LOW);
-        self.dark_glass(c, r, LOW / 2.0);
-        for (i, (icon, name, value)) in [('\u{e950}', "CPU", now.cpu), ('\u{f211}', "GPU", now.gpu), ('\u{e964}', "RAM", now.ram), ('\u{e7f4}', "VRAM", now.vram)].into_iter().enumerate() {
-            let x = r.x + 38.0 + i as f32 * 152.0;
-            c.icon(icon, R::new(x, r.y, 36.0, r.h), 28, TEXT.a(0.92));
-            c.text(name, R::new(x + 48.0, r.y + 14.0, 90.0, 22.0), regular(17), TEXT.a(0.82), Align::Left);
-            c.text(&stats::percent(value), R::new(x + 48.0, r.y + 36.0, 90.0, 26.0), semibold(20), TEXT, Align::Left);
-        }
-        r.right()
-    }
+    pub fn shows_load(&self) -> bool { self.guide_open || self.page == Page::Perf }
 
     /// What A, B and Menu do now, in the words of the device that was used last.
     pub(super) fn hint_keys(&self) -> [(&'static str, &'static str); 3] {
@@ -43,14 +29,13 @@ impl Ui {
         [(keys[0], select), (keys[1], "Back"), (keys[2], "Options")]
     }
 
-    fn hints_panel(&mut self, c: &Canvas, y: f32, left: f32) {
+    fn hints_panel(&mut self, c: &Canvas, y: f32) {
         let color = |k: &str| match k { "A" => rgb(0x35b558), "B" => rgb(0xe2574c), _ => WHITE.a(0.16) };
         let keys = self.hint_keys();
         let f = regular(20);
         let cap = |k: &str| if k.chars().count() == 1 { 30.0 } else { c.g.text_width(k, semibold(15)) + 20.0 };
         let w = keys.iter().map(|k| cap(k.0) + 10.0 + c.g.text_width(k.1, f) + 32.0).sum::<f32>() + 42.0;
         let r = R::new(self.width - 32.0 - w, y, w, LOW);
-        if r.x < left + 12.0 { return }
         self.dark_glass(c, r, LOW / 2.0);
         let mut x = r.x + 37.0;
         for (key, what) in keys {

@@ -20,6 +20,7 @@
   #define Kept "Software\GamingDesktopTest\Setup"
   #define Data "GamingDesktopTest"
   #define Prefix "gdtest-"
+  #define Pins "{localappdata}\GamingDesktopTest\TaskBar"
   #define OutName "GamingDesktop-Setup-Test"
 #else
   #define Name "Gaming Desktop"
@@ -29,6 +30,7 @@
   #define Kept "Software\GamingDesktop\Setup"
   #define Data "GamingDesktop"
   #define Prefix ""
+  #define Pins "{userappdata}\Microsoft\Internet Explorer\Quick Launch\User Pinned\TaskBar"
   #define OutName "GamingDesktop-Setup-x64"
 #endif
 #define Exe "gaming-desktop.exe"
@@ -84,6 +86,8 @@ Source: "{#Stage}\{#Exe}"; DestDir: "{app}"; Flags: ignoreversion
 Name: "{group}\{#Name}"; Filename: "{app}\{#Exe}"
 Name: "{group}\Restore the Windows desktop"; Filename: "{app}\restore-explorer.cmd"; IconFilename: "{win}\explorer.exe"
 Name: "{autodesktop}\{#Name}"; Filename: "{app}\{#Exe}"; Tasks: desktopicon
+; the controller button on WinRust's taskbar: it shows the shortcuts of this folder, from its next start on. Windows' own ignores them
+Name: "{#Pins}\{#Name}"; Filename: "{app}\{#Exe}"; Comment: "Open Gaming Desktop"; Check: WantPin
 
 [Registry]
 ; "restore-explorer" is all that has to be typed into Task Manager's "Run new task". Programs with administrator rights do not
@@ -251,6 +255,12 @@ begin
   if HasRust then Result := False
   else if S <> '' then Result := S = 'yes'
   else Result := not WizardSilent and (Rust.SelectedValueIndex = 0);
+end;
+
+{ Once, with WinRust. Someone who took the button off the taskbar does not get it back with an upgrade. }
+function WantPin: Boolean;
+begin
+  Result := (HasRust or WantRust) and (not RegValueExists(HKCU, '{#Kept}', 'Pinned') or FileExists(ExpandConstant('{#Pins}\{#Name}.lnk')));
 end;
 
 function RustFile: String; begin Result := ExpandConstant('{tmp}\WinRust.exe'); end;
@@ -437,6 +447,7 @@ begin
   Keep('{#RunKey}', 'Gaming Desktop', 'Run');
   WriteBackupNote;
   WriteShortCommand;
+  if WantPin then RegWriteStringValue(HKCU, '{#Kept}', 'Pinned', '1');
   if not SetMode(Mode) then
     SuppressibleMsgBox('Windows did not accept the change of the desktop. Gaming Desktop is installed as a launcher.', mbError, MB_OK, IDOK);
   Done := True;

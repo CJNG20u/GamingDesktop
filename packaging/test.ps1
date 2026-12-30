@@ -132,6 +132,7 @@ try {
         Test 'live: a game is started from the page' { Wait-For 15 { Test-Path $mark } }
     }
     if ($Machine) {
+        function Snap($file) { Add-Type -AssemblyName System.Windows.Forms; $r = [Windows.Forms.SystemInformation]::VirtualScreen; $b = New-Object Drawing.Bitmap $r.Width, $r.Height; $g = [Drawing.Graphics]::FromImage($b); $g.CopyFromScreen($r.Location, [Drawing.Point]::Empty, $r.Size); $b.Save($file); $g.Dispose(); $b.Dispose() }
         $spooler = { (Get-Service Spooler).Status.ToString() }
         $look = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Themes\Personalize'
         $clear = { (Get-ItemProperty $look -ErrorAction SilentlyContinue).EnableTransparency }
@@ -147,8 +148,10 @@ try {
             Test 'live: Gaming Mode pauses services' { Wait-For 30 { (& $spooler) -eq 'Stopped' } }
             Test 'live: Gaming Mode turns transparency off' { Wait-For 5 { (& $clear) -eq 0 } }
             Start-Sleep 12 # while it says "Pausing services" it does not listen
+            if ($Pictures) { $null = Snap "$Pictures\gaming-mode-on.png" }
             $stage.Click($main, 169, 232) # the same button ends it
             Test 'live: services run again when it is switched off' { Wait-For 40 { (& $spooler) -eq 'Running' } }
+            if ($Pictures -and (& $spooler) -ne 'Running') { $null = Snap "$Pictures\gaming-mode-ignored.png" } # seen once in nine, cause unknown
             Test 'live: transparency is as before' { Wait-For 10 { (& $clear) -eq $before -or ($null -eq $before -and (& $clear) -eq 1) } }
             Start-Sleep 2; $stage.Click($main, 169, 232)
             $paused = Wait-For 30 { (& $spooler) -eq 'Stopped' }
@@ -187,8 +190,13 @@ function Test-Setup($setup, $root, $kept, $id, $name, $prefix) {
     Test 'setup: installs as launcher and changes no shell or start setting' { ((Run $setup ($quiet + "/LOG=`"$work\setup.log`"")) -eq 0) -and (Get-FileHash $exe).Hash -eq $good -and $null -eq (& $shell) -and $null -eq (& $start) }
     Test 'setup: Installed Apps, Start menu, restore-explorer' { (Get-ItemProperty $entry).DisplayName -eq $name -and (Get-ItemProperty $entry).DisplayVersion -and (Test-Path "$group\$name.lnk") -and (Test-Path "$group\Restore the Windows desktop.lnk") -and (Get-ItemProperty $paths).'(default)' -eq "$app\restore-explorer.cmd" -and (Get-Content $short) -match 'Programs' }
     Test 'setup: the installed program runs' { (Run $exe '--scan') -eq 0 }
+    $pin = if ($prefix) { "$realLocal\GamingDesktopTest\TaskBar\$name.lnk" } else { "$env:APPDATA\Microsoft\Internet Explorer\Quick Launch\User Pinned\TaskBar\$name.lnk" }
+    $rust = Test-Path 'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\WinRust'
+    Test "setup: button on WinRust's taskbar, only with WinRust ($rust)" { (Test-Path $pin) -eq $rust -and (-not $rust -or (New-Object -ComObject WScript.Shell).CreateShortcut($pin).TargetPath -eq $exe) }
+    Remove-Item $pin -ErrorAction SilentlyContinue # as someone who does not want it
     $null = & $spoil
     Test 'setup: upgrade replaces the program, start with Windows' { ((Run $setup ($quiet + '/MODE=startup')) -eq 0) -and (Get-FileHash $exe).Hash -eq $good -and (& $start) -eq "`"$exe`"" -and $null -eq (& $shell) }
+    Test 'setup: the upgrade does not bring that button back' { -not (Test-Path $pin) }
     Test 'setup: shell mode' { ((Run $setup ($quiet + '/MODE=shell')) -eq 0) -and (& $shell) -eq $line -and $null -eq (& $start) }
     Test 'setup: upgrade without /MODE keeps shell mode' { ((Run $setup $quiet) -eq 0) -and (& $shell) -eq $line }
     if ($prefix) {
@@ -204,6 +212,9 @@ function Test-Setup($setup, $root, $kept, $id, $name, $prefix) {
         $null = Run $setup ($quiet + '/MODE=shell')
     }
     Test 'uninstall: nothing is left, Windows starts Explorer' { ((& $remove) -eq 0) -and -not (Test-Path $app) -and -not (Test-Path $entry) -and -not (Test-Path $group) -and -not (Test-Path $paths) -and -not (Test-Path $short) -and -not (Test-Path $kept) -and $null -eq (& $shell) -and $null -eq (& $start) }
+
+    $null = Run $setup $quiet
+    Test 'uninstall: takes the button off as well' { (Test-Path $pin) -eq $rust -and (& $remove) -eq 0 -and -not (Test-Path $pin) }
 
     # someone who already had another shell and another start entry
     $other = "`"$work\Stand-in game.exe`" -x"

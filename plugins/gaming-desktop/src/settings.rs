@@ -26,7 +26,6 @@ pub struct Settings {
     /// Index into `BARS`.
     pub bar: usize,
     /// The floating panel with the load of the PC, and the one with the buttons.
-    pub stats: bool,
     pub hints: bool,
     /// No glass, glow or cross-fades.
     pub reduced: bool,
@@ -56,7 +55,7 @@ pub const SORTS: [&str; 3] = ["Recently played", "Name", "Size"];
 
 impl Default for Settings {
     fn default() -> Self {
-        Settings { favorites: vec![], launched: BTreeMap::new(), manual: vec![], close_apps: vec![], keep_services: vec![], rest_desktop: true, place: None, fahrenheit: weather::american(), scale: 1.0, bar: 0, stats: true, hints: true, reduced: false, theme: 0, accent: 0, backdrop: 0, picture: None, animations: true, download_art: true, hotkey: 0, guide_button: true, guide_over_games: true, installed_only: true, sort: 0 }
+        Settings { favorites: vec![], launched: BTreeMap::new(), manual: vec![], close_apps: vec![], keep_services: vec![], rest_desktop: true, place: None, fahrenheit: weather::american(), scale: 1.0, bar: 0, hints: true, reduced: false, theme: 0, accent: 0, backdrop: 0, picture: None, animations: true, download_art: true, hotkey: 0, guide_button: true, guide_over_games: true, installed_only: true, sort: 0 }
     }
 }
 
@@ -90,7 +89,6 @@ impl Settings {
             scale: v["scale"].as_f64().map_or(1.0, |s| s as f32).clamp(SCALES[0], SCALES[4]),
             // 0.1 knew only on and off
             bar: if v["taskbar"].is_u64() { pick("taskbar", BARS.len()) } else { !flag("auto_hide_bar", true) as usize },
-            stats: flag("stats_panel", d.stats),
             hints: flag("button_hints", d.hints),
             reduced: flag("reduced_effects", d.reduced),
             theme: pick("theme", THEMES.len()),
@@ -112,7 +110,7 @@ impl Settings {
         let v = json!({
             "favorites": self.favorites, "launched": self.launched,
             "manual": self.manual.iter().map(|m| json!({"name": m.name, "path": m.path, "game": m.game})).collect::<Vec<_>>(),
-            "close_apps": self.close_apps, "keep_services": self.keep_services, "rest_desktop": self.rest_desktop, "place": self.place.as_ref().map(Place::to_json), "fahrenheit": self.fahrenheit, "scale": self.scale, "taskbar": self.bar, "auto_hide_bar": self.bar != 1, "stats_panel": self.stats, "button_hints": self.hints, "reduced_effects": self.reduced, "theme": self.theme, "accent": self.accent, "backdrop": self.backdrop, "picture": self.picture, "animations": self.animations, "download_art": self.download_art, "hotkey": self.hotkey,
+            "close_apps": self.close_apps, "keep_services": self.keep_services, "rest_desktop": self.rest_desktop, "place": self.place.as_ref().map(Place::to_json), "fahrenheit": self.fahrenheit, "scale": self.scale, "taskbar": self.bar, "auto_hide_bar": self.bar != 1, "button_hints": self.hints, "reduced_effects": self.reduced, "theme": self.theme, "accent": self.accent, "backdrop": self.backdrop, "picture": self.picture, "animations": self.animations, "download_art": self.download_art, "hotkey": self.hotkey,
             "guide_button": self.guide_button, "guide_in_games": self.guide_over_games, "installed_only": self.installed_only, "sort": self.sort,
         });
         if let Some(d) = file.parent() { fs::create_dir_all(d)? }
@@ -135,7 +133,7 @@ mod tests {
     fn settings_come_back_as_they_were_and_a_broken_file_is_kept() {
         let d = std::env::temp_dir().join(format!("gaming-desktop-settings-{}", std::process::id()));
         let f = d.join("settings.json");
-        let mut s = Settings { close_apps: vec!["Slack".into()], keep_services: vec!["Printing".into()], rest_desktop: false, place: Some(Place { city: "Miami".into(), region: "Florida".into(), country: "United States".into(), lat: 25.77427, lon: -80.19366 }), fahrenheit: !weather::american(), scale: 1.15, hotkey: 2, sort: 1, bar: 2, stats: false, hints: false, reduced: true, theme: 2, accent: 3, backdrop: 1, picture: Some(r"C:\p\ü.jpg".into()), installed_only: false, ..Default::default() };
+        let mut s = Settings { close_apps: vec!["Slack".into()], keep_services: vec!["Printing".into()], rest_desktop: false, place: Some(Place { city: "Miami".into(), region: "Florida".into(), country: "United States".into(), lat: 25.77427, lon: -80.19366 }), fahrenheit: !weather::american(), scale: 1.15, hotkey: 2, sort: 1, bar: 2, hints: false, reduced: true, theme: 2, accent: 3, backdrop: 1, picture: Some(r"C:\p\ü.jpg".into()), installed_only: false, ..Default::default() };
         s.toggle_favorite("steam:730");
         s.launched.insert("steam:730".into(), 42);
         s.manual.push(Manual { name: "Ünicode \"game\"".into(), path: r"C:\Games\a b.exe".into(), game: true });

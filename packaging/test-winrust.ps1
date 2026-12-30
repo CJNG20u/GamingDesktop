@@ -105,7 +105,10 @@ try {
             Watch-Front 20; Picture 'gaming-desktop'
             Test 'Gaming Desktop is in front and no taskbar covers it' { [Front]::Now() -like '*GamingDesktopMain' -and [Front]::Bottom() -like '*GamingDesktopMain' }
             $null = Run "$app\gaming-desktop.exe" '--desktop'; Start-Sleep 8; Picture 'winrust-desktop'
+            Test "WinRust's taskbar has the button" { (Get-Content "$env:APPDATA\topbar-taskband\pins.log") -match '^ok \| .*gaming-desktop\.exe' }
             Test 'Switch to desktop gives WinRust''s desktop' { Wait-For 15 { & $up rust-explorer } }
+            Start-Process "$env:APPDATA\Microsoft\Internet Explorer\Quick Launch\User Pinned\TaskBar\Gaming Desktop.lnk"
+            Test 'the shortcut behind it brings Gaming Desktop back' { Wait-For 15 { [Front]::Now() -like '*GamingDesktopMain' } }
             $null = Run "$app\gaming-desktop.exe" '--quit'
             Set-ItemProperty $winlogon -Name Shell -Value (& $shell) # as it is
             Measure-Windows 'with WinRust'

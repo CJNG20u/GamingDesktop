@@ -7,10 +7,9 @@ impl Ui {
         let home = if self.home_button { "Opens the guide. Windows' Game Bar may open as well while another program is in front." } else { "This version of Windows does not give the button to programs. Use the shortcut below." };
         let open = || Err("Open".to_string());
         let go = Act::Go;
-        let rows: [(Act, &str, &str, Result<bool, String>); 20] = [
+        let rows: [(Act, &str, &str, Result<bool, String>); 19] = [
             (go(Page::Look), "Customize", "Themes, accent color, background and layout.", open()),
             (Act::Set(1), "Taskbar", "Auto-hide: at the bottom edge, or Down at the end of a page. Always visible. Disabled: only the console.", Err(BARS[self.s.bar].into())),
-            (Act::Set(12), "Performance panel", "Processor, graphics card and memory at the bottom left, except on Discover.", Ok(self.s.stats)),
             (Act::Set(13), "Button hints", "What the buttons do, at the bottom right, except on Discover.", Ok(self.s.hints)),
             (Act::Set(0), "Interface size", "Applied on top of the size your screen's resolution gives.", Err(format!("{:.0}%", self.s.scale * 100.0))),
             (Act::Set(2), "Animations", "Follows Windows as well: off there is off here.", Ok(self.s.animations)),
@@ -39,7 +38,6 @@ impl Ui {
         match i {
             0 => { let at = SCALES.iter().position(|s| (s - self.s.scale).abs() < 0.01).unwrap_or(2); self.s.scale = SCALES[(at + 1) % SCALES.len()] }
             1 => self.s.bar = (self.s.bar + 1) % BARS.len(),
-            12 => self.s.stats ^= true,
             13 => self.s.hints ^= true,
             14 => { self.s.reduced ^= true; self.drop_pictures() }
             2 => self.s.animations ^= true,

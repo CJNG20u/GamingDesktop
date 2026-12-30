@@ -96,7 +96,7 @@ try {
 
     # ---------- the same work for both versions
     $versions = @(); if (Test-Path "$back\in\old.exe") { $versions += , @('old', 'before      ', @{}) }
-    $versions += , @('new', 'now         ', @{ stats_panel = $true }); $versions += , @('new', 'now, reduced', @{ reduced_effects = $true })
+    $versions += , @('new', 'now         ', @{}); $versions += , @('new', 'now, reduced', @{ reduced_effects = $true })
     foreach ($v in $versions) {
         Keep $v[2]; Copy-Item "$back\in\$($v[0]).exe" "C:\$($v[0]).exe" -Force
         $null = [W]::SetCursorPos($w / 2, $h * 0.2); Begin "C:\$($v[0]).exe"; Start-Sleep 3

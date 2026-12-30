@@ -54,7 +54,7 @@ replaces nothing unless asked to (below), so switching between the two modes onl
   other programs are not in it.
 - Audio (Settings, or the taskbar's speaker): volume, mute and default device for playback and microphone. A device is made the
   default for every role, through `common/src/audio.rs`.
-- The panel at the bottom left and the Performance page show processor, graphics card (NVIDIA), memory and video memory, as any program may read them.
+- The Performance page and the guide show processor, graphics card (NVIDIA), memory and video memory, as any program may read them.
 - Time, date and weather are at the top right (`src/ui/weather_page.rs`); the city is chosen on the Weather page. `src/weather.rs` asks
   Open-Meteo every half hour while the window is shown. Its free service is for non-commercial use only and wants the credit that is shown:
   selling Gaming Desktop, or advertising in it, needs a paid plan or another service.
