@@ -5,6 +5,8 @@ use super::{popup::{Ending, POWER}, *};
 pub const GUIDE_W: f32 = 470.0;
 pub const GUIDE_H: f32 = 876.0;
 const SEC: u32 = 50;
+/// The running apps: the game is one of them and also what "Return to" leads to, so they need a section of their own.
+const SEC_APPS: u32 = 51;
 const K: f32 = 26.0;
 
 /// What the guide shows: itself, the power menu, or the question before ending the session.
@@ -73,7 +75,7 @@ impl Ui {
         let mut tip = None;
         for (i, win) in wins.iter().enumerate() {
             let r = R::new(x + i as f32 * 61.0, 234.0, 54.0, 54.0);
-            let l = self.hit(r, SEC, Act::Window(win.hwnd));
+            let l = self.hit(r, SEC_APPS, Act::Window(win.hwnd));
             c.fill(r, 13.0, WHITE.a(0.06 + 0.12 * l.hot));
             let slot = r.grow(-10.0);
             let art = Art { icon: Some(win.exe.clone()), ..Default::default() };

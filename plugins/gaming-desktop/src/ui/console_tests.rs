@@ -351,6 +351,24 @@ fn the_guide_leads_back_to_the_running_game() {
     assert_eq!(b.ui.act(Act::Boost), [Effect::Boost(true)], "Gaming Mode starts without a page");
 }
 
+/// The game is in the guide twice, as "Return to" and as a running app: down must not jump from one to the other.
+#[test]
+fn a_running_game_does_not_hold_the_guide_at_its_top() {
+    let mut b = Bench::new(1920, 1080, 6);
+    b.ui.controller = true;
+    b.ui.games[1].dir = Some(r"C:\Games\One".into());
+    let win = |h, exe: &str| system::Win { hwnd: h, title: "W".into(), exe: exe.into() };
+    b.ui.windows = vec![win(9, r"C:\Games\One\game.exe"), win(8, r"C:\other.exe")];
+    b.ui.guide_open = true;
+    b.ui.open_guide();
+    b.ui.draw_the_guide_for_test(&b.g);
+    for _ in 0..12 { b.ui.button_pressed(Button::Go(Dir::Down), true); }
+    assert_eq!(b.ui.guide.focus.as_ref().unwrap().1, Act::Power(PowerAct::Menu), "down leads to the last entry");
+    let (seen, hits) = walk(&mut b, true);
+    assert!(hits.iter().all(|h| seen.contains(h)));
+    assert_eq!(hits.iter().collect::<HashSet<_>>().len(), hits.len(), "two entries with one name");
+}
+
 /// Tiles and buttons stay clear of the taskbar, at every size of screen and interface.
 #[test]
 fn discover_leaves_room_for_the_taskbar() {
