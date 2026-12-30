@@ -45,6 +45,10 @@ struct Host {
     send: mpsc::Sender<Result_>, results: mpsc::Receiver<Result_>, cancel: Arc<AtomicBool>, stop_speed: Arc<AtomicBool>, stop_boost: Arc<AtomicBool>, quit: bool, rest: Rest, monitor: perf::Monitor,
     /// Started by Windows as the shell, and since when.
     arrived: Option<Instant>,
+    /// The guide was opened over a fullscreen game.
+    over_game: bool,
+    /// Chosen in the guide, carried out once the button is up: the game must not get the focus with the button still down.
+    later: Vec<Effect>,
 }
 
 pub fn run(command: usize, session: bool) -> i32 {
@@ -72,6 +76,9 @@ pub fn run(command: usize, session: bool) -> i32 {
     }
 }
 
+/// A key that chooses or goes back in the guide is still held.
+fn keys_down() -> bool { [VK_RETURN, VK_ESCAPE].iter().any(|k| unsafe { GetAsyncKeyState(k.0 as i32) } < 0) }
+
 fn screen(m: HMONITOR) -> RECT {
     let mut i = MONITORINFO { cbSize: size_of::<MONITORINFO>() as u32, ..Default::default() };
     unsafe { let _ = GetMonitorInfoW(m, &mut i); }
@@ -97,7 +104,7 @@ impl Host {
             let monitor = perf::Monitor::new(Arc::new(move |m| { let _ = told.send(Result_::Perf(m)); wake(); }));
             let mut h = Host {
                 main, guide, gfx: Gfx::new()?, surface: None, guide_surface: None, ui: Ui::new(s, loader), pad: Pad::default(), home: None, gaming: false, guide_open: false, front: false, asleep: false,
-                dirty: true, before: 0, ticked: Instant::now(), asked: None, looked: Instant::now(), down: None, send, results, cancel: Default::default(), stop_speed: Default::default(), stop_boost: Default::default(), quit: false, rest: Rest::default(), monitor, arrived: None,
+                dirty: true, before: 0, ticked: Instant::now(), asked: None, looked: Instant::now(), down: None, send, results, cancel: Default::default(), stop_speed: Default::default(), stop_boost: Default::default(), quit: false, rest: Rest::default(), monitor, arrived: None, over_game: false, later: vec![],
             };
             SetWinEventHook(EVENT_SYSTEM_FOREGROUND, EVENT_SYSTEM_FOREGROUND, None, Some(front), 0, 0, WINEVENT_OUTOFCONTEXT | WINEVENT_SKIPOWNPROCESS);
             h.ui.replaces = shell::replaces();
@@ -192,7 +199,7 @@ impl Host {
     fn press(&mut self, b: Button) {
         let e = self.ui.button_pressed(b, self.guide_open);
         self.dirty = true;
-        self.carry_out(e);
+        if self.guide_open { self.later.extend(e) } else { self.carry_out(e) }
     }
 
     fn active(&mut self, on: bool, guide: bool) {
@@ -215,6 +222,7 @@ impl Host {
             // behind the lock screen the controller must not start anything
             if !pressed.is_empty() && !system::locked() { for b in pressed { self.ui.keys = false; self.press(b) } }
             if was != self.pad.connected() { self.ui.controller = self.pad.connected(); self.ui.battery = self.pad.battery(); self.dirty = true }
+            if !self.later.is_empty() && self.pad.released() && !keys_down() { let e = std::mem::take(&mut self.later); self.carry_out(e) }
         } else if self.looked.elapsed() >= LOOK {
             // behind another program: once that is a fullscreen game, give everything back and stop
             self.looked = Instant::now();

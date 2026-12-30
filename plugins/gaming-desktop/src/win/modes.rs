@@ -65,6 +65,7 @@ impl Host {
         if game && !self.ui.s.guide_over_games { return }
         self.before = unsafe { GetForegroundWindow() }.0 as isize;
         (self.guide_open, self.ui.guide_open, self.dirty) = (true, true, true);
+        self.over_game = game;
         self.ui.open_guide();
         self.hear(false);
         self.status(); // the sound devices
@@ -73,9 +74,10 @@ impl Host {
         self.place_guide();
         let _ = self.paint();
         unsafe { let _ = ShowWindow(self.guide, SW_SHOWNOACTIVATE); }
-        // a game keeps the focus: the guide only lies over it. So does our own window, which passes its keys on; losing the
-        // focus would also bring the other desktop's taskbar up over it.
-        if !game && !self.front { fg::force(self.guide.0.cast()) }
+        // the game loses the focus, or it would hear the controller, the keys and the mouse as well. Our own window keeps it and
+        // passes its keys on; losing it would also bring the other desktop's taskbar up over it.
+        if !self.front { fg::force(self.guide.0.cast()) }
+        if let Some(h) = &self.home { h.alone(true) }
     }
 
     /// At the left edge of the screen that is being used.
@@ -92,10 +94,13 @@ impl Host {
     pub(super) fn close_guide(&mut self, back: bool) {
         if !self.guide_open { return }
         (self.guide_open, self.ui.guide_open) = (false, false);
+        self.later.clear();
+        if let Some(h) = &self.home { h.alone(false) }
         let ours = unsafe { GetForegroundWindow() } == self.guide;
+        // before it is hidden: Windows would choose the next window itself. A game that went down to the taskbar comes up again
+        if back && ours && self.before != 0 { system::show_window(self.before) }
         unsafe { let _ = ShowWindow(self.guide, SW_HIDE); }
         self.guide_surface = None;
-        if back && ours && self.before != 0 { fg::force(self.before as _) }
         if !self.gaming { self.release() }
         self.pad.reset();
     }

@@ -34,6 +34,9 @@ pub struct Pad { slot: Option<u32>, looked: u64, held: u16, dir: Option<Dir>, ag
 impl Pad {
     pub fn connected(&self) -> bool { self.slot.is_some() }
 
+    /// Every button is up again.
+    pub fn released(&self) -> bool { self.held == 0 }
+
     /// None: no controller, or one that does not tell.
     pub fn battery(&self) -> Option<Battery> {
         let mut b = XINPUT_BATTERY_INFORMATION::default();
@@ -78,6 +81,7 @@ impl Pad {
 static WINDOW: AtomicIsize = AtomicIsize::new(0);
 static MESSAGE: std::sync::atomic::AtomicU32 = std::sync::atomic::AtomicU32::new(0);
 const GUIDE: i32 = 1; // GameInputSystemButtonGuide
+const EXCLUSIVE_FOREGROUND_INPUT: i32 = 2; // GameInputExclusiveForegroundInput
 const EXCLUSIVE_FOREGROUND_GUIDE: i32 = 8; // GameInputExclusiveForegroundGuideButton
 
 /// `IGameInput` as GameInput.h of the Windows SDK lays it out; only the entries used here have types.
@@ -123,6 +127,11 @@ impl Home {
             Some(Home { input, token })
         }
     }
+
+    /// While the guide is open and in front, other programs that use GameInput do not see the controller.
+    pub fn alone(&self, on: bool) {
+        unsafe { ((*(*self.input).table).focus_policy)(self.input, EXCLUSIVE_FOREGROUND_GUIDE | if on { EXCLUSIVE_FOREGROUND_INPUT } else { 0 }) }
+    }
 }
 
 impl Drop for Home {
@@ -139,7 +148,10 @@ mod tests {
         assert!(p.step(0x1000, 0, 0, 0).is_empty(), "A was already down when the window came up");
         assert!(p.step(0, 0, 0, 10).is_empty());
         assert_eq!(p.step(0x1000, 0, 0, 20), [Button::A]);
+        assert!(!p.released(), "what A chose waits for it to come up");
         assert!(p.step(0x1000, 0, 0, 30).is_empty());
+        p.step(0, 0, 0, 40);
+        assert!(p.released());
         assert_eq!(p.step(8, 0, 0, 100), [Button::Go(Dir::Right)]);
         assert!(p.step(8, 0, 0, 200).is_empty());
         assert_eq!(p.step(8, 0, 0, 500), [Button::Go(Dir::Right)]);

@@ -8,7 +8,7 @@ impl Host {
                 Effect::Launch { id, name, what } => self.launch(id, name, what),
                 Effect::Desktop => {
                     // from the guide over a game: the game goes down to the taskbar and keeps running
-                    if self.guide_open && !self.front && system::game_in_front() { system::minimize(self.before) }
+                    if self.guide_open && self.over_game { system::minimize(self.before) }
                     self.hide(); if self.ui.replaces { std::thread::spawn(shell::give_desktop); }
                 }
                 Effect::Replace(on) => {

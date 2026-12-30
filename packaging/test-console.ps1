@@ -85,7 +85,7 @@ function Load([double]$s, [scriptblock]$do) {
 function Private { $app.Refresh(); $n = (Get-CimInstance Win32_PerfFormattedData_PerfProc_Process -Filter "IDProcess=$($app.Id)"); '{0,4:n0} MB own, {1,4:n0} MB working set' -f ($n.WorkingSetPrivate / 1MB), ($app.WorkingSet64 / 1MB) }
 $game = @'
 Add-Type -AssemblyName System.Windows.Forms; $f = New-Object Windows.Forms.Form; $f.FormBorderStyle = 'None'; $f.Text = 'Stand-in game'
-$f.Bounds = [Windows.Forms.Screen]::PrimaryScreen.Bounds; $f.StartPosition = 'Manual'; $f.BackColor = 'DarkSlateBlue'; $f.Add_Shown({ $f.Activate() }); [Windows.Forms.Application]::Run($f)
+$f.Bounds = [Windows.Forms.Screen]::PrimaryScreen.Bounds; $f.StartPosition = 'Manual'; $f.BackColor = 'DarkSlateBlue'; $f.Add_Shown({ $f.Activate() }); $f.KeyPreview = $true; $f.Add_KeyDown({ Add-Content C:\keys.txt $_.KeyCode }); $f.Add_KeyUp({ Add-Content C:\keys.txt "$($_.KeyCode) up" }); $f.Add_MouseDown({ Add-Content C:\keys.txt mouse }); [Windows.Forms.Application]::Run($f)
 '@
 $game | Set-Content C:\game.ps1
 function Game { Start-Process powershell '-NoProfile -WindowStyle Hidden -ExecutionPolicy Bypass -File C:\game.ps1' -PassThru }
@@ -134,10 +134,20 @@ try {
     Test 'a fullscreen game takes the front, and the console does nothing behind it' { $on = Wait-For 15 { [W]::Front() -like 'WindowsForms*' }; Start-Sleep 5; $a = [W]::Cycles($app); $l = Load 15; $b = [W]::Cycles($app); $own = [W]::Used($a, $b, 0); $ended = @($a.Keys | Where-Object { -not $b.ContainsKey($_) }).Count; Say ('MEASURED  behind a game: {0:n2} % of one core; in 15 s {1:n1} million cycles in own threads, {2:n1} in the graphics driver''s, {4} threads ended; {3}' -f $l, $own, [W]::Used($a, $b, 1), (Private), $ended); $on -and $own -lt 15 * (Get-CimInstance Win32_Processor).MaxClockSpeed * 0.001 } # under 0.1 % of one core
     Test 'the bottom edge brings nothing over the game' { $a = Dock; Point ($w / 2) ($h - 1); $b = Dock; Point ($w / 2) ($h * 0.3); ($a -eq $b) -and [W]::Front() -like 'WindowsForms*' }
     Test 'a second start does not cover the game' { Start-Process C:\new.exe -Wait; Start-Sleep 2; [W]::Front() -like 'WindowsForms*' }
-    Test 'the guide lies over the game, which keeps the focus' { Guide; $a = [W]::Shown('GamingDesktopGuide') -and [W]::Front() -like 'WindowsForms*'; Picture '13-guide-over-game'; Guide; $a -and -not [W]::Shown('GamingDesktopGuide') -and [W]::Front() -like 'WindowsForms*' }
+    # what the game hears, without the shortcut that opens the guide
+    function Heard { @(Get-Content C:\keys.txt -ErrorAction SilentlyContinue | Where-Object { $_ -match '^(Down|Up|Return|Escape|mouse)' }) -join ' ' }
+    Test 'the stand-in game hears keys' { Press $DOWN; Start-Sleep 1; (Heard) -like 'Down*' }
+    Test 'the guide over the game has the focus, the game hears nothing and gets the focus back' {
+        Remove-Item C:\keys.txt; Guide; $a = [W]::Shown('GamingDesktopGuide') -and [W]::Front() -eq 'GamingDesktopGuide'; Picture '13-guide-over-game'; Press $DOWN $DOWN $UP $ESC; Start-Sleep 1
+        $b = -not [W]::Shown('GamingDesktopGuide') -and [W]::Front() -like 'WindowsForms*'; Guide; Press $DOWN $ENTER; $null = Wait-For 5 { [W]::Front() -eq 'GamingDesktopMain' }; $h = Heard
+        if ($h) { Say "the game heard: $h" }; $a -and $b -and -not $h }
+    if (-not $g.HasExited) { $g.Kill() }; Start-Sleep 2; $g = Game; $null = Wait-For 15 { [W]::Front() -like 'WindowsForms*' }; Start-Sleep 2
     Test 'the guide leads from the game to the console' { Guide; $r = [W]::Place('GamingDesktopGuide'); Point (($r.l + $r.r) / 2) ($r.t + 172 * $u); [W]::Click($false); Wait-For 5 { [W]::Front() -eq 'GamingDesktopMain' } }
     if (-not $g.HasExited) { $g.Kill() }
     Test 'after the game the console is there' { Start-Sleep 2; [W]::Front() -eq 'GamingDesktopMain' }
+    $g = Game; $null = Wait-For 15 { [W]::Front() -like 'WindowsForms*' }; Start-Sleep 2
+    Test 'the guide leads from the game to the desktop' { Guide; $r = [W]::Place('GamingDesktopGuide'); Point (($r.l + $r.r) / 2) ($r.t + 717 * $u); [W]::Click($false); Wait-For 8 { [W]::Front() -notlike 'WindowsForms*' -and -not [W]::Shown('GamingDesktopMain') -and -not [W]::Shown('GamingDesktopGuide') } }
+    if (-not $g.HasExited) { $g.Kill() }
     End
 
     # ---------- the other two taskbars, and settings of the version before

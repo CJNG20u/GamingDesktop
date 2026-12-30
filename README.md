@@ -79,8 +79,9 @@ performance, volume, sound device, controller battery, settings and power. Resta
 **Ctrl + Alt + G** (the shortcut can be changed in Settings), or with the controller's Xbox button where Windows gives that button to
 programs; not every version of Windows 11 does. B or the Xbox button closes it.
 
-It is an ordinary window: nothing is loaded into the game. Over a fullscreen game the game keeps the focus, **so it hears the controller
-as well**. Settings can keep the guide away from games. A game in exclusive fullscreen may cover it.
+It is an ordinary window: nothing is loaded into the game. While it is open it has the focus instead of the game, so the
+controller, keys and mouse work the guide only. Some games pause then, and a game that reads the controller in the background still hears
+it. Settings can keep the guide away from games. A game in exclusive fullscreen may cover it or go down to the taskbar meanwhile.
 
 ## Auto-hiding taskbar
 

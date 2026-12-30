@@ -17,7 +17,7 @@ impl Ui {
             (go(Page::Audio), "Audio", "Volume, microphone, and which device plays the sound.", open()),
             (Act::Set(4), "Xbox Home button", home, Ok(self.s.guide_button)),
             (Act::Set(5), "Guide shortcut", "Opens the guide from the keyboard, also over the traditional desktop.", Err(HOTKEYS[self.s.hotkey].0.into())),
-            (Act::Set(6), "Guide over fullscreen games", "The game keeps the focus, so it hears the controller too. Off: the guide never appears over a game.", Ok(self.s.guide_over_games)),
+            (Act::Set(6), "Guide over fullscreen games", "The controller works the guide, not the game, while it is open. Off: the guide never appears over a game.", Ok(self.s.guide_over_games)),
             (Act::GameBar, "Windows Game Bar", "Choose in Windows whether the Home button opens the Game Bar too.", open()),
             (Act::ChooseBoost, "Gaming Mode", "Choose the services it pauses and the apps it closes.", open()),
             (Act::Set(3), "Download missing artwork", "Asks the game's own store for a cover this PC does not have. Kept on this PC.", Ok(self.s.download_art)),
