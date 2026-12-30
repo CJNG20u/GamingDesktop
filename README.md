@@ -7,7 +7,11 @@ with a controller, mouse or keyboard, and steps aside when you want the normal d
 > **Experimental.** Gaming Desktop is in early development and has been tested on very few PCs. Only [test versions](https://github.com/CJNG20u/GamingDesktop/releases/tag/gaming-desktop-v0.2.0-test.2)
 > have been published, the latest is 0.2.0 test version 2. Read [Recovery](#recovery) before you let it replace the Windows desktop.
 
-![The Discover page: the chosen game's picture over the whole screen, the bar with the tabs, and a row of games](docs/gaming-desktop/discover.png)
+<img width="3434" height="1367" alt="image" src="https://github.com/user-attachments/assets/af1124d6-442f-44ea-bbe3-460b6cd70b00" />
+
+<img width="653" height="1190" alt="image" src="https://github.com/user-attachments/assets/976a116a-006c-4ebc-8774-3f7df64c25ff" />
+
+
 
 *The screenshots show the real interface with made-up sample games and artwork.*
 
