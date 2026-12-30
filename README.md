@@ -5,7 +5,7 @@ with a controller, mouse or keyboard, and steps aside when you want the normal d
 
 > [!WARNING]
 > **Young software.** The latest release is [0.2.1](https://github.com/CJNG20u/GamingDesktop/releases/tag/gaming-desktop-v0.2.1). It has been
-> tested on very few PCs and is not code-signed, so Windows may [block it](#if-smart-app-control-blocks-it). Read [Recovery](#recovery) before you let it replace the Windows desktop.
+> tested on very few PCs and is not code-signed, so Windows may [block it](#smart-app-control). Read [Recovery](#recovery) before you let it replace the Windows desktop.
 
 <img width="3434" height="1367" alt="image" src="https://github.com/user-attachments/assets/af1124d6-442f-44ea-bbe3-460b6cd70b00" />
 
@@ -125,22 +125,22 @@ behind a fullscreen game, its own threads sleep.
 
 ## Install
 
-Download `GamingDesktop-Setup-x64.exe` from [release 0.2.1](https://github.com/CJNG20u/GamingDesktop/releases/tag/gaming-desktop-v0.2.1)
-and run it. It is not code-signed, so Windows may warn: choose *More info*, then *Run anyway*. There is a portable version too; how both
+1. **Turn Smart App Control off** if it is on: **Windows Security > App & browser control > Smart App Control settings > Off**. On many PCs it
+   is off already, and there is nothing to do. Read [what that means](#smart-app-control) first.
+2. Download `GamingDesktop-Setup-x64.exe` from [release 0.2.1](https://github.com/CJNG20u/GamingDesktop/releases/tag/gaming-desktop-v0.2.1) and run it.
+3. It is not code-signed, so Windows may warn: choose *More info*, then *Run anyway*.
+
+There is a portable version too; how both
 work is in [docs/packaging.md](docs/packaging.md). In short: the setup installs for your user only, needs no administrator rights,
 asks whether Gaming Desktop should be a launcher, start with Windows or be your desktop shell, and puts the earlier desktop setting back
 when it is uninstalled.
 
-### If Smart App Control blocks it
+### Smart App Control
 
-Gaming Desktop is not code-signed yet. Where Windows' Smart App Control is on, it may block the setup or the program, and there is no
-*Run anyway*. To use Gaming Desktop on such a PC, Smart App Control has to be off:
+Gaming Desktop is not code-signed yet. Where Windows' Smart App Control is on, it may block the setup or the program, without a *Run
+anyway*. That is why it has to be off. Leave the other protections of Windows on; they do not have to be changed.
 
-1. Open **Windows Security**, then **App & browser control**, then **Smart App Control settings**.
-2. Choose **Off**. If it is off already, something else is the cause: leave the other protections on.
-3. Run `GamingDesktop-Setup-x64.exe` again.
-
-Before you do this:
+Before you turn it off:
 
 - **It makes the whole PC less protected**, not only for this program: Windows then no longer stops other unknown programs this way. Download
   Gaming Desktop only from [this project's releases](https://github.com/CJNG20u/GamingDesktop/releases). If you are unsure, leave Smart App
