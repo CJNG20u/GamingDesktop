@@ -91,7 +91,7 @@ fn explorer_below() {
     let mut up: Option<Instant> = None;
     while !giving.is_finished() && up.is_none_or(|t| t.elapsed() < Duration::from_secs(10)) {
         if up.is_none() && settings::explorer_ready() { up = Some(Instant::now()) }
-        if desktop_in_front() && on_screen() { crate::win::run(0, false); }
+        if desktop_in_front() && on_screen() { crate::win::raise() }
         std::thread::sleep(Duration::from_millis(200));
     }
     let _ = giving.join();

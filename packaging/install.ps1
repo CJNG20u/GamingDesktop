@@ -1,10 +1,10 @@
 # Checks GamingDesktop-Setup-x64.exe against SHA256SUMS.txt and installs it, or upgrades an installed version.
-#   powershell -ExecutionPolicy Bypass -File install.ps1 [-Mode Launcher|Startup|Shell] [-Directory <folder>] [-DesktopIcon] [-WithWinRust]
-# -WithWinRust also installs WinRust for the whole PC: it replaces the taskbar, folder windows and Task Manager and turns Windows Search off.
+#   powershell -ExecutionPolicy Bypass -File install.ps1 [-Mode Launcher|Startup|Shell] [-Directory <folder>] [-DesktopIcon] [-WithPixelPerch]
+# -WithPixelPerch also installs Pixel Perch, a dock and a bar for the normal desktop. Without -Mode both then start at each sign-in.
 # Without -Mode a new installation is a plain launcher and an upgrade keeps what was chosen.
 # The checksum shows that the file is complete and unchanged since SHA256SUMS.txt was made. Get both from the project's own page.
 param(
-    [ValidateSet('Launcher', 'Startup', 'Shell')][string]$Mode, [string]$Directory, [switch]$DesktopIcon, [switch]$WithWinRust,
+    [ValidateSet('Launcher', 'Startup', 'Shell')][string]$Mode, [string]$Directory, [switch]$DesktopIcon, [switch]$WithPixelPerch,
     [string]$Setup = (Join-Path $PSScriptRoot 'GamingDesktop-Setup-x64.exe'),
     [string]$Checksums = (Join-Path $PSScriptRoot 'SHA256SUMS.txt'),
     [string]$Log = (Join-Path $env:TEMP 'GamingDesktop-install.log')
@@ -24,7 +24,7 @@ Write-Host "Checksum of $name is right."
 $options = @('/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORESTART', "/LOG=`"$Log`"")
 if ($Mode) { $options += "/MODE=$($Mode.ToLower())" }
 if ($Directory) { $options += "/DIR=`"$Directory`"" }
-if ($WithWinRust) { $options += '/WINRUST=yes' }
+if ($WithPixelPerch) { $options += '/PIXELPERCH=yes' }
 if ($DesktopIcon) { $options += '/MERGETASKS=desktopicon' }
 $p = Start-Process -FilePath $Setup -ArgumentList $options -PassThru -Wait
 if ($p.ExitCode -ne 0) { Stop-Here "setup ended with code $($p.ExitCode) and put everything back. Details: $Log" }

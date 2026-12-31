@@ -16,7 +16,6 @@ with a controller, mouse or keyboard, and steps aside when you want the normal d
 ## Features
 
 - **Discover**: the chosen game's artwork fills the screen, with a row of your games below it and nothing else.
-- **On WinRust's taskbar** a controller button opens Gaming Desktop (setup adds it when WinRust is there; right-click it to unpin).
 - **Your picture at the top right** opens Gaming Mode, Performance, Customize, Game Platforms, audio and power.
 - **Library**: favorites, filters by platform, sorting, play time and size on disk. Games and apps
   can also be added by hand.
@@ -32,6 +31,7 @@ with a controller, mouse or keyboard, and steps aside when you want the normal d
 - **Windows Update page**: looks for updates and installs the ones you choose. It never restarts the PC without being asked.
 - **Time, date and weather** for a city you pick.
 - **Switch to desktop** and back at any time.
+- **With Pixel Perch**, if you like: a dock and a bar for the normal desktop, installed by the same setup.
 
 | Library | Game page |
 |---|---|
@@ -151,12 +151,14 @@ Before you turn it off:
   screen may stay empty at the next sign-in; see [Recovery](#recovery).
 - **Turning it on again needs an up-to-date Windows 11.** Older versions only allow that after Windows is reset or installed again.
 
-### With WinRust
+### With Pixel Perch
 
-The setup can also install [WinRust](https://github.com/HuhDept/WinRust) 0.9.0, a separate program that replaces the taskbar, desktop, folder
-windows and Task Manager with lighter ones. In a Windows Sandbox this left roughly 300 MB more memory free; games were not measured. It
-changes Windows for everybody on the PC, needs an administrator, turns Windows Search off and updates itself. Do not choose it on a work PC.
-On a new installation it is selected; choose *Gaming Desktop only* to leave it out. Details and removal: [docs/packaging.md](docs/packaging.md).
+From version 0.3.0 the setup can also install [Pixel Perch](https://github.com/Rover1218/PixelPerch) 1.4.2 by Rover1218 (MIT License), a separate
+program with a dock and a bar for the normal desktop. Its official setup is inside ours, so nothing is downloaded. It is selected; choose
+*Gaming Desktop only* to leave it out. Both then start each time you sign in. In Gaming Desktop the Windows key opens Gaming Desktop's
+taskbar, on the normal desktop Pixel Perch's Start. If a program that runs as administrator is in front, the key opens Windows' own Start.
+
+Both together use more memory than Windows alone, about 190 MB on the developer's PC. Details and removal: [docs/packaging.md](docs/packaging.md).
 
 ## Build
 

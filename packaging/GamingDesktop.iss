@@ -4,9 +4,8 @@
 ; HKCU\...\Winlogon\Shell, and what was there is kept and put back.
 ;
 ; /MODE=launcher|startup|shell   how it starts (silent installs; without it an upgrade keeps what was chosen)
-; /WINRUST=yes|no               also installs WinRust (silent installs: no, unless said). Its official file is downloaded, or taken
-;                               from beside this setup, and must have the checksum below. It asks for administrator rights itself
-; /REMOVEWINRUST                for the uninstaller: also removes WinRust, for the whole PC
+; /PIXELPERCH=yes|no            also installs Pixel Perch, for this user, and has it start at every sign-in (silent installs: no, unless
+;                               said). Its official setup is inside this one: build.ps1 checks it. One that is installed keeps its version
 ; /DELETESETTINGS                for the uninstaller: also removes settings and artwork
 #ifndef Version
   #error Run build.ps1
@@ -34,9 +33,7 @@
   #define OutName "GamingDesktop-Setup-x64"
 #endif
 #define Exe "gaming-desktop.exe"
-#define RustVersion "0.9.0"
-#define RustSum "4fe374a3b960cc1a7d1cdcf80cecb418960c457b2ee693be333e57c7cb8ec55d"
-#define RustUrl "https://github.com/HuhDept/WinRust/releases/download/v" + RustVersion + "/WinRust.exe"
+#define PerchKey "Software\Microsoft\Windows\CurrentVersion\Uninstall\PixelPerch"
 #define Web "https://github.com/CJNG20u/GamingDesktop"
 
 [Setup]
@@ -81,13 +78,15 @@ Type: filesandordirs; Name: "{app}\previous"; Check: not KeepPrevious
 [Files]
 Source: "{#Stage}\*"; Excludes: "{#Exe}"; DestDir: "{app}"; Flags: ignoreversion
 Source: "{#Stage}\{#Exe}"; DestDir: "{app}"; Flags: ignoreversion
+#ifndef Test
+Source: "{#Perch}"; DestName: "PixelPerch-Setup.exe"; Flags: dontcopy
+Source: "PixelPerch-LICENSE.txt"; DestDir: "{app}"; Flags: ignoreversion
+#endif
 
 [Icons]
 Name: "{group}\{#Name}"; Filename: "{app}\{#Exe}"
 Name: "{group}\Restore the Windows desktop"; Filename: "{app}\restore-explorer.cmd"; IconFilename: "{win}\explorer.exe"
 Name: "{autodesktop}\{#Name}"; Filename: "{app}\{#Exe}"; Tasks: desktopicon
-; the controller button on WinRust's taskbar: it shows the shortcuts of this folder, from its next start on. Windows' own ignores them
-Name: "{#Pins}\{#Name}"; Filename: "{app}\{#Exe}"; Comment: "Open Gaming Desktop"; Check: WantPin
 
 [Registry]
 ; "restore-explorer" is all that has to be typed into Task Manager's "Run new task". Programs with administrator rights do not
@@ -105,15 +104,14 @@ Type: files; Name: "{app}\shell-backup.txt"
 Type: filesandordirs; Name: "{app}\previous"
 
 [Messages]
-WelcomeLabel2=This installs [name/ver] for your user account. It needs no administrator rights and replaces nothing of Windows.%n%nYou can add WinRust, which replaces parts of Windows with lighter programs. That is asked on a page of its own and needs an administrator.%n%nGaming Desktop is experimental software.
+WelcomeLabel2=This installs [name/ver] for your user account. It needs no administrator rights and replaces nothing of Windows.%n%nPixel Perch, a separate program with a dock and a bar for the normal desktop, can be installed with it. That is asked on a page of its own.%n%nGaming Desktop is experimental software.
 
 [Code]
 const
   Launcher = 0; Startup = 1; Shell = 2;
 var
-  Modes, Rust: TInputOptionWizardPage;
-  Download: TDownloadWizardPage;
-  WasRunning, Saved, Done, RustDone: Boolean;
+  Modes, Perch: TInputOptionWizardPage;
+  WasRunning, Saved, Done: Boolean;
 
 function Program_: String; begin Result := ExpandConstant('{app}\{#Exe}'); end;
 
@@ -189,6 +187,15 @@ begin
   SaveStringToFile(Folder + '\{#Prefix}restore-explorer.cmd', '@"' + Target + '" %*' + #13#10, False);
 end;
 
+{ Windows remembers beside the entry when somebody switched it off in Task Manager: choosing it here switches it on again. }
+procedure StartsAtSignIn(Value, Line: String);
+begin
+  RegWriteStringValue(HKCU, '{#RunKey}', Value, Line);
+#ifndef Test
+  RegDeleteValue(HKCU, 'Software\Microsoft\Windows\CurrentVersion\Explorer\StartupApproved\Run', Value);
+#endif
+end;
+
 function SetMode(Mode: Integer): Boolean;
 var S: String;
 begin
@@ -198,7 +205,7 @@ begin
     Result := RegQueryStringValue(HKCU, '{#Winlogon}', 'Shell', S) and (S = ShellLine);
     if not Result then PutBack('{#Winlogon}', 'Shell', 'Shell');
   end else Result := PutBack('{#Winlogon}', 'Shell', 'Shell');
-  if Mode = Startup then RegWriteStringValue(HKCU, '{#RunKey}', 'Gaming Desktop', '"' + Program_ + '"')
+  if Mode = Startup then StartsAtSignIn('Gaming Desktop', '"' + Program_ + '"')
   else PutBack('{#RunKey}', 'Gaming Desktop', 'Run');
 end;
 
@@ -242,71 +249,53 @@ end;
 
 function StartAgain: Boolean; begin Result := WasRunning and WizardSilent; end;
 
-{ ---------- WinRust ---------- }
+{ ---------- Pixel Perch ---------- }
 
-{ Not by its file: a removed WinRust leaves its own WinRust.exe behind, because it runs from there. }
-function HasRust: Boolean; begin Result := RegKeyExists(HKLM64, 'SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\WinRust'); end;
+{ The folder it is installed in, wherever that is; empty without it. }
+function PerchFolder: String;
+begin
+  if not RegQueryStringValue(HKCU, '{#PerchKey}', 'InstallLocation', Result) or not FileExists(Result + '\pixelperch.exe') then Result := '';
+end;
 
-{ An installed WinRust is never touched: it has its own updates. }
-function WantRust: Boolean;
+function WantPerch: Boolean;
 var S: String;
 begin
-  S := Lowercase(ExpandConstant('{param:WINRUST|}'));
-  if HasRust then Result := False
-  else if S <> '' then Result := S = 'yes'
-  else Result := not WizardSilent and (Rust.SelectedValueIndex = 0);
-end;
-
-{ Once, with WinRust. Someone who took the button off the taskbar does not get it back with an upgrade. }
-function WantPin: Boolean;
-begin
-  Result := (HasRust or WantRust) and (not RegValueExists(HKCU, '{#Kept}', 'Pinned') or FileExists(ExpandConstant('{#Pins}\{#Name}.lnk')));
-end;
-
-function RustFile: String; begin Result := ExpandConstant('{tmp}\WinRust.exe'); end;
-function RightRust(F: String): Boolean;
-begin
+#ifdef Test
   Result := False;
-  try Result := FileExists(F) and (CompareText(GetSHA256OfFile(F), '{#RustSum}') = 0); except end;
+#else
+  S := Lowercase(ExpandConstant('{param:PIXELPERCH|}'));
+  if S <> '' then Result := S = 'yes' else Result := not WizardSilent and (Perch.SelectedValueIndex = 0);
+#endif
 end;
 
-{ Before anything is changed. The answer is what went wrong. }
-function FetchRust: String;
+{ What a new one begins with: its dock in place of the taskbar, with its own Start, Search and Alt+Tab. }
+function FirstSettings: String;
 begin
-  Result := '';
-  if RightRust(RustFile) then exit;
-  if RightRust(ExpandConstant('{src}\WinRust.exe')) and CopyFile(ExpandConstant('{src}\WinRust.exe'), RustFile, False) and RightRust(RustFile) then exit;
-  try
-    if WizardSilent then DownloadTemporaryFile('{#RustUrl}', 'WinRust.exe', '{#RustSum}', nil)
-    else begin
-      Download.Clear;
-      Download.Add('{#RustUrl}', 'WinRust.exe', '{#RustSum}');
-      Download.Show;
-      try Download.Download; finally Download.Hide; end;
-    end;
-  except
-    Result := GetExceptionMessage;
+  Result := 'theme = "glass"' + #10 + '[general]' + #10 + 'start_with_windows = true' + #10 + 'alt_tab = "pixelperch"' + #10
+    + '[taskbar]' + #10 + 'enabled = true' + #10 + 'start_opens = "pixelperch"' + #10 + 'search_opens = "pixelperch"' + #10
+    + 'clock = true' + #10 + 'sound = true' + #10 + 'network = true' + #10;
+end;
+
+{ Gaming Desktop is installed already: what goes wrong here takes nothing back. }
+procedure InstallPerch;
+var Code: Integer; Folder, Why: String;
+begin
+  Folder := PerchFolder;
+  if Folder = '' then begin
+    WizardForm.StatusLabel.Caption := 'Installing Pixel Perch...';
+    Folder := ExpandConstant('{localappdata}\Programs\PixelPerch');
+    if not FileExists(Folder + '\data\config.toml') and ForceDirectories(Folder + '\data') then SaveStringToFile(Folder + '\data\config.toml', FirstSettings, False);
+    ExtractTemporaryFile('PixelPerch-Setup.exe');
+    if not Exec(ExpandConstant('{tmp}\PixelPerch-Setup.exe'), '--install-to "' + Folder + '"', '', SW_HIDE, ewWaitUntilTerminated, Code) then Why := SysErrorMessage(Code)
+    else if Code <> 0 then Why := 'its setup ended with code ' + IntToStr(Code)
+    else if PerchFolder = '' then Why := 'it is not where it should be';
+    if Why = '' then RegWriteStringValue(HKCU, '{#Kept}', 'PixelPerch', '{#PerchVersion}');
   end;
-  if (Result = '') and not RightRust(RustFile) then Result := 'the file is not the expected one';
-  if Result <> '' then Result := 'WinRust could not be downloaded: ' + Result + #13#10#13#10 + 'Nothing was changed. Try again, or go on without WinRust.';
+  Log('Pixel Perch: ' + Folder + ' ' + Why);
+  { its own setting "start with Windows" has the last word: with that off it takes this entry away again }
+  if Why = '' then StartsAtSignIn('PixelPerch', '"' + Folder + '\pixelperch.exe" --startup')
+  else SuppressibleMsgBox('Gaming Desktop is installed, but Pixel Perch is not: ' + Why + '.' + #13#10#13#10 + 'Run this setup again, or get it from github.com/Rover1218/PixelPerch.', mbError, MB_OK, IDOK);
 end;
-
-procedure InstallRust;
-var Code: Integer; Why: String;
-begin
-  WizardForm.StatusLabel.Caption := 'Installing WinRust. The screen may go dark for a moment...';
-  if not RightRust(RustFile) then Why := 'its file was changed'
-  else if not ShellExec('runas', RustFile, 'install all rust-explorer --yes', '', SW_HIDE, ewWaitUntilTerminated, Code) then Why := SysErrorMessage(Code)
-  else if Code <> 0 then Why := 'its setup ended with code ' + IntToStr(Code);
-  Log('WinRust: ' + Why);
-  RustDone := HasRust;
-  if RustDone then RegWriteStringValue(HKCU, '{#Kept}', 'WinRust', '{#RustVersion}');
-  if Why <> '' then SuppressibleMsgBox('Gaming Desktop is installed, but WinRust is not, or not completely: ' + Why + '.' + #13#10#13#10
-    + 'What it did is listed in %ProgramData%\plugin-launcher\install.log. If "WinRust" is in Installed apps, you can remove it there.', mbError, MB_OK, IDOK);
-end;
-
-{ Setup asks before CurStepChanged(ssPostInstall), where WinRust is installed. }
-function NeedRestart: Boolean; begin Result := RustDone or WantRust; end;
 
 { ---------- installing ---------- }
 
@@ -317,42 +306,27 @@ begin
   Modes.Add('Launcher only: I start it myself');
   Modes.Add('Start with Windows: it opens over the normal desktop after sign-in');
   Modes.Add('Desktop shell (experimental): it starts instead of the Windows desktop');
-  Modes.SelectedValueIndex := Launcher;
+  Modes.SelectedValueIndex := Startup;
   with TNewStaticText.Create(Modes) do begin
     Parent := Modes.Surface;
     Top := ScaleY(170); Width := Modes.SurfaceWidth; Height := ScaleY(110); AutoSize := False; WordWrap := True;
-    Caption := 'As the shell it is the first thing you see after signing in. "Switch to desktop" opens the normal desktop. Programs that '
-      + 'start with Windows may not start by themselves. The present setting is kept and comes back when you uninstall.' + #13#10#13#10
+    Caption := 'As the shell it is the first thing you see after signing in. "Switch to desktop" opens the normal desktop, '
+      + 'which loads behind it and starts your other programs. The present setting is kept and comes back when you uninstall.' + #13#10#13#10
       + 'If the screen ever stays empty: Ctrl+Alt+Del, Task Manager, Run new task, type  {#Prefix}restore-explorer';
   end;
-  Rust := CreateInputOptionPage(Modes.ID, 'A lighter Windows desktop', 'Do you want WinRust as well?',
-    'WinRust {#RustVersion} is a separate free program by Lemxy. It is downloaded from its own page (about 50 MB).', True, False);
-  Rust.Add('Gaming Desktop and WinRust (recommended on a gaming PC)');
-  Rust.Add('Gaming Desktop only');
-  Rust.SelectedValueIndex := 0;
-  with TNewStaticText.Create(Rust) do begin
-    Parent := Rust.Surface;
-    Top := ScaleY(110); Width := Rust.SurfaceWidth; Height := ScaleY(170); AutoSize := False; WordWrap := True;
-    Caption := 'WinRust changes Windows for everybody on this PC and needs an administrator:' + #13#10
-      + '-  the taskbar, desktop, folder windows and Task Manager are replaced' + #13#10
-      + '-  Windows Search is turned off (also in Start and Outlook); WinRust brings its own' + #13#10
-      + '-  it updates itself every hour' + #13#10#13#10
-      + 'It is not code-signed, and some antivirus programs warn about it. Do not choose it on a work PC. '
-      + 'Restart afterwards. To undo everything: Settings, Apps, Installed apps, WinRust, Uninstall.';
+  Perch := CreateInputOptionPage(Modes.ID, 'The normal desktop', 'Do you want Pixel Perch as well?',
+    'Pixel Perch {#PerchVersion} is a separate free program by Rover1218, for your user account.', True, False);
+  Perch.Add('Gaming Desktop and Pixel Perch');
+  Perch.Add('Gaming Desktop only');
+  Perch.SelectedValueIndex := 0;
+  with TNewStaticText.Create(Perch) do begin
+    Parent := Perch.Surface;
+    Top := ScaleY(110); Width := Perch.SurfaceWidth; Height := ScaleY(170); AutoSize := False; WordWrap := True;
+    Caption := 'It brings a dock in place of the taskbar and a bar at the top, with its own Start, Search and Alt+Tab, and starts each time '
+      + 'you sign in. In Gaming Desktop the Windows key opens Gaming Desktop''s own taskbar.' + #13#10#13#10
+      + 'If it is installed already, it keeps its version and settings.' + #13#10#13#10
+      + 'To remove it: Settings, Apps, Installed apps, PixelPerch, Uninstall. The normal taskbar comes back.';
   end;
-  Download := CreateDownloadPage('Downloading WinRust', 'From github.com/HuhDept/WinRust', nil);
-end;
-
-function ShouldSkipPage(Page: Integer): Boolean; begin Result := (Page = Rust.ID) and HasRust; end;
-
-function NextButtonClick(Page: Integer): Boolean;
-var Why: String;
-begin
-  Result := True;
-  if (Page <> wpReady) or WizardSilent or not WantRust then exit;
-  Why := FetchRust;
-  Result := Why = '';
-  if not Result then MsgBox(Why, mbError, MB_OK);
 end;
 
 { The folder is known from here on: what is chosen now is offered again. }
@@ -361,8 +335,6 @@ begin
   if (Page = Modes.ID) and (Modes.Tag = 0) then begin
     Modes.Tag := 1;
     if OurShell then Modes.SelectedValueIndex := Shell else if OurStart then Modes.SelectedValueIndex := Startup;
-    { an upgrade does not add it unasked }
-    if FileExists(Program_) then Rust.SelectedValueIndex := 1;
   end;
 end;
 
@@ -373,7 +345,7 @@ begin
   if S = 'shell' then Result := Shell
   else if S = 'startup' then Result := Startup
   else if S = 'launcher' then Result := Launcher
-  else if WizardSilent then begin if OurShell then Result := Shell else if OurStart then Result := Startup else Result := Launcher end
+  else if WizardSilent then begin if OurShell then Result := Shell else if OurStart or (WantPerch and not Saved) then Result := Startup else Result := Launcher end
   else Result := Modes.SelectedValueIndex;
 end;
 
@@ -383,15 +355,17 @@ begin
   S := Lowercase(ExpandConstant('{param:MODE|launcher}'));
   Result := (S = 'launcher') or (S = 'startup') or (S = 'shell');
   if not Result then SuppressibleMsgBox('/MODE must be launcher, startup or shell.', mbError, MB_OK, IDOK);
-  S := Lowercase(ExpandConstant('{param:WINRUST|no}'));
-  if (S <> 'yes') and (S <> 'no') then begin Result := False; SuppressibleMsgBox('/WINRUST must be yes or no.', mbError, MB_OK, IDOK); end;
+  S := Lowercase(ExpandConstant('{param:PIXELPERCH|no}'));
+  if (S <> 'yes') and (S <> 'no') then begin Result := False; SuppressibleMsgBox('/PIXELPERCH must be yes or no.', mbError, MB_OK, IDOK); end;
 end;
 
 function UpdateReadyMemo(Space, NewLine, User, Dir, Type_, Components, Group, Tasks: String): String;
 begin
   Result := Dir + NewLine + NewLine + 'How it starts:' + NewLine + Space + Modes.CheckListBox.ItemCaption[Mode];
-  if HasRust then Result := Result + NewLine + NewLine + 'WinRust is installed already and stays as it is.'
-  else if WantRust then Result := Result + NewLine + NewLine + 'WinRust {#RustVersion}, for everybody on this PC:' + NewLine + Space + 'replaces taskbar, desktop, folder windows and Task Manager,' + NewLine + Space + 'turns Windows Search off; restart afterwards';
+  if WantPerch then begin
+    Result := Result + NewLine + NewLine + 'Pixel Perch:' + NewLine + Space;
+    if PerchFolder <> '' then Result := Result + 'stays as it is and starts when you sign in' else Result := Result + 'version {#PerchVersion}, starts when you sign in';
+  end;
   if Tasks <> '' then Result := Result + NewLine + NewLine + Tasks;
 end;
 
@@ -431,7 +405,6 @@ function PrepareToInstall(var NeedsRestart: Boolean): String;
 begin
   Result := '';
   if not ItRuns then begin Result := 'Gaming Desktop does not run on this PC. Nothing was changed.'; exit; end;
-  if WantRust then begin Result := FetchRust; if Result <> '' then exit; end;
   if not StopIt then begin Result := 'Gaming Desktop is still running. Close it with Alt+F4 and try again.'; exit; end;
   if FileExists(Program_) then begin
     DelTree(ExpandConstant('{app}\previous'), True, True, True);
@@ -447,12 +420,11 @@ begin
   Keep('{#RunKey}', 'Gaming Desktop', 'Run');
   WriteBackupNote;
   WriteShortCommand;
-  if WantPin then RegWriteStringValue(HKCU, '{#Kept}', 'Pinned', '1');
   if not SetMode(Mode) then
     SuppressibleMsgBox('Windows did not accept the change of the desktop. Gaming Desktop is installed as a launcher.', mbError, MB_OK, IDOK);
   Done := True;
   DelTree(ExpandConstant('{app}\previous'), True, True, True);
-  if WantRust then InstallRust;
+  if WantPerch then InstallPerch;
 end;
 
 procedure DeinitializeSetup;
@@ -466,33 +438,13 @@ end;
 
 { ---------- uninstalling ---------- }
 
-function RustExe: String; begin Result := ExpandConstant('{commonpf64}\WinRust\WinRust.exe'); end;
-
-{ WinRust cannot delete the file it runs from, so that is done after it, with the same administrator rights. The file stays
-  while WinRust is still registered: then its removal is not complete and has to be repeated with it. WinRust renames a file it
-  replaces to .old, also one left from before; those are deleted by name, and the folder only when nothing else is in it. }
-procedure RemoveRust;
-var Code: Integer; Rest, Line: String;
-begin
-  Rest := '(del /f /q "' + RustExe + '" "' + RustExe + '.old" "' + ExtractFileDir(RustExe) + '\WinRust Updater.exe.old" & rmdir "' + ExtractFileDir(RustExe) + '")';
-  if HasRust then
-    Line := '"' + RustExe + '" rollback --yes && (("' + ExpandConstant('{sys}\reg.exe') + '" query HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\WinRust /reg:64 >nul 2>&1 || ' + Rest + ') & exit 0)'
-  else Line := Rest;
-  ShellExec('runas', ExpandConstant('{sys}\cmd.exe'), '/d /s /c "' + Line + '"', '', SW_HIDE, ewWaitUntilTerminated, Code);
-  Log('WinRust removed: code ' + IntToStr(Code));
-end;
-
 procedure CurUninstallStepChanged(Step: TUninstallStep);
-var Code, I: Integer; Folder, S: String; Wipe, Also: Boolean;
+var Code, I: Integer; Folder, S: String; Wipe: Boolean;
 begin
-  if (Step = usPostUninstall) and (HasRust or FileExists(RustExe) or FileExists(RustExe + '.old')) then begin
-    Also := Pos('/REMOVEWINRUST', Uppercase(GetCmdTail)) > 0;
-    if not Also and not UninstallSilent and RegQueryStringValue(HKCU, '{#Kept}', 'WinRust', S) then
-      Also := not HasRust or (MsgBox('WinRust was installed together with Gaming Desktop. Remove it too, for everybody on this PC?' + #13#10#13#10 + 'The normal Windows taskbar, search and Task Manager come back. Restart afterwards.', mbConfirmation, MB_YESNO or MB_DEFBUTTON2) = IDYES);
-    if Also then RemoveRust;
-    if Also and HasRust then
-      SuppressibleMsgBox('WinRust could not be removed completely. Use Settings, Apps, Installed apps, WinRust, Uninstall.', mbError, MB_OK, IDOK);
-  end;
+  { it has a window of its own for that, which also asks about its settings }
+  if (Step = usPostUninstall) and not UninstallSilent and RegQueryStringValue(HKCU, '{#Kept}', 'PixelPerch', S) and (PerchFolder <> '') then
+    if MsgBox('Pixel Perch was installed together with Gaming Desktop. Remove it too?', mbConfirmation, MB_YESNO or MB_DEFBUTTON2) = IDYES then
+      Exec(PerchFolder + '\pixelperch.exe', '--uninstall', '', SW_SHOWNORMAL, ewNoWait, Code);
   if Step = usUninstall then begin
     { first of all: from here on Windows starts a desktop that exists }
     if not PutBack('{#Winlogon}', 'Shell', 'Shell') then begin

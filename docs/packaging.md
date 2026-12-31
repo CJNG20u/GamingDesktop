@@ -3,7 +3,7 @@
     powershell -ExecutionPolicy Bypass -File packaging\build.ps1            # makes release\
     powershell -ExecutionPolicy Bypass -File packaging\test.ps1             # safe beside a Gaming Desktop in use
     powershell -ExecutionPolicy Bypass -File packaging\test-in-sandbox.ps1  # everything, in Windows Sandbox
-    powershell -ExecutionPolicy Bypass -File packaging\test-winrust.ps1 -WinRust <WinRust.exe>   # with WinRust, over real restarts
+    powershell -ExecutionPolicy Bypass -File packaging\test-pixelperch.ps1  # with Pixel Perch, over real restarts, in Windows Sandbox
     powershell -ExecutionPolicy Bypass -File packaging\test-console.ps1 -New <exe> [-Old <exe>]   # the window itself: mouse, keys, guide, load
 
 Building needs Rust, a Windows SDK and Inno Setup 6.7 (`winget install JRSoftware.InnoSetup`). Using the packages needs only Windows 11 x64.
@@ -33,19 +33,19 @@ Xbox button are used only where Windows has them. Nothing of WinRust's other pro
 It is for one user on purpose: the desktop is a setting of each user, and removing a program that others share would leave them with an
 empty screen.
 
-## With WinRust
+## With Pixel Perch
 
-The setup can also install [WinRust](https://github.com/HuhDept/WinRust) 0.9.0, a separate program with its own maintainer. It is not in our
-packages: the setup downloads the official `WinRust.exe` and accepts only that file, by its SHA-256 (`RustSum` in `GamingDesktop.iss`). For a
-PC without internet, put `WinRust.exe` beside the setup.
+The setup contains the official `PixelPerch-Setup.exe` of [Pixel Perch](https://github.com/Rover1218/PixelPerch) 1.4.2, a separate program with
+its own maintainer (MIT License, installed as `PixelPerch-LICENSE.txt`). `build.ps1` downloads it once and accepts only that file, by its
+SHA-256 (`$perchSum`). For a newer version change `$perchVersion` and `$perchSum` there.
 
-- WinRust changes Windows for everybody on the PC and asks for administrator rights. It replaces the taskbar, desktop, folder windows and
-  Task Manager, turns Windows Search off, and updates itself every hour. Restart afterwards.
-- A WinRust that is already installed is left as it is. An upgrade of Gaming Desktop does not select it.
-- Silent: `/WINRUST=yes`, or `install.ps1 -WithWinRust`. Without that a silent installation leaves it out.
-- To remove it: Installed apps, WinRust. The uninstaller of Gaming Desktop offers it too; silent: `/REMOVEWINRUST`.
-- Known problem in WinRust 0.9.0: when the screen changes size right at sign-in (Remote Desktop, a virtual machine), its bar can stay over the
-  bottom of Gaming Desktop until the bar is started again.
+- It is installed for this user in `%LOCALAPPDATA%\Programs\PixelPerch`, without administrator rights, and starts at every sign-in:
+  `HKCU\...\CurrentVersion\Run`, value `PixelPerch`. As the desktop shell Gaming Desktop comes first, then Explorer, which starts it.
+- A new one begins with its dock, Start, Search and Alt+Tab switched on.
+- One that is installed already keeps its version and settings; the setup only makes sure that it starts. If "start with Windows" is off
+  in Pixel Perch's own settings, it removes that entry again.
+- Silent: `/PIXELPERCH=yes`, or `install.ps1 -WithPixelPerch`. A new silent installation with it uses `/MODE=startup` unless another is given.
+- To remove it: Installed apps, PixelPerch. The uninstaller of Gaming Desktop offers it too, but not when it runs silently.
 
 ## Upgrades and failures
 

@@ -1,6 +1,6 @@
 # Makes the packages in release\: setup, portable zip, scripts and SHA256SUMS.txt. Installs and publishes nothing.
 #   powershell -ExecutionPolicy Bypass -File packaging\build.ps1 [-Iscc <path to ISCC.exe>]
-# Needs Rust, a Windows SDK and Inno Setup 6.7 or later (winget install JRSoftware.InnoSetup).
+# Needs Rust, a Windows SDK and Inno Setup 6.7 or later (winget install JRSoftware.InnoSetup). Downloads Pixel Perch's setup once.
 param([string]$Iscc)
 $ErrorActionPreference = 'Stop'
 $root = Split-Path $PSScriptRoot
@@ -11,6 +11,16 @@ if (-not $Iscc) {
 }
 $version = ([regex]'(?m)^version = "([^"]+)"').Match((Get-Content "$root\plugins\gaming-desktop\Cargo.toml" -Raw)).Groups[1].Value
 if ((Get-Content "$root\plugins\gaming-desktop\app.rc" -Raw) -notmatch [regex]::Escape("`"FileVersion`", `"$version`"")) { throw "app.rc does not say version $version" }
+
+# ---------- Pixel Perch, which the setup can install as well: its official file, and only that
+$perchVersion = '1.4.2'; $perchSum = 'cb25f2136c7e89394df3341f192ee51bf59d2c60cffe4a60ed392bf9271d60d2'
+$perch = "$root\target\pixelperch\$perchVersion\PixelPerch-Setup.exe"
+if (-not (Test-Path $perch)) {
+    New-Item -ItemType Directory -Force (Split-Path $perch) | Out-Null
+    [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
+    (New-Object Net.WebClient).DownloadFile("https://github.com/Rover1218/PixelPerch/releases/download/v$perchVersion/PixelPerch-Setup.exe", $perch)
+}
+if ((Get-FileHash $perch).Hash -ne $perchSum) { throw "$perch is not the official file: delete it and try again" }
 
 # ---------- the program: messages must not carry the folders of the PC that built it
 $cargoHome = if ($env:CARGO_HOME) { $env:CARGO_HOME } else { "$env:USERPROFILE\.cargo" }
@@ -60,7 +70,7 @@ Add-Type -AssemblyName System.IO.Compression.FileSystem
 New-Item -ItemType Directory "$out\test" | Out-Null
 foreach ($kind in @(), @('/DTest')) {
     $dir = if ($kind) { "$out\test" } else { $out }
-    & $Iscc /Qp "/DVersion=$version" "/DStage=$stage" "/DOut=$dir" @kind "$PSScriptRoot\GamingDesktop.iss"
+    & $Iscc /Qp "/DVersion=$version" "/DStage=$stage" "/DOut=$dir" "/DPerch=$perch" "/DPerchVersion=$perchVersion" @kind "$PSScriptRoot\GamingDesktop.iss"
     if ($LASTEXITCODE) { throw 'Inno Setup failed' }
 }
 Copy-Item "$PSScriptRoot\install.ps1", "$PSScriptRoot\uninstall.ps1", "$PSScriptRoot\restore-explorer.ps1" $out

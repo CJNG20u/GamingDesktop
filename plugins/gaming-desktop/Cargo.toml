@@ -1,6 +1,6 @@
 [package]
 name = "gaming-desktop"
-version = "0.2.1"
+version = "0.3.0"
 edition = "2024"
 autobins = false
 license = "MIT OR Apache-2.0"

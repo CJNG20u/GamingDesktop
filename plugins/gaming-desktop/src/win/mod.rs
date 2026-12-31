@@ -54,6 +54,13 @@ struct Host {
     win_key: Option<winkey::WinKey>,
 }
 
+/// Brings the running window to the front. Not with `run`: that takes the mark of the running program, and `--shell`, which lives on,
+/// would keep it. After a crash no new window could start.
+pub fn raise() {
+    let Ok(h) = (unsafe { FindWindowW(CLASS, None) }) else { return };
+    unsafe { let _ = AllowSetForegroundWindow(ASFW_ANY); let _ = PostMessageW(Some(h), COMMAND, WPARAM(0), LPARAM(0)); }
+}
+
 pub fn run(command: usize, session: bool) -> i32 {
     unsafe {
         let one = CreateMutexW(None, false, w!("Local\\GamingDesktop-Gaming"));
