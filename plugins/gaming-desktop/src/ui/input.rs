@@ -26,6 +26,7 @@ impl Ui {
     pub fn click(&mut self, x: f32, y: f32, guide: bool) -> Vec<Effect> {
         self.over(x, y, guide);
         if !guide && self.beside_popup(x, y) { self.close_popup(); return vec![] }
+        if !guide { self.dismiss_bar() }
         let v = if guide { &self.guide } else { &self.view };
         v.hover.clone().map_or(vec![], |(_, a)| self.act(a))
     }
@@ -97,7 +98,7 @@ impl Ui {
             // the first press only shows where the focus is
             Button::Go(_) if !was && self.visible_focus(guide) => vec![],
             Button::Go(d) => { self.step(d, guide); vec![] }
-            Button::A => if self.visible_focus(guide) { let a = if guide { self.guide.focus.clone() } else { self.view.focus.clone() }; { let (sec, act) = a.unwrap(); if sec == super::taskbar::SEC_BAR && matches!(act, Act::Go(_) | Act::Search) { self.view.focus = None } self.act(act) } } else { self.step(Dir::Right, guide); vec![] },
+            Button::A => if self.visible_focus(guide) { self.called = false; let a = if guide { self.guide.focus.clone() } else { self.view.focus.clone() }; { let (sec, act) = a.unwrap(); if sec == super::taskbar::SEC_BAR && matches!(act, Act::Go(_) | Act::Search) { self.view.focus = None } self.act(act) } } else { self.step(Dir::Right, guide); vec![] },
             Button::B if guide => if self.guide_back() { vec![] } else { vec![Effect::CloseGuide] },
             Button::B | Button::Menu if self.popup.is_some() => { self.close_popup(); vec![] }
             Button::B if self.in_bar() => { self.leave_bar(); vec![] }

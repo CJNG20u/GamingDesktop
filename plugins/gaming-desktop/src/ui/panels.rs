@@ -62,4 +62,4 @@ impl Ui {
     }
 }
 /// Messages come below the tabs: nothing they cover there can be pressed.
-const TOP_NOTE: f32 = 100.0;
+const TOP_NOTE: f32 = 78.0;

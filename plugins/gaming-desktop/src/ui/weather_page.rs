@@ -69,8 +69,8 @@ impl Ui {
     /// In the top bar between the tabs and the bell: whole where there is room, else sign and degrees; nothing without a city.
     pub(super) fn weather_sign(&mut self, c: &Canvas, left: f32, right: f32) {
         let Some(p) = self.s.place.clone() else { return };
-        let room = right - left - 14.0;
-        if room < 58.0 { return }
+        let room = right - left - 12.0;
+        if room < 44.0 { return }
         let now = self.weather.now.filter(|n| n.1.elapsed() < OLD).map(|n| n.0);
         let (icon, degrees, look) = match now {
             Some(n) => (n.look().0, n.degrees(self.s.fahrenheit), n.look().1),
@@ -79,20 +79,20 @@ impl Ui {
         let main = format!("{degrees} {look}");
         // the service wants to be named beside its data
         let city = format!("{} · Open-Meteo", p.city);
-        let full = c.g.text_width(&main, semibold(17)).max(c.g.text_width(&city, regular(14))).ceil() + 62.0;
+        let full = c.g.text_width(&main, semibold(14)).max(c.g.text_width(&city, regular(12))).ceil() + 48.0;
         let whole = full <= room;
-        let w = if whole { full } else { 58.0 };
-        let b = R::new(right - 8.0 - w, 26.0, w, 58.0);
+        let w = if whole { full } else { 44.0 };
+        let b = R::new(right - 6.0 - w, 20.0, w, 44.0);
         let l = self.hit(b, top::SEC, Act::Go(Page::Weather));
-        c.fill(b, 14.0, WHITE.a(0.10 * l.hot));
-        let sign = if whole { R::new(b.x + 8.0, b.y, 32.0, b.h) } else { R::new(b.x, b.y + 4.0, b.w, 28.0) };
+        c.fill(b, 11.0, WHITE.a(0.10 * l.hot));
+        let sign = if whole { R::new(b.x + 6.0, b.y, 26.0, b.h) } else { R::new(b.x, b.y + 3.0, b.w, 21.0) };
         // the icon font has no snowflake
-        if icon == '\u{2744}' { c.text("\u{2744}\u{fe0e}", sign, regular(22), TEXT, Align::Center) } else { c.icon(icon, sign, 22, TEXT) }
+        if icon == '\u{2744}' { c.text("\u{2744}\u{fe0e}", sign, regular(17), TEXT, Align::Center) } else { c.icon(icon, sign, 17, TEXT) }
         if whole {
-            c.text(&main, R::new(b.x + 48.0, b.y + 6.0, w - 54.0, 24.0), semibold(17), TEXT, Align::Left);
-            c.text(&city, R::new(b.x + 48.0, b.y + 31.0, w - 54.0, 20.0), regular(14), TEXT.a(0.8), Align::Left);
-        } else { c.text(&degrees, R::new(b.x, b.y + 31.0, b.w, 22.0), semibold(15), TEXT, Align::Center) }
-        self.ring(c, b, 14.0, &l);
+            c.text(&main, R::new(b.x + 38.0, b.y + 4.0, w - 42.0, 19.0), semibold(14), TEXT, Align::Left);
+            c.text(&city, R::new(b.x + 38.0, b.y + 23.0, w - 42.0, 17.0), regular(12), TEXT.a(0.8), Align::Left);
+        } else { c.text(&degrees, R::new(b.x, b.y + 23.0, b.w, 18.0), semibold(12), TEXT, Align::Center) }
+        self.ring(c, b, 11.0, &l);
     }
 
     pub(super) fn weather_page(&mut self, c: &Canvas, r: R, y: f32) -> f32 {

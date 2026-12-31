@@ -39,7 +39,17 @@ impl Ui {
         let to = bar().find(|h| matches!(h.act, Act::Pin(_) | Act::Window(_))).or_else(|| bar().next()).map(|h| (h.sec, h.act.clone()));
         self.left = std::mem::replace(&mut self.view.focus, to);
     }
-    pub(super) fn leave_bar(&mut self) { self.view.focus = self.left.take() }
+    pub(super) fn leave_bar(&mut self) { (self.view.focus, self.called) = (self.left.take(), false) }
+    /// The Windows key: brings the taskbar and sends it away again. Without a taskbar it is the apps button.
+    pub fn windows_key(&mut self) {
+        self.close_popup();
+        if self.s.bar == 2 { return self.drawer() }
+        if self.called { return self.leave_bar() }
+        if !self.in_bar() { self.jump_to_bar() }
+        (self.called, self.pad) = (true, true);
+    }
+    /// Sends away what the Windows key brought.
+    pub fn dismiss_bar(&mut self) { if self.called { self.leave_bar() } }
     pub(super) fn in_bar(&self) -> bool { self.view.focus.as_ref().is_some_and(|f| f.0 == SEC_BAR) }
 
     /// The apps button: shows all apps, and pressed again Discover.
@@ -54,7 +64,8 @@ impl Ui {
             if self.in_bar() { self.leave_bar() }
             return;
         }
-        let wanted = self.s.bar == 1 || (!self.pad && self.mouse.0 >= 0.0 && self.mouse.1 > self.height - if self.bar > 0.5 { BAR } else { 10.0 }) || (self.pad && self.in_bar());
+        self.called &= self.in_bar(); // the focus went back to the page
+        let wanted = self.s.bar == 1 || self.called || (!self.pad && self.mouse.0 >= 0.0 && self.mouse.1 > self.height - if self.bar > 0.5 { BAR } else { 10.0 }) || (self.pad && self.in_bar());
         self.bar = self.toward(self.bar, if wanted { 1.0 } else { 0.0 }, 14.0, 0.004);
         (self.lane, self.paged, self.clip) = (None, false, R::new(0.0, 0.0, self.width, self.height));
         let page = R::new(0.0, self.height - 116.0 * self.bar, self.width, 116.0);

@@ -5,6 +5,7 @@
 mod draw;
 mod events;
 mod modes;
+mod winkey;
 mod work;
 
 use crate::{art::Loader, library::Launcher, boost, calmer, closer, gfx::*, library, model::{Game, Launch, now}, perf, rest::{self, Rest}, shell, pad::{Button, Home, Pad}, settings::{self, HOTKEYS, Manual, Settings}, speed, stores, weather::{self, Place}, shot::{apps, scale}, system, updates, ui::{AppRow, Effect, Page, Ui, boost_page::Choices, guide_size, nav::Dir}};
@@ -27,6 +28,7 @@ const GUIDE_CLASS: PCWSTR = w!("GamingDesktopGuide");
 const COMMAND: u32 = WM_APP + 1;
 const WAKE: u32 = WM_APP + 2;
 const HOME: u32 = WM_APP + 3;
+const WIN_KEY: u32 = WM_APP + 4;
 const TICK: Duration = Duration::from_secs(1);
 /// Behind another program: how often to look whether it is a fullscreen game.
 const LOOK: Duration = Duration::from_secs(2);
@@ -49,6 +51,7 @@ struct Host {
     over_game: bool,
     /// Chosen in the guide, carried out once the button is up: the game must not get the focus with the button still down.
     later: Vec<Effect>,
+    win_key: Option<winkey::WinKey>,
 }
 
 pub fn run(command: usize, session: bool) -> i32 {
@@ -104,7 +107,7 @@ impl Host {
             let monitor = perf::Monitor::new(Arc::new(move |m| { let _ = told.send(Result_::Perf(m)); wake(); }));
             let mut h = Host {
                 main, guide, gfx: Gfx::new()?, surface: None, guide_surface: None, ui: Ui::new(s, loader), pad: Pad::default(), home: None, gaming: false, guide_open: false, front: false, asleep: false,
-                dirty: true, before: 0, ticked: Instant::now(), asked: None, looked: Instant::now(), down: None, send, results, cancel: Default::default(), stop_speed: Default::default(), stop_boost: Default::default(), quit: false, rest: Rest::default(), monitor, arrived: None, over_game: false, later: vec![],
+                dirty: true, before: 0, ticked: Instant::now(), asked: None, looked: Instant::now(), down: None, send, results, cancel: Default::default(), stop_speed: Default::default(), stop_boost: Default::default(), quit: false, rest: Rest::default(), monitor, arrived: None, over_game: false, later: vec![], win_key: None,
             };
             SetWinEventHook(EVENT_SYSTEM_FOREGROUND, EVENT_SYSTEM_FOREGROUND, None, Some(front), 0, 0, WINEVENT_OUTOFCONTEXT | WINEVENT_SKIPOWNPROCESS);
             h.ui.replaces = shell::replaces();
@@ -153,6 +156,7 @@ impl Host {
         match e {
             Event::Command(c) => self.command(c),
             Event::Home => if self.ui.s.guide_button { self.toggle_guide() },
+            Event::WinKey => if self.front && !self.guide_open { self.ui.keys = true; self.ui.windows_key(); self.dirty = true },
             Event::Wake | Event::Changed => self.dirty = true,
             Event::Move(x, y, g) => { let k = k(g, self); if self.ui.point(x / k, y / k, g) { self.dirty = true }; if !g { let e = self.ui.drag(x / k); self.carry_out(e) } }
             // beside the open guide: only closes it
@@ -209,6 +213,8 @@ impl Host {
         self.dirty = true;
         if guide { if !on && self.guide_open { self.close_guide(false) } return }
         self.front = on;
+        self.win_key = None; // the old one goes first
+        if on { self.win_key = winkey::WinKey::new() }
         self.looked = Instant::now();
         if on { self.asleep = false; self.ui.drives = system::drives(); self.ui.windows = system::windows(); self.ui.clock = system::clock() }
     }
@@ -228,6 +234,9 @@ impl Host {
         } else if self.looked.elapsed() >= LOOK {
             // behind another program: once that is a fullscreen game, give everything back and stop
             self.looked = Instant::now();
+            // not at once: some windows take the front for a blink
+            self.ui.dismiss_bar();
+            self.dirty = true;
             if system::game_in_front() { self.sleep(); return }
         }
         if self.ticked.elapsed() >= TICK {

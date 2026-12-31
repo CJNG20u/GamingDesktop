@@ -294,6 +294,33 @@ fn view_jumps_into_the_taskbar_and_back() {
 }
 
 #[test]
+fn the_windows_key_brings_the_taskbar_for_the_pointer_too() {
+    let mut b = Bench::new(1920, 1080, 6);
+    b.ui.s.bar = 0;
+    b.ui.pins = vec![pin("Files", r"C:\w\files.exe")];
+    let up = |b: &mut Bench| { b.draw(); b.ui.dock.h > 0.0 };
+    let key = |b: &mut Bench| { b.ui.windows_key(); up(b) };
+    b.ui.point(900.0, 500.0, false);
+    assert!(!up(&mut b));
+    assert!(key(&mut b) && !key(&mut b), "and again: away");
+    assert!(key(&mut b));
+    b.ui.point(900.0, 600.0, false);
+    assert!(up(&mut b), "it waits for the pointer");
+    let r = b.ui.view.hits.iter().find(|h| matches!(h.act, Act::Pin(_))).unwrap().r;
+    assert!(matches!(&b.ui.click(r.x + r.w / 2.0, r.y + r.h / 2.0, false)[..], [Effect::Launch { name, .. }] if name == "Files"));
+    b.ui.point(900.0, 500.0, false);
+    assert!(!up(&mut b), "used");
+    assert!(key(&mut b));
+    b.ui.click(5.0, 600.0, false);
+    assert!(!up(&mut b), "a click beside it");
+    assert!(key(&mut b));
+    b.press(Button::B);
+    assert!(!up(&mut b), "Esc");
+    b.ui.s.bar = 2;
+    assert!(!key(&mut b) && b.ui.page == Page::Apps, "without a taskbar: all apps");
+}
+
+#[test]
 fn the_search_offers_what_is_not_installed() {
     use crate::stores::{Answer, Offer};
     let mut b = Bench::new(1920, 1080, 6);

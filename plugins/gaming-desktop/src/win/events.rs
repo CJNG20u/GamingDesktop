@@ -1,7 +1,7 @@
 //! What Windows tells the windows, left as `Event`s for the loop.
 use super::*;
 
-pub(super) enum Event { Command(usize), Wake, Home, Key(u16), Char(char), Move(f32, f32, bool), Down(f32, f32, bool), Up(bool), Options(f32, f32, bool), Leave, Wheel(f32, bool), Active(bool, bool), Changed, Front, Quit, Screen, Shown }
+pub(super) enum Event { Command(usize), Wake, Home, WinKey, Key(u16), Char(char), Move(f32, f32, bool), Down(f32, f32, bool), Up(bool), Options(f32, f32, bool), Leave, Wheel(f32, bool), Active(bool, bool), Changed, Front, Quit, Screen, Shown }
 thread_local! { pub(super) static EVENTS: RefCell<VecDeque<Event>> = const { RefCell::new(VecDeque::new()) }; }
 pub(super) static MAIN: OnceLock<isize> = OnceLock::new();
 
@@ -16,6 +16,7 @@ pub(super) unsafe extern "system" fn proc(h: HWND, m: u32, wp: WPARAM, lp: LPARA
         COMMAND => push(Event::Command(wp.0)),
         WAKE => push(Event::Wake),
         HOME => push(Event::Home),
+        WIN_KEY => push(Event::WinKey),
         WM_HOTKEY => push(Event::Command(3)),
         WM_KEYDOWN => push(Event::Key(wp.0 as u16)),
         WM_CHAR => { if let Some(c) = char::from_u32(wp.0 as u32) { push(Event::Char(c)) } }

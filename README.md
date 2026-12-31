@@ -88,7 +88,7 @@ it. Settings can keep the guide away from games. A game in exclusive fullscreen 
 ![The taskbar at the bottom of the screen, selected with a controller](docs/gaming-desktop/taskbar.png)
 
 The taskbar has all apps, search, your pinned apps, open windows, network, volume, clock and power. It hides until the pointer touches
-the bottom edge, or until you press View or move down past the end of a page. Tray icons of other programs are not shown.
+the bottom edge, or until you press View or the Windows key, or move down past the end of a page. Tray icons of other programs are not shown.
 Settings has three kinds: *Auto-hide*, *Always visible* and *Disabled*, which leaves only the console.
 
 ## Hardware monitoring
@@ -239,7 +239,8 @@ of your chosen city; Windows Update and Speedtest, when you use them. Artwork do
 ## Known limits
 
 - Experimental: expect bugs and changes.
-- As the desktop shell without WinRust, programs that start with Windows (such as Steam or Discord) may not start by themselves.
+- As the desktop shell without WinRust, Windows' own desktop loads behind Gaming Desktop at sign-in and starts the programs that start
+  with Windows (such as Steam or Discord). It uses memory like any Windows desktop.
 - "Pause the desktop while gaming" only works with an installed WinRust desktop.
 - The interface is in English only.
 - The program is not code-signed, so Windows may warn about it.

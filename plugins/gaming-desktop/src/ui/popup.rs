@@ -125,14 +125,14 @@ impl Ui {
     }
 
     /// How tall an entry is: less where the long menu of the person would leave the screen.
-    fn row(&self, p: &Popup) -> f32 { ((self.height - 104.0 - 78.0 - 18.0 - 12.0) / self.items(p).len().max(1) as f32).min(ROW) }
+    fn row(&self, p: &Popup) -> f32 { ((self.height - 80.0 - 78.0 - 18.0 - 12.0) / self.items(p).len().max(1) as f32).min(ROW) }
 
     pub(super) fn popup_area(&self, p: &Popup) -> R {
         let (_, lines, w) = self.about(p);
         let rows = self.items(p).len() as f32;
         let h = 78.0 + lines.len() as f32 * if *p == Popup::Bell { 50.0 } else { 36.0 } + match p { Popup::Power => 190.0 + INSET, Popup::Sure(_) => 56.0 + INSET + 14.0, _ => rows * self.row(p) + 18.0 };
         match p {
-            Popup::Bell | Popup::Pad | Popup::Me => R::new(self.width - 32.0 - w, 104.0, w, h),
+            Popup::Bell | Popup::Pad | Popup::Me => R::new(self.width - 32.0 - w, 80.0, w, h),
             _ => R::new((self.width - w) / 2.0, (self.height - h) / 2.0, w, h),
         }
     }

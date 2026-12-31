@@ -3,9 +3,10 @@
 //! failing it takes itself out of the sign-in and gives the Windows desktop back: nobody is left with an empty screen.
 //!
 //! An installed WinRust is not changed. Its sign-in tasks bring its desktop up below ours, which is what "Switch to desktop" shows.
+//! Without WinRust, Explorer comes up below ours: it starts the user's startup programs, and what sits on its desktop needs it.
 use std::{path::Path, process::Command, time::{Duration, Instant}};
-use windows::{Win32::UI::WindowsAndMessaging::*, core::w};
-use winrust_common::{proc, reg, settings};
+use windows::{Win32::{Foundation::*, System::Threading::*, UI::WindowsAndMessaging::*}, core::{PCWSTR, w}};
+use winrust_common::{launch, proc, reg, settings};
 
 pub const WATCH: &str = "--shell";
 /// The window, started by `--shell`: comes up over whatever else is starting, and reports a failure instead of showing it.
@@ -15,6 +16,10 @@ pub const SWITCH: &str = "--replace-desktop";
 const WINLOGON: &str = r"HKCU\Software\Microsoft\Windows NT\CurrentVersion\Winlogon";
 const TRIES: usize = 3;
 const SPELL: Duration = Duration::from_secs(60);
+/// Held by `--shell` as long as it runs.
+const WATCHED: PCWSTR = w!("Local\\GamingDesktop-Shell");
+/// An Explorer that has lived so long has started the startup programs.
+const SETTLED: Duration = Duration::from_secs(60);
 
 /// What Windows is told to start. It splits an unquoted line at the first space.
 fn line(exe: &Path) -> String {
@@ -52,6 +57,16 @@ fn keep(mut run: impl FnMut() -> i32) -> bool {
 
 pub fn watch() -> i32 {
     let Ok(exe) = std::env::current_exe() else { return 1 };
+    let _one = unsafe { CreateMutexW(None, false, WATCHED) };
+    // Explorer crashed, and Windows starts its shell again: us. The window is still there, only the desktop below it is not.
+    if unsafe { GetLastError() } == ERROR_ALREADY_EXISTS { explorer_below(); return 0 }
+    if !winrust() {
+        std::thread::spawn(|| {
+            let t = Instant::now(); // our window first
+            while !on_screen() && t.elapsed() < Duration::from_secs(20) { std::thread::sleep(Duration::from_millis(100)) }
+            explorer_below();
+        });
+    }
     let fine = keep(|| Command::new(&exe).arg(SESSION).status().ok().and_then(|s| s.code()).unwrap_or(1));
     if unsafe { GetSystemMetrics(SM_SHUTTINGDOWN) } != 0 { return 0 } // signing out ends the window as well
     if !fine { replace(false); }
@@ -65,22 +80,67 @@ pub fn watch() -> i32 {
 /// WinRust's desktop or Explorer's. Not any "Progman": ShellAppRuntime, which only serves Store apps, has an empty one.
 fn desktop_up() -> bool { unsafe { FindWindowW(w!("Progman"), w!("rs-desktop")).is_ok() || settings::explorer_shell() } }
 
+/// WinRust's own desktop is installed. At sign-in it can take a while to come up, and an Explorer must not take its place.
+fn winrust() -> bool { Path::new(&launch::program_files_dir()).join(r"rust-explorer\rs-shell.exe").is_file() }
+
+fn on_screen() -> bool { unsafe { FindWindowW(w!("GamingDesktopMain"), None).is_ok_and(|h| IsWindowVisible(h).as_bool()) } }
+
+/// A desktop below our window. While the window is on the screen it keeps the front: Explorer takes that as it comes up.
+fn explorer_below() {
+    let giving = std::thread::spawn(give_desktop);
+    let mut up: Option<Instant> = None;
+    while !giving.is_finished() && up.is_none_or(|t| t.elapsed() < Duration::from_secs(10)) {
+        if up.is_none() && settings::explorer_ready() { up = Some(Instant::now()) }
+        if desktop_in_front() && on_screen() { crate::win::run(0, false); }
+        std::thread::sleep(Duration::from_millis(200));
+    }
+    let _ = giving.join();
+}
+
+/// Nothing the user opened: the desktop or its taskbar has the focus.
+fn desktop_in_front() -> bool {
+    let mut class = [0u16; 32];
+    let n = unsafe { GetClassNameW(GetForegroundWindow(), &mut class) }.max(0) as usize;
+    matches!(String::from_utf16_lossy(&class[..n]).as_str(), "Progman" | "WorkerW" | "Shell_TrayWnd")
+}
+
 /// Leaves the user with a desktop: WinRust's, which may still be starting, else Explorer's.
 pub fn give_desktop() {
+    if !start_explorer() { return }
+    // once is enough: an Explorer started later in this session leaves the startup programs alone. One that crashed at its
+    // start has not got to them, and the next one does it
+    let t = Instant::now();
+    while t.elapsed() < SETTLED { if !settings::explorer_shell() { return } std::thread::sleep(Duration::from_secs(1)) }
+    settings::mark_autostart_done();
+}
+
+/// One at a time, from whichever of our processes. True when Explorer was started and may start the startup programs.
+fn start_explorer() -> bool {
+    let turn = unsafe { CreateMutexW(None, false, w!("Local\\GamingDesktop-Desktop")) };
+    if let Ok(h) = turn { unsafe { WaitForSingleObject(h, 60_000); } }
+    let started = explorer_if_missing();
+    if let Ok(h) = turn { unsafe { let _ = ReleaseMutex(h); let _ = CloseHandle(h); } }
+    started
+}
+
+fn explorer_if_missing() -> bool {
     // the helper that rested the desktop is bringing it back
     let helped = std::env::args().nth(1).as_deref() != Some(crate::rest::HELPER) && crate::rest::resting();
     let t = Instant::now();
     // WinRust's overlay looks after its own desktop and ends an Explorer beside it
     while !desktop_up() && t.elapsed() < Duration::from_secs(if proc::pids("rs-shell.exe").is_empty() && !helped { 5 } else { 30 }) { std::thread::sleep(Duration::from_millis(250)) }
-    if desktop_up() { return }
+    if desktop_up() { return false }
     // Explorer shows only a folder window while another program is registered as the shell
     let was = replaces();
     if was { replace(false); }
-    settings::mark_autostart_done();
+    // WinRust starts them itself, and a session that began with Explorer has them already
+    let first = !winrust() && unsafe { OpenMutexW(SYNCHRONIZATION_SYNCHRONIZE, false, WATCHED).map(|h| { let _ = CloseHandle(h); }).is_ok() };
+    if !first { settings::mark_autostart_done(); }
     let _ = proc::start_shell_explorer();
     let t = Instant::now();
     while !settings::explorer_ready() && t.elapsed() < Duration::from_secs(20) { std::thread::sleep(Duration::from_millis(250)) }
     if was { replace(true); }
+    first
 }
 
 #[cfg(test)]

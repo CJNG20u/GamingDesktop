@@ -35,6 +35,7 @@ impl Host {
     pub(super) fn hide(&mut self) {
         self.close_guide(false);
         self.ui.close_popup();
+        self.ui.dismiss_bar();
         self.stop_speed();
         if self.rest.rests() {
             // this window stays until there is something to see below it

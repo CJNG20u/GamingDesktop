@@ -142,6 +142,8 @@ pub struct Ui {
     /// Where the taskbar was drawn, and the item the controller left for it.
     dock: R,
     left: Option<Id>,
+    /// The Windows key brought the taskbar: it stays while the pointer is on its way there.
+    called: bool,
     /// The small panel that is open, how far it has come in, and what the controller was on before.
     popup: Option<popup::Popup>,
     risen: f32,
@@ -168,7 +170,7 @@ impl Ui {
         Ui {
             s, replaces: false, loader, games: vec![], apps: vec![], drives: system::drives(), windows: vec![], clock: system::clock(), sound: Default::default(), held: None, net: Default::default(), pins: vec![], page: Page::Discover, before: vec![], query: String::new(), offers: Default::default(),
             platform: None, favorites: false, chosen: None, grown: HashMap::new(), scene: Default::default(), launchers: vec![], user: Default::default(), log: vec![], unread: false, scroll: Scroll::default(), lanes: HashMap::new(), scanning: false, scanned: false, note: None, updates: Default::default(), perf: Default::default(), speed: Default::default(), boost: Default::default(), choices: None, weather: Default::default(), view: View::default(), guide: View::default(),
-            pad: false, keys: false, controller: false, battery: None, guide_view: Default::default(), home_button: false, guide_open: false, gaming: false, mouse: (-1.0, -1.0), pointed: (-1.0, -1.0, false), bar: 0.0, dock: R::default(), left: None, popup: None, risen: 0.0, under: None, enter: 1.0, shown: HashMap::new(), frame: 0, last: Instant::now(), dt: 0.0, width: 1920.0, height: 1080.0,
+            pad: false, keys: false, controller: false, battery: None, guide_view: Default::default(), home_button: false, guide_open: false, gaming: false, mouse: (-1.0, -1.0), pointed: (-1.0, -1.0, false), bar: 0.0, dock: R::default(), left: None, called: false, popup: None, risen: 0.0, under: None, enter: 1.0, shown: HashMap::new(), frame: 0, last: Instant::now(), dt: 0.0, width: 1920.0, height: 1080.0,
             busy: Cell::new(false), in_guide: false, lane: None, clip: R::default(), paged: false,
         }
     }

@@ -1,7 +1,8 @@
 # Works the real window with real mouse and key presses in Windows Sandbox, and compares its load with an older version.
-#   test-console.ps1 -New <gaming-desktop.exe> [-Old <gaming-desktop.exe>]
+#   test-console.ps1 -New <gaming-desktop.exe> [-Old <gaming-desktop.exe>] [-NoLoad]
+# -NoLoad leaves out the comparison of the load, not a test. Do not click or type in the Sandbox meanwhile.
 # Results and pictures: release\test\console-<time>. Nothing on this PC is started or changed.
-param([string]$New, [string]$Old, [int]$Minutes = 8, [switch]$Inside)
+param([string]$New, [string]$Old, [int]$Minutes = 8, [switch]$NoLoad, [switch]$Inside)
 $ErrorActionPreference = 'Stop'
 if (-not $Inside) {
     $root = Split-Path $PSScriptRoot; $back = "$root\release\test\console-$(Get-Date -Format HHmmss)"
@@ -11,7 +12,7 @@ if (-not $Inside) {
     @"
 <Configuration><Networking>Disable</Networking><MemoryInMB>6144</MemoryInMB>
 <MappedFolders><MappedFolder><HostFolder>$([Security.SecurityElement]::Escape($back))</HostFolder><SandboxFolder>C:\back</SandboxFolder><ReadOnly>false</ReadOnly></MappedFolder></MappedFolders>
-<LogonCommand><Command>powershell -NoProfile -WindowStyle Hidden -ExecutionPolicy Bypass -File C:\back\in\test-console.ps1 -Inside</Command></LogonCommand></Configuration>
+<LogonCommand><Command>powershell -NoProfile -WindowStyle Hidden -ExecutionPolicy Bypass -File C:\back\in\test-console.ps1 -Inside$(if ($NoLoad) { ' -NoLoad' })</Command></LogonCommand></Configuration>
 "@ | Set-Content "$back\test.wsb" -Encoding UTF8
     Start-Process "$env:SystemRoot\System32\WindowsSandbox.exe" "`"$back\test.wsb`""
     for ($t = [Diagnostics.Stopwatch]::StartNew(); $t.Elapsed.TotalMinutes -lt $Minutes -and -not (Test-Path "$back\done.txt"); ) { Start-Sleep 1 }
@@ -32,6 +33,9 @@ using System; using System.Text; using System.Runtime.InteropServices;
 public static class W {
   [StructLayout(LayoutKind.Sequential)] public struct RECT { public int l, t, r, b; }
   [DllImport("user32")] static extern bool SetProcessDPIAware();
+  [DllImport("user32")] static extern short GetAsyncKeyState(int k);
+  // Keys and buttons that are down though the test presses none: somebody is using the Sandbox.
+  public static string Held() { var s = ""; foreach (var k in new[] { 1, 2, 0x10, 0x11, 0x12, 0x5b, 0x5c }) if (GetAsyncKeyState(k) < 0) s += k.ToString("x") + " "; return s; }
   [DllImport("user32")] static extern IntPtr GetForegroundWindow();
   [DllImport("user32", CharSet = CharSet.Unicode)] static extern int GetClassName(IntPtr h, StringBuilder s, int n);
   [DllImport("user32", CharSet = CharSet.Unicode)] static extern IntPtr FindWindow(string c, string n);
@@ -61,6 +65,14 @@ public static class W {
   public static string Front() { var s = new StringBuilder(64); GetClassName(GetForegroundWindow(), s, 64); return s.ToString(); }
   // What the button on WinRust's taskbar does with a window that is hidden: shows it without asking its program.
   public static void Unhide(string c) { var h = FindWindow(c, null); ShowWindowAsync(h, 5); System.Threading.Thread.Sleep(50); SwitchToThisWindow(h, true); }
+  [DllImport("user32")] static extern bool SetForegroundWindow(IntPtr h);
+  [DllImport("user32")] static extern uint GetWindowThreadProcessId(IntPtr h, IntPtr p);
+  [DllImport("user32")] static extern bool AttachThreadInput(uint a, uint b, bool on);
+  [DllImport("kernel32")] static extern uint GetCurrentThreadId();
+  // Windows lets only the thread in front give the front away: join it for a moment.
+  static void Front(IntPtr h) { uint me = GetCurrentThreadId(), it = GetWindowThreadProcessId(GetForegroundWindow(), IntPtr.Zero); bool on = it != me && AttachThreadInput(me, it, true); SetForegroundWindow(h); if (on) AttachThreadInput(me, it, false); }
+  // The front goes to `h` and back to the window that had it. True when it did.
+  public static bool Blink(IntPtr h) { var was = GetForegroundWindow(); Front(h); System.Threading.Thread.Sleep(30); bool there = GetForegroundWindow() == h; Front(was); System.Threading.Thread.Sleep(30); return there && was != h && GetForegroundWindow() == was; }
   public static bool Shown(string c) { var h = FindWindow(c, null); return h != IntPtr.Zero && IsWindowVisible(h); }
   public static RECT Place(string c) { RECT r; GetWindowRect(FindWindow(c, null), out r); return r; }
   public static void Key(params byte[] vk) { foreach (var k in vk) keybd_event(k, 0, k >= 0x21 && k <= 0x2e ? 1u : 0u, UIntPtr.Zero); System.Threading.Thread.Sleep(40); Array.Reverse(vk); foreach (var k in vk) keybd_event(k, 0, (k >= 0x21 && k <= 0x2e ? 1u : 0u) | 2u, UIntPtr.Zero); System.Threading.Thread.Sleep(90); }
@@ -73,8 +85,10 @@ public static class W {
 '@
 [W]::Init(); $w = [W]::GetSystemMetrics(0); $h = [W]::GetSystemMetrics(1); $u = [math]::Min($w / 1920, $h / 1080)
 $LEFT = 0x25; $UP = 0x26; $RIGHT = 0x27; $DOWN = 0x28; $ENTER = 0x0d; $ESC = 0x1b; $MENU = 0x5d; $TAB = 9
+# Another window has the front for a blink, as some programs do in the background.
+function Blink { $f = New-Object Windows.Forms.Form; $f.ShowInTaskbar = $false; $f.Show(); [Windows.Forms.Application]::DoEvents(); $ok = [W]::Blink($f.Handle); $f.Close(); $ok }
 function Say($t) { Add-Content "$back\result.txt" $t -Encoding UTF8 }
-function Test($name, [scriptblock]$check) { try { $ok = & $check; if ($ok -is [array]) { $ok = $ok[-1] } } catch { $ok = $false; $name += "  [$_]" }; Say "$(if ($ok) { 'PASS' } else { 'FAIL' })  $name" }
+function Test($name, [scriptblock]$check) { try { $ok = & $check; if ($ok -is [array]) { $ok = $ok[-1] } } catch { $ok = $false; $name += "  [$_]" }; if ([W]::Held()) { $name += "  [held: $([W]::Held())]" }; Say "$(if ($ok) { 'PASS' } else { 'FAIL' })  $name" }
 function Wait-For([double]$s, [scriptblock]$done) { $t = [Diagnostics.Stopwatch]::StartNew(); while ($t.Elapsed.TotalSeconds -lt $s) { if (& $done) { return $true }; Start-Sleep -Milliseconds 100 }; $false }
 function Picture($name) { Start-Sleep -Milliseconds 700; $null = [W]::Look(0, 0, $w, $h, "$back\$name.png") }
 function Press { foreach ($k in $args) { [W]::Key([byte[]]@($k)) } }
@@ -96,6 +110,24 @@ Add-Type -AssemblyName System.Windows.Forms; $f = New-Object Windows.Forms.Form;
 $f.Bounds = [Windows.Forms.Screen]::PrimaryScreen.Bounds; $f.StartPosition = 'Manual'; $f.BackColor = 'DarkSlateBlue'; $f.Add_Shown({ $f.Activate() }); $f.KeyPreview = $true; $f.Add_KeyDown({ Add-Content C:\keys.txt $_.KeyCode }); $f.Add_KeyUp({ Add-Content C:\keys.txt "$($_.KeyCode) up" }); $f.Add_MouseDown({ Add-Content C:\keys.txt mouse }); [Windows.Forms.Application]::Run($f)
 '@
 $game | Set-Content C:\game.ps1
+# a dock that takes the Windows key with a hook, as Pixel Perch does: writes down each Win it gets to see, but not the one we send (0x4744)
+@'
+Add-Type -TypeDefinition @"
+using System; using System.Runtime.InteropServices;
+public static class H {
+  public delegate IntPtr P(int c, IntPtr w, IntPtr l); static P keep;
+  [DllImport("user32")] static extern IntPtr SetWindowsHookEx(int i, P p, IntPtr m, uint t);
+  [DllImport("user32")] static extern IntPtr CallNextHookEx(IntPtr h, int c, IntPtr w, IntPtr l);
+  [DllImport("user32")] static extern int GetMessage(byte[] m, IntPtr h, uint a, uint b);
+  [DllImport("kernel32", CharSet = CharSet.Unicode)] static extern IntPtr GetModuleHandle(string n);
+  public static void Run() {
+    keep = (c, w, l) => { if (c == 0 && Marshal.ReadInt32(l) == 0x5b && (Marshal.ReadInt32(l, 8) & 0x80) != 0 && Marshal.ReadInt64(l, 16) != 0x4744) System.IO.File.AppendAllText("C:\\dock.txt", "win "); return CallNextHookEx(IntPtr.Zero, c, w, l); };
+    if (SetWindowsHookEx(13, keep, GetModuleHandle(null), 0) != IntPtr.Zero) System.IO.File.WriteAllText("C:\\dock.txt", "ready ");
+    while (GetMessage(new byte[64], IntPtr.Zero, 0, 0) > 0) { } }
+}
+"@
+[H]::Run()
+'@ | Set-Content C:\dock.ps1
 function Game { Start-Process powershell '-NoProfile -WindowStyle Hidden -ExecutionPolicy Bypass -File C:\game.ps1' -PassThru }
 
 try {
@@ -105,6 +137,7 @@ try {
     # ---------- the same work for both versions
     $versions = @(); if (Test-Path "$back\in\old.exe") { $versions += , @('old', 'before      ', @{}) }
     $versions += , @('new', 'now         ', @{}); $versions += , @('new', 'now, reduced', @{ reduced_effects = $true })
+    if ($NoLoad) { $versions = @(); Copy-Item "$back\in\new.exe" C:\new.exe -Force }
     foreach ($v in $versions) {
         Keep $v[2]; Copy-Item "$back\in\$($v[0]).exe" "C:\$($v[0]).exe" -Force
         $null = [W]::SetCursorPos($w / 2, $h * 0.2); Begin "C:\$($v[0]).exe"; Start-Sleep 3
@@ -123,9 +156,21 @@ try {
     $empty = Dock
     Test 'the taskbar is hidden, comes at the bottom edge and goes again' { Point ($w / 2) ($h - 1); $up = Dock; Picture '2-taskbar'; Point ($w / 2) ($h * 0.2); ($up -ne $empty) -and ((Dock) -eq $empty) }
     Test 'keys: down from the games brings the taskbar, Esc hides it' { Press $DOWN $DOWN $DOWN $DOWN; Start-Sleep 1; $up = Dock; Press $ESC; Start-Sleep 1; ($up -ne $empty) -and ((Dock) -eq $empty) }
+    Test 'the Windows key brings the taskbar, which waits for the pointer; again hides it; Start stays closed' {
+        Point ($w / 2) ($h * 0.2); Press 0x5b; Start-Sleep 1; $up = Dock; $a = [W]::Front(); Point ($w / 2) ($h * 0.4); $wait = Dock; Picture '2-windows-key'; Press 0x5b; Start-Sleep 1
+        ($up -ne $empty) -and ($wait -ne $empty) -and ((Dock) -eq $empty) -and $a -eq 'GamingDesktopMain' -and [W]::Front() -eq 'GamingDesktopMain' }
+    Test 'the taskbar outlasts a window that has the front for a blink' { Point ($w / 2) ($h * 0.2); Press 0x5b; Start-Sleep 1; $b = Blink; Start-Sleep 1; $up = Dock; Press 0x5b; Start-Sleep 1; $b -and $up -ne $empty -and (Dock) -eq $empty }
+    $d = Start-Process powershell '-NoProfile -WindowStyle Hidden -ExecutionPolicy Bypass -File C:\dock.ps1' -PassThru
+    Test 'a dock that started later does not get the Windows key' {
+        $on = Wait-For 20 { Test-Path C:\dock.txt }; $null = Wait-For 5 { [W]::Front() -eq 'GamingDesktopMain' }; Start-Sleep 4; Press 0x5b; Start-Sleep 1; $up = Dock; Press 0x5b; Start-Sleep 1
+        $t = Get-Content C:\dock.txt -Raw; if ($t -ne 'ready ') { Say "the dock saw: $t" }; $on -and $t -eq 'ready ' -and $up -ne $empty }
+    Test 'on the desktop the Windows key is left to the dock and Windows' {
+        Start-Process C:\new.exe '--desktop' -Wait; $null = Wait-For 5 { -not [W]::Shown('GamingDesktopMain') }; Start-Sleep 1; Press 0x5b; Start-Sleep 2; $t = Get-Content C:\dock.txt -Raw; $s = [W]::Front(); Press $ESC; Start-Sleep 1
+        Say "in front after the key: $s"; Start-Process C:\new.exe -Wait; $back = Wait-For 5 { [W]::Front() -eq 'GamingDesktopMain' }; $null = [W]::SetCursorPos($w / 2, $h * 0.2); Start-Sleep 1; Press $LEFT <# after the pointer the first key only shows the focus #>; $t -eq 'ready win ' -and $back }
+    if (-not $d.HasExited) { $d.Kill() }
     Test 'the row of games changes the background' { Start-Sleep 1; $a = [W]::Look($w * 0.8, $h * 0.2, 200, 200, $null); Press $RIGHT; Start-Sleep 2; $b = [W]::Look($w * 0.8, $h * 0.2, 200, 200, $null); Picture '3-next-game'; $a -ne $b }
     Press $MENU; Picture '4-options'; Press $ESC
-    Test 'the person''s menu leads to Performance' { $x = $w - 56 * $u; Point $x (53 * $u); [W]::Click($false); Picture '4-person'; $a = [W]::Look($w * 0.05, $h * 0.25, 300, 200, $null); Point ($w - 222 * $u) (253 * $u); [W]::Click($false); Picture '4-performance'; $b = [W]::Look($w * 0.05, $h * 0.25, 300, 200, $null); Press $ESC; Start-Sleep 1; $a -ne $b }
+    Test 'the person''s menu leads to Performance' { $x = $w - 50 * $u; Point $x (42 * $u); [W]::Click($false); Picture '4-person'; $a = [W]::Look($w * 0.05, $h * 0.25, 300, 200, $null); Point ($w - 222 * $u) (229 * $u); [W]::Click($false); Picture '4-performance'; $b = [W]::Look($w * 0.05, $h * 0.25, 300, 200, $null); Press $ESC; Start-Sleep 1; $a -ne $b }
     Test 'a right click opens the options, a click beside closes them' { Point ($w * 0.9) ($h * 0.3); $a = [W]::Look($w / 2 - 100, $h / 2 - 60, 200, 100, $null); Point ($w * 0.5) ($h * 0.13); [W]::Click($true); Start-Sleep 1; $b = [W]::Look($w / 2 - 100, $h / 2 - 60, 200, 100, $null); Point ($w * 0.9) ($h * 0.5); [W]::Click($false); Start-Sleep 1; ($a -ne $b) -and ($a -eq [W]::Look($w / 2 - 100, $h / 2 - 60, 200, 100, $null)) }
     foreach ($p in '5-library', '6-apps', '7-search', '8-settings') { Press $TAB; Picture $p }
     Press $TAB
