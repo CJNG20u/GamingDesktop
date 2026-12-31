@@ -47,6 +47,11 @@ SHA-256 (`$perchSum`). For a newer version change `$perchVersion` and `$perchSum
 - Silent: `/PIXELPERCH=yes`, or `install.ps1 -WithPixelPerch`. A new silent installation with it uses `/MODE=startup` unless another is given.
 - To remove it: Installed apps, PixelPerch. The uninstaller of Gaming Desktop offers it too, but not when it runs silently.
 
+## WinRust
+
+The setup offered WinRust up to 0.2.1. It neither installs nor removes it now; an installed one stays and has its own entry under Installed
+apps. Do not add Pixel Perch beside it: both bring a taskbar.
+
 ## Upgrades and failures
 
 Running a newer setup upgrades. A running Gaming Desktop from the same folder is asked to end first, which also ends Gaming Mode; copies in

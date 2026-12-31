@@ -48,6 +48,8 @@ replaces nothing unless asked to (below), so switching between the two modes onl
   optional updates are installed only when ticked. Installing runs in a second, administrator copy (`--install-updates`) after
   Windows' permission prompt. The PC restarts only after "Restart now" is pressed twice.
 - Glass is the background's own picture, blurred once in 160 x 90 (`src/backdrop.rs`), not a live blur; `src/ui/scene.rs` fades and draws it.
+- The Windows key by itself brings the taskbar while the window is in front (`src/win/winkey.rs`): a keyboard hook, renewed every 3 seconds so that it
+  stays ahead of docks such as Pixel Perch. Otherwise the key is left alone.
 - The taskbar can also stay or be off. It hides until the pointer is at the bottom edge, or View or Down brings the controller to it (Settings).
 - The taskbar is a dock drawn by the gaming window: all apps, search, the apps pinned to the Windows taskbar (only read), open
   windows, network, volume (click opens Audio, wheel changes), clock and power (lock, sleep, restart, shut down, sign out; the last three ask first). The desktop's own taskbar is not touched. Tray icons of
@@ -72,5 +74,5 @@ replaces nothing unless asked to (below), so switching between the two modes onl
   its terms; personal use only, not to be shipped with this program), only when pressed. It stops when a game starts or the window is hidden. `--shot file.png 1920 1080 discover=speed` runs it for real.
 - "Replace the Windows desktop" (Settings, or `--replace-desktop on|off`) sets HKCU `Winlogon\Shell` to `gaming-desktop.exe --shell`,
   for this user only. That copy starts the window (`--session`) and starts it again after a crash; after three failures in a minute
-  it switches itself off and gives the desktop back. WinRust's sign-in tasks still bring its desktop up below, and its overlay
-  starts the Run entries Explorer would have started. Rescue: Ctrl+Alt+Del, Task Manager, run `gaming-desktop.exe --replace-desktop off`.
+  it switches itself off and gives the desktop back. With WinRust, its sign-in tasks still bring its desktop up below, and its overlay
+  starts the Run entries Explorer would have started. Without it, Explorer is started below the window and does that itself. Rescue: Ctrl+Alt+Del, Task Manager, run `gaming-desktop.exe --replace-desktop off`.

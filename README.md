@@ -4,7 +4,7 @@ A fullscreen gaming desktop for Windows 11, written in native Rust. It puts the 
 with a controller, mouse or keyboard, and steps aside when you want the normal desktop.
 
 > [!WARNING]
-> **Young software.** The latest release is [0.2.1](https://github.com/CJNG20u/GamingDesktop/releases/tag/gaming-desktop-v0.2.1). It has been
+> **Young software.** The latest release is [0.3.0](https://github.com/CJNG20u/GamingDesktop/releases/tag/gaming-desktop-v0.3.0). It has been
 > tested on very few PCs and is not code-signed, so Windows may [block it](#smart-app-control). Read [Recovery](#recovery) before you let it replace the Windows desktop.
 
 <img width="3434" height="1367" alt="image" src="https://github.com/user-attachments/assets/af1124d6-442f-44ea-bbe3-460b6cd70b00" />
@@ -127,7 +127,7 @@ behind a fullscreen game, its own threads sleep.
 
 1. **Turn Smart App Control off** if it is on: **Windows Security > App & browser control > Smart App Control settings > Off**. On many PCs it
    is off already, and there is nothing to do. Read [what that means](#smart-app-control) first.
-2. Download `GamingDesktop-Setup-x64.exe` from [release 0.2.1](https://github.com/CJNG20u/GamingDesktop/releases/tag/gaming-desktop-v0.2.1) and run it.
+2. Download `GamingDesktop-Setup-x64.exe` from [release 0.3.0](https://github.com/CJNG20u/GamingDesktop/releases/tag/gaming-desktop-v0.3.0) and run it.
 3. It is not code-signed, so Windows may warn: choose *More info*, then *Run anyway*.
 
 There is a portable version too; how both
@@ -137,14 +137,14 @@ when it is uninstalled.
 
 ### Smart App Control
 
-Gaming Desktop is not code-signed yet. Where Windows' Smart App Control is on, it may block the setup or the program, without a *Run
+Gaming Desktop is not code-signed, and there is no plan to sign it: it is a personal project, and you use it at your own risk. Where Windows' Smart App Control is on, it may block the setup or the program, without a *Run
 anyway*. That is why it has to be off. Leave the other protections of Windows on; they do not have to be changed.
 
 Before you turn it off:
 
 - **It makes the whole PC less protected**, not only for this program: Windows then no longer stops other unknown programs this way. Download
   Gaming Desktop only from [this project's releases](https://github.com/CJNG20u/GamingDesktop/releases). If you are unsure, leave Smart App
-  Control on and wait for a signed version.
+  Control on and do not install it.
 - **It has to stay off while you use Gaming Desktop.** Programs are checked each time they start, not only during setup, so turning it
   on again can block Gaming Desktop.
 - **Before you turn it on again**, switch off *Replace the Windows desktop* in Gaming Desktop's Settings, or uninstall it. Otherwise the
@@ -159,6 +159,9 @@ program with a dock and a bar for the normal desktop. Its official setup is insi
 taskbar, on the normal desktop Pixel Perch's Start. If a program that runs as administrator is in front, the key opens Windows' own Start.
 
 Both together use more memory than Windows alone, about 190 MB on the developer's PC. Details and removal: [docs/packaging.md](docs/packaging.md).
+
+Do not add it beside WinRust, which has a taskbar of its own. Up to 0.2.1 the setup offered WinRust; it does not any more. One that is
+installed stays, and can be removed under Settings, Apps, Installed apps.
 
 ## Build
 
